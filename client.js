@@ -95,6 +95,16 @@ window.__ModuleLoader__.load({
      */
     var ROW_MODES = ['full', 'group', 'pill', 'hidden']
 
+    /**
+     * Chip outline toggle, orthogonal to row display mode: the full row, button
+     * group, and folded pill can each decide whether their chips draw a border.
+     * `line` is the historical default so existing users keep the same look
+     * after upgrading.
+     */
+    var BORDER_KEY = 'dsh.quick-phrases.border.v1'
+    var BORDER_MODES = ['line', 'none']
+    var DEFAULT_BORDER = 'line'
+
     var DICTS = {
       zh: {
         'section.title': '快捷短语',
@@ -133,6 +143,14 @@ window.__ModuleLoader__.load({
         'manager.rowModeFull': '显示整排',
         'manager.rowModePill': '收成胶囊',
         'manager.rowModeHidden': '彻底隐藏',
+
+        'manager.border': '边框',
+
+        'manager.borderHint': '这一排按钮的描边可以去掉。选「无边框」后按钮只靠底色区分，按钮组之间用细分隔线分段，键盘焦点框不受影响。',
+
+        'manager.borderLine': '有边框',
+
+        'manager.borderNone': '无边框',
         'manager.rowModeGroup': '按钮组',
         'manager.rowModeHint': '控制短语行出现的形态：「按钮组」把短语连成一整段边框相接的按钮，边界更清楚、也更省横向空间；「收成胶囊」只留一个可展开的小胶囊；「彻底隐藏」把整排从界面移除，连胶囊都不留。输入框有内容时是否自动收起由下面一项决定。',
         'manager.rowModeHintOff': '整排已完全隐藏，界面里不再显示任何按钮或胶囊。把这一项改回「显示整排」「按钮组」或「收成胶囊」即可恢复，不必重启。',
@@ -209,6 +227,14 @@ window.__ModuleLoader__.load({
         'manager.rowModeFull': 'Show the full row',
         'manager.rowModePill': 'Fold into a pill',
         'manager.rowModeHidden': 'Hide completely',
+
+        'manager.border': 'Border',
+
+        'manager.borderHint': 'Strip the outline from the row. With "No border" the buttons are told apart by their fill, segments of a button group are split by a hairline, and the keyboard focus ring still shows.',
+
+        'manager.borderLine': 'Bordered',
+
+        'manager.borderNone': 'No border',
         'manager.rowModeGroup': 'Button group',
         'manager.rowModeHint': 'Controls the shape of the row: “Button group” joins the phrases into one strip of buttons sharing their borders, which reads cleaner and uses less horizontal space; “Fold into a pill” leaves one expandable pill, while “Hide completely” removes the whole row, pill included. The option below still decides whether a draft folds it automatically.',
         'manager.rowModeHintOff': 'The whole row is completely hidden: no chips and no pill are rendered anywhere. Switch this back to “Show the full row”, “Button group” or “Fold into a pill” to restore it — no restart needed.',
@@ -285,6 +311,14 @@ window.__ModuleLoader__.load({
         'manager.rowModeFull': 'Mostrar la fila completa',
         'manager.rowModePill': 'Plegar en una píldora',
         'manager.rowModeHidden': 'Ocultar por completo',
+
+        'manager.border': 'Borde',
+
+        'manager.borderHint': 'Quita el contorno de la fila. Con «Sin borde» los botones se distinguen por su relleno, los segmentos de un grupo se separan con una línea fina y el anillo de foco del teclado sigue visible.',
+
+        'manager.borderLine': 'Con borde',
+
+        'manager.borderNone': 'Sin borde',
         'manager.rowModeGroup': 'Grupo de botones',
         'manager.rowModeHint': 'Controla la forma de la fila: «Grupo de botones» une las frases en una sola tira de botones que comparten los bordes, más ordenada y con menos espacio horizontal; «Plegar en una píldora» deja una pequeña píldora que se puede desplegar, mientras que «Ocultar por completo» elimina toda la fila, incluida la píldora. La opción siguiente decide si un borrador la pliega automáticamente.',
         'manager.rowModeHintOff': 'La fila está completamente oculta: no se muestra ningún botón ni píldora. Vuelve a «Mostrar la fila completa», «Grupo de botones» o «Plegar en una píldora» para restaurarla, sin necesidad de reiniciar.',
@@ -361,6 +395,14 @@ window.__ModuleLoader__.load({
         'manager.rowModeFull': 'Afficher toute la rangée',
         'manager.rowModePill': 'Replier en pastille',
         'manager.rowModeHidden': 'Masquer complètement',
+
+        'manager.border': 'Bordure',
+
+        'manager.borderHint': 'Retire le contour de la rangée. Avec « Sans bordure », les boutons se distinguent par leur fond, les segments d’un groupe sont séparés par un filet fin, et l’anneau de focus clavier reste visible.',
+
+        'manager.borderLine': 'Avec bordure',
+
+        'manager.borderNone': 'Sans bordure',
         'manager.rowModeGroup': 'Groupe de boutons',
         'manager.rowModeHint': 'Contrôle l’apparence de la rangée : « Groupe de boutons » réunit les phrases en une seule bande de boutons aux bordures partagées, plus lisible et plus économe en largeur ; « Replier en pastille » ne laisse qu’une petite pastille dépliable, tandis que « Masquer complètement » supprime toute la rangée, pastille comprise. L’option ci-dessous décide si un brouillon la replie automatiquement.',
         'manager.rowModeHintOff': 'La rangée est complètement masquée : aucun bouton ni pastille ne s’affiche. Revenez à « Afficher toute la rangée », « Groupe de boutons » ou « Replier en pastille » pour la rétablir, sans redémarrer.',
@@ -437,6 +479,14 @@ window.__ModuleLoader__.load({
         'manager.rowModeFull': 'Ganze Reihe anzeigen',
         'manager.rowModePill': 'Zu einer Pille einklappen',
         'manager.rowModeHidden': 'Vollständig ausblenden',
+
+        'manager.border': 'Rahmen',
+
+        'manager.borderHint': 'Entfernt den Rahmen der Zeile. Mit „Ohne Rahmen“ unterscheiden sich die Schaltflächen durch ihre Füllung, Segmente einer Gruppe werden durch eine feine Linie getrennt, und der Tastatur-Fokusrahmen bleibt sichtbar.',
+
+        'manager.borderLine': 'Mit Rahmen',
+
+        'manager.borderNone': 'Ohne Rahmen',
         'manager.rowModeGroup': 'Schaltflächengruppe',
         'manager.rowModeHint': 'Steuert die Form der Reihe: „Schaltflächengruppe“ verbindet die Phrasen zu einem durchgehenden Streifen mit gemeinsamen Rändern – übersichtlicher und sparsamer in der Breite; „Zu einer Pille einklappen“ lässt nur eine kleine ausklappbare Pille übrig, „Vollständig ausblenden“ entfernt die ganze Reihe samt Pille. Die Option darunter bestimmt, ob ein Entwurf sie automatisch einklappt.',
         'manager.rowModeHintOff': 'Die Reihe ist vollständig ausgeblendet: Es wird weder eine Schaltfläche noch eine Pille angezeigt. Wechseln Sie zurück zu „Ganze Reihe anzeigen“, „Schaltflächengruppe“ oder „Zu einer Pille einklappen“, ohne neu zu starten.',
@@ -513,6 +563,14 @@ window.__ModuleLoader__.load({
         'manager.rowModeFull': 'Показывать весь ряд',
         'manager.rowModePill': 'Свернуть в пилюлю',
         'manager.rowModeHidden': 'Скрыть полностью',
+
+        'manager.border': 'Рамка',
+
+        'manager.borderHint': 'Убирает обводку у ряда. При выборе «Без рамки» кнопки различаются по фону, сегменты группы разделяются тонкой линией, а кольцо фокуса клавиатуры остаётся видимым.',
+
+        'manager.borderLine': 'С рамкой',
+
+        'manager.borderNone': 'Без рамки',
         'manager.rowModeGroup': 'Группа кнопок',
         'manager.rowModeHint': 'Задаёт вид ряда: «Группа кнопок» соединяет фразы в одну полосу кнопок с общими границами — читается чище и занимает меньше ширины; «Свернуть в пилюлю» оставляет одну небольшую раскрывающуюся пилюлю, а «Скрыть полностью» убирает весь ряд вместе с ней. Настройка ниже решает, сворачивать ли ряд автоматически при наличии черновика.',
         'manager.rowModeHintOff': 'Ряд полностью скрыт: кнопки и пилюля не отображаются. Верните «Показывать весь ряд», «Группа кнопок» или «Свернуть в пилюлю», чтобы восстановить его без перезапуска.',
@@ -589,6 +647,14 @@ window.__ModuleLoader__.load({
         'manager.rowModeFull': 'Mostrar a linha completa',
         'manager.rowModePill': 'Recolher em pílula',
         'manager.rowModeHidden': 'Ocultar completamente',
+
+        'manager.border': 'Borda',
+
+        'manager.borderHint': 'Remove o contorno da linha. Com «Sem borda», os botões se distinguem pelo preenchimento, os segmentos de um grupo são separados por uma linha fina e o anel de foco do teclado continua visível.',
+
+        'manager.borderLine': 'Com borda',
+
+        'manager.borderNone': 'Sem borda',
         'manager.rowModeGroup': 'Grupo de botões',
         'manager.rowModeHint': 'Controla a forma da linha: «Grupo de botões» une as frases numa única faixa de botões com bordas compartilhadas, mais limpa e com menos largura; «Recolher em pílula» deixa apenas uma pequena pílula expansível, enquanto «Ocultar completamente» remove toda a linha, inclusive a pílula. A opção abaixo decide se um rascunho a recolhe automaticamente.',
         'manager.rowModeHintOff': 'A linha está completamente oculta: nenhum botão ou pílula aparece. Volte para «Mostrar a linha completa», «Grupo de botões» ou «Recolher em pílula» para restaurá-la, sem reiniciar.',
@@ -997,6 +1063,7 @@ window.__ModuleLoader__.load({
     var hiddenStore = makeEnumStore(HIDDEN_KEY, ['0', '1'], '0', 'row hidden state')
     var manageStore = makeEnumStore(MANAGE_KEY, MANAGE_MODES, DEFAULT_MANAGE, 'manage entry mode')
     var rowStyleStore = makeEnumStore(ROW_STYLE_KEY, ROW_STYLES, DEFAULT_ROW_STYLE, 'row style')
+    var borderStore = makeEnumStore(BORDER_KEY, BORDER_MODES, DEFAULT_BORDER, 'chip border style')
 
     function useCollapsed() {
       return collapseStore.use() === '1'
@@ -1039,6 +1106,15 @@ window.__ModuleLoader__.load({
 
     function setRowStyle(value) {
       rowStyleStore.set(value)
+    }
+
+    /** `line` | `none`, default `line`. */
+    function useChipBorder() {
+      return borderStore.use()
+    }
+
+    function setChipBorder(value) {
+      borderStore.set(value)
     }
 
     /**
@@ -1253,6 +1329,16 @@ window.__ModuleLoader__.load({
       '.dqp-group .dqp-chip:hover,.dqp-group .dqp-chip:focus-visible{position:relative;z-index:1}' +
       '.dqp-group .dqp-seg-icon{justify-content:center;width:26px;padding:0;gap:0}' +
       '.dqp-dock-tool .dqp-group .dqp-seg-icon{width:22px}' +
+      '.dqp-group .dqp-chip-collapse,.dqp-group .dqp-chip-manage{border-style:solid;background:transparent;width:26px;padding:0;gap:0;justify-content:center}' +
+      '.dqp-dock-tool .dqp-group .dqp-chip-collapse,.dqp-dock-tool .dqp-group .dqp-chip-manage{width:22px}' +
+      // Flat (no-border) look: driven by a container class so every visible mode
+      // (full row, button group, folded pill) can opt out of outlines while keeping
+      // the keyboard focus ring intact for :focus-visible.
+      '.dqp-flat .dqp-chip{border-color:transparent}' +
+      '.dqp-flat .dqp-chip-manage,.dqp-flat .dqp-chip-collapse,.dqp-flat .dqp-pill{border-color:transparent;background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.06))}' +
+      '.dqp-flat .dqp-group .dqp-chip-manage,.dqp-flat .dqp-group .dqp-chip-collapse{background:transparent}' +
+      '.dqp-flat .dqp-group .dqp-chip{margin-left:0}' +
+      '.dqp-flat .dqp-group .dqp-chip:not(:last-child){box-shadow:inset -1px 0 0 var(--dsw-alias-border-l2,#494949)}' +
       '.dqp-emoji{display:block;font-size:13px;line-height:1;font-family:var(--dsw-font-family-emoji,inherit)}' +
       '.dqp-hint{color:var(--dsw-alias-state-warn-primary,#e0a33a);white-space:nowrap}'
 
@@ -1389,6 +1475,7 @@ window.__ModuleLoader__.load({
       'background:var(--dsw-alias-bg-layer-1,rgba(255,255,255,.04));color:var(--dsw-alias-label-secondary,#b9b9b9);' +
       'overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
       '.dqp-preview-empty{opacity:.55}' +
+      '.dqp-flat.dqp-preview{border-color:transparent}' +
       '.dqp-meta-grow{flex:1 1 auto}' +
       /* Icon slot and picker. The slot wears the chip's own face so the row
          previews what the dock will actually show; the picker is a quiet inset
@@ -1842,9 +1929,11 @@ window.__ModuleLoader__.load({
           }
         }
 
+        var border = useChipBorder()
         var rowClass = 'dqp-dock'
         if (spec.compact) rowClass += ' dqp-dock-tool'
         if (spec.inset) rowClass += ' dqp-dock-inset'
+        if (border === 'none') rowClass += ' dqp-flat'
 
         // Available width comes from the real DOM measurement. The test probe is
         // only consulted when a test has explicitly enabled it, so a stale
@@ -1880,9 +1969,10 @@ window.__ModuleLoader__.load({
           phraseWidths: phraseWidths,
           collapseWidth: collapseWidth,
           manageWidth: manageWidth,
-          // The segmented row has no collapse control: it sheds segments instead
-          // of turning into a pill, so the fitter must not reserve that chip.
-          collapse: !groupMode,
+          // Collapse participates in width fitting like every other mode: when the
+          // row is too narrow, the fitter drops it first rather than hiding it by
+          // policy.
+          collapse: true,
           manage: manageEntry !== 'hidden',
           gap: CHIP_GAP,
           joined: groupMode,
@@ -1930,29 +2020,30 @@ window.__ModuleLoader__.load({
               onClick: function () { activate(phrase) },
             }, mark !== null && groupMode ? mark : phraseCaption(phrase))
           })
-          children.push(h('div', { key: 'row', ref: rowRef, className: rowClass },
-            groupMode ? h('div', { key: 'group', className: 'dqp-group' }, segments) : segments,
-            plan.collapse ? h('button', {
-              key: 'collapse',
-              type: 'button',
-              className: 'dqp-chip dqp-chip-icon dqp-chip-collapse',
-              title: t('dock.collapseHint'),
-              'aria-label': t('dock.collapseHint'),
-              'aria-expanded': true,
-              onClick: function () {
-                setPeeked(false)
-                setCollapsed(true)
-              },
-            }, dockIcon('collapse')) : null,
-            plan.manage && manageEntry !== 'hidden' ? h('button', {
-              key: 'manage',
-              type: 'button',
-              className: 'dqp-chip dqp-chip-manage dqp-chip-icon' + (manageEntry === 'text' ? ' dqp-chip-manage-icon' : ''),
-              title: t('dock.manage'),
-              'aria-label': t('dock.manage'),
-              onClick: handleManage,
-            }, dockIcon('manage')) : null,
-          ))
+          var collapseNode = plan.collapse ? h('button', {
+            key: 'collapse',
+            type: 'button',
+            className: 'dqp-chip dqp-chip-icon dqp-chip-collapse',
+            title: t('dock.collapseHint'),
+            'aria-label': t('dock.collapseHint'),
+            'aria-expanded': true,
+            onClick: function () {
+              setPeeked(false)
+              setCollapsed(true)
+            },
+          }, dockIcon('collapse')) : null
+          var manageNode = plan.manage && manageEntry !== 'hidden' ? h('button', {
+            key: 'manage',
+            type: 'button',
+            className: 'dqp-chip dqp-chip-manage dqp-chip-icon' + (manageEntry === 'text' ? ' dqp-chip-manage-icon' : ''),
+            title: t('dock.manage'),
+            'aria-label': t('dock.manage'),
+            onClick: handleManage,
+          }, dockIcon('manage')) : null
+          var rowChildren = groupMode
+            ? [h('div', { key: 'group', className: 'dqp-group' }, segments.concat(collapseNode ? [collapseNode] : []).concat(manageNode ? [manageNode] : []))]
+            : segments.concat(collapseNode ? [collapseNode] : []).concat(manageNode ? [manageNode] : [])
+          children.push(h('div', { key: 'row', ref: rowRef, className: rowClass }, rowChildren))
         }
         if (showHint[0]) {
           children.push(h('div', { key: 'hint', className: 'dqp-hint' }, t('dock.openFailed')))
@@ -1975,6 +2066,7 @@ window.__ModuleLoader__.load({
       var rowStyleNow = useRowStyle()
       var rowMode = rowModeOf(rowHidden, rowFolded, rowStyleNow)
       var manageNow = useManageEntry()
+      var borderNow = useChipBorder()
       var autoHideNow = useAutoHide()
 
       var resetState = React.useState(false)
@@ -2172,7 +2264,8 @@ window.__ModuleLoader__.load({
               h('span', null, t('manager.preview')),
               h('span', {
                 className: 'dqp-preview' + (mark !== null ? ' dqp-preview-mark' : '') +
-                  (phraseCaption(phrase) === '' ? ' dqp-preview-empty' : ''),
+                  (phraseCaption(phrase) === '' ? ' dqp-preview-empty' : '') +
+                  (borderNow === 'none' ? ' dqp-flat' : ''),
                 title: phrase.text,
               }, mark, phraseCaption(phrase) || t('manager.untitled')),
               h('span', { className: 'dqp-meta-grow' }),
@@ -2288,6 +2381,26 @@ window.__ModuleLoader__.load({
         ),
       )
 
+      var borderOption = h('div', { className: 'dqp-option' },
+        h('div', { className: 'dqp-option-text' },
+          h('label', { className: 'dqp-option-label', htmlFor: 'dqp-border' }, t('manager.border')),
+          h('span', { className: 'dqp-option-hint' }, t('manager.borderHint')),
+        ),
+        h('div', { className: 'dqp-select-wrap' },
+          h('select', {
+            id: 'dqp-border',
+            className: 'dqp-select',
+            value: useChipBorder(),
+            onChange: function (event) { setChipBorder(event.target.value) },
+          },
+          BORDER_MODES.map(function (value) {
+            return h('option', { key: value, value: value },
+              t(value === 'line' ? 'manager.borderLine' : 'manager.borderNone'))
+          }),
+          ),
+        ),
+      )
+
       var manageOption = h('div', { className: 'dqp-option' },
         h('div', { className: 'dqp-option-text' },
           h('label', { className: 'dqp-option-label', htmlFor: 'dqp-manage' }, t('manager.manageEntry')),
@@ -2337,7 +2450,7 @@ window.__ModuleLoader__.load({
             ),
             h('span', { className: 'dqp-badge' }, t('manager.count').replace('{n}', String(phrases.length))),
           ),
-          h('div', { className: 'dqp-options' }, placementOption, clickOption, rowModeOption, manageOption, autoHideOption),
+          h('div', { className: 'dqp-options' }, placementOption, clickOption, rowModeOption, borderOption, manageOption, autoHideOption),
           h('div', { className: 'dqp-section' },
             h('div', { className: 'dqp-section-head' },
               h('h3', { className: 'dqp-section-title' }, t('manager.phrases')),

@@ -5,10 +5,12 @@
  * Settings section that edits them), so the Host row only has to exist for the
  * bundle to activate. See client.js for the UI.
  *
- * NOTE: `Config` is declarative metadata shown by the plugin manager. The
- * client bundle has no bridge that reads the Host row's config, so changing a
- * value here does not drive the client behavior. Adjust the behavior in the
- * "Settings -> Quick phrases" section, which persists to localStorage.
+ * NOTE: `Config` is shown by the plugin manager. Its values seed the client
+ * only for settings the user has never changed: the Host serves the row config
+ * at /plugins/dsh-quick-phrases/config, and the client applies it when the
+ * matching localStorage key is absent. The in-app "Settings -> Quick phrases"
+ * section always wins afterwards; “restore all settings” drops those keys so
+ * the Host values apply again. See client.js for the UI.
  *
  * WHY THE LOADER BELOW IS ANCHOR-BASED (instead of `import z from '...'`):
  * This bundle is linked into the DSH profile with `link:` (a node_modules
@@ -180,6 +182,65 @@ export const Config = z.object({
     .union([z.const('fold'), z.const('keep')])
     .default('fold')
     .description('Behavior when the input has content'),
+  // Chip size; mirrors client.js DENSITY_MODES.
+  density: z
+    .union([z.const('standard'), z.const('compact'), z.const('comfortable')])
+    .default('standard')
+    .description('Chip density'),
+  // What each chip shows; mirrors client.js CONTENT_MODES.
+  content: z
+    .union([z.const('text'), z.const('icon'), z.const('both')])
+    .default('icon')
+    .description('Chip content'),
+  // Visible chip cap; mirrors client.js MAX_COUNT_MODES.
+  maxCount: z
+    .union([z.const('all'), z.const('3'), z.const('5'), z.const('8'), z.const('12')])
+    .default('all')
+    .description('Maximum visible phrases'),
+  // What happens when the row does not fit; mirrors client.js OVERFLOW_MODES.
+  overflow: z
+    .union([z.const('shed'), z.const('wrap'), z.const('scroll')])
+    .default('shed')
+    .description('Overflow behavior'),
+  // Whether the trailing collapse button renders; mirrors client.js COLLAPSE_ENTRY_MODES.
+  collapse: z
+    .union([z.const('show'), z.const('hide')])
+    .default('show')
+    .description('Show the collapse button'),
 })
 
-export function apply(ctx, config) {}
+/** Exact web route the client reads once per activation. */
+export const CONFIG_PATH = '/plugins/dsh-quick-phrases/config'
+
+/**
+ * Host-side bridge only: the feature lives in the client. The row config is
+ * served as JSON so a fresh client can seed keys it has never written.
+ * A host without a webServer simply skips the route; the client stays on its
+ * built-in defaults and local Settings.
+ */
+export function apply(ctx, config) {
+  if (!ctx || typeof ctx.inject !== 'function') return
+  var row = config !== null && typeof config === 'object' ? config : {}
+  ctx.inject(['webServer'], (webCtx) => {
+    webCtx.effect(() => {
+      const dispose = webCtx.webServer.register({
+        kind: 'exact',
+        path: CONFIG_PATH,
+        handler: (req, res) => {
+          if (req.method !== 'GET') {
+            res.statusCode = 405
+            res.end()
+            return
+          }
+          res.statusCode = 200
+          res.setHeader('content-type', 'application/json; charset=utf-8')
+          res.setHeader('cache-control', 'no-store')
+          res.end(JSON.stringify({ config: row }))
+        },
+      })
+      return () => {
+        if (typeof dispose === 'function') dispose()
+      }
+    })
+  })
+}

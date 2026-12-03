@@ -105,6 +105,43 @@ window.__ModuleLoader__.load({
     var BORDER_MODES = ['line', 'none']
     var DEFAULT_BORDER = 'line'
 
+    /* P0 display options: density, chip content, visible count, overflow and
+       the collapse entry. Host Config (index.js) seeds these when a key has
+       never been written; the Settings page always wins afterwards. */
+    var DENSITY_KEY = 'dsh.quick-phrases.density.v1'
+    var DENSITY_MODES = ['standard', 'compact', 'comfortable']
+    var DEFAULT_DENSITY = 'standard'
+
+    var CONTENT_KEY = 'dsh.quick-phrases.content.v1'
+    var CONTENT_MODES = ['text', 'icon', 'both']
+    // `icon` is the historical open-row behaviour: an icon replaces the label
+    // when one exists, otherwise the caption renders. Keeping it as the default
+    // means existing users see no change.
+    var DEFAULT_CONTENT = 'icon'
+
+    var MAX_COUNT_KEY = 'dsh.quick-phrases.maxcount.v1'
+    var MAX_COUNT_MODES = ['all', '3', '5', '8', '12']
+    var DEFAULT_MAX_COUNT = 'all'
+
+    var OVERFLOW_KEY = 'dsh.quick-phrases.overflow.v1'
+    var OVERFLOW_MODES = ['shed', 'wrap', 'scroll']
+    var DEFAULT_OVERFLOW = 'shed'
+
+    var COLLAPSE_ENTRY_KEY = 'dsh.quick-phrases.collapseentry.v1'
+    var COLLAPSE_ENTRY_MODES = ['show', 'hide']
+    var DEFAULT_COLLAPSE_ENTRY = 'show'
+
+    /**
+     * Density is both a CSS class and the numbers the DOM-free width estimate
+     * uses before the first real measurement. Keep the two in sync: the CSS
+     * block below repeats these heights/widths per class.
+     */
+    var DENSITY_SPECS = {
+      compact: { gap: 4, chipMax: 160, toolMax: 110, icon: 22, toolIcon: 20, pad: 16 },
+      standard: { gap: 6, chipMax: 200, toolMax: 130, icon: 24, toolIcon: 22, pad: 20 },
+      comfortable: { gap: 8, chipMax: 240, toolMax: 160, icon: 26, toolIcon: 24, pad: 24 },
+    }
+
     var DICTS = {
       zh: {
         'section.title': '快捷短语',
@@ -118,6 +155,8 @@ window.__ModuleLoader__.load({
         'dock.expandHint': '展开快捷短语',
         'manager.add': '新增短语',
         'manager.phrases': '短语',
+        'manager.groupDisplay': '显示与形态',
+        'manager.groupCapacity': '容量与交互',
         'manager.count': '{n} 条',
         'manager.preview': '按钮预览',
         'manager.untitled': '未命名',
@@ -125,7 +164,7 @@ window.__ModuleLoader__.load({
         'manager.drag': '拖动排序',
         'manager.deleteConfirm': '删除这条短语',
         'manager.deleteShort': '确认',
-        'manager.reset': '恢复默认',
+        'manager.reset': '恢复默认短语',
         'manager.resetConfirm': '再点一次确认',
         'manager.delete': '删除',
         'manager.moveUp': '上移',
@@ -134,7 +173,7 @@ window.__ModuleLoader__.load({
         'manager.placementDock': '输入框下方',
         'manager.placementTop': '输入框上方',
         'manager.placementTool': '工具行右侧',
-        'manager.placementHint': '切换后短语行会立刻移动到新位置。工具行右侧空间有限，超出的短语可以横向滚动。',
+        'manager.placementHint': '切换后短语行会立刻移动到新位置。工具行右侧空间有限，放不下时如何处理由「超出时」决定。',
         'manager.clickMode': '点按短语时',
         'manager.clickSend': '直接发送',
         'manager.clickInsert': '填入输入框',
@@ -164,6 +203,32 @@ window.__ModuleLoader__.load({
         'manager.autoHideFold': '自动收起',
         'manager.autoHideKeep': '保持显示',
         'manager.autoHideHint': '输入框里已有文字或附件时把短语行收成一个小胶囊；点胶囊还能临时展开，不挡正在写的内容。',
+        'manager.density': '按钮密度',
+        'manager.densityStandard': '标准',
+        'manager.densityCompact': '紧凑',
+        'manager.densityComfortable': '宽松',
+        'manager.densityHint': '统一调整按钮的高度、内边距与最大宽度；工具行会自动使用更小的一档。',
+        'manager.content': '按钮内容',
+        'manager.contentText': '仅文字',
+        'manager.contentIcon': '图标优先',
+        'manager.contentBoth': '图标+文字',
+        'manager.contentHint': '「图标优先」在短语配了图标时只显示图标，没有图标则显示名称；「图标+文字」两者并排；「仅文字」始终显示名称。',
+        'manager.maxCount': '最多显示',
+        'manager.maxCountAll': '全部',
+        'manager.maxCountHint': '限制这一排最多出现几条短语；超出的短语仍保留在列表里，只是不显示。',
+        'manager.overflow': '超出时',
+        'manager.overflowShed': '舍弃末尾',
+        'manager.overflowWrap': '换行',
+        'manager.overflowScroll': '横向滚动',
+        'manager.overflowHint': '「舍弃末尾」按实际宽度从后往前减少按钮，尽量保持单行；「换行」允许排成多行；「横向滚动」保持一行并可左右滚动。',
+        'manager.collapseEntry': '收起按钮',
+        'manager.collapseEntryShow': '显示',
+        'manager.collapseEntryHide': '隐藏',
+        'manager.collapseEntryHint': '控制整排末尾的收起按钮；隐藏后，输入框有内容时仍会自动收成胶囊。',
+        'manager.resetSettings': '恢复全部设置',
+        'manager.resetSettingsConfirm': '再点一次恢复设置',
+        'manager.clear': '清空短语',
+        'manager.clearConfirm': '再点一次清空',
         'manager.hide': '隐藏这条短语',
         'manager.show': '显示这条短语',
         'manager.hiddenBadge': '已隐藏',
@@ -202,6 +267,8 @@ window.__ModuleLoader__.load({
         'dock.expandHint': 'Show the quick phrases',
         'manager.add': 'Add phrase',
         'manager.phrases': 'Phrases',
+        'manager.groupDisplay': 'Display & shape',
+        'manager.groupCapacity': 'Capacity & interaction',
         'manager.count': '{n}',
         'manager.preview': 'Chip preview',
         'manager.untitled': 'Untitled',
@@ -209,7 +276,7 @@ window.__ModuleLoader__.load({
         'manager.drag': 'Drag to reorder',
         'manager.deleteConfirm': 'Delete this phrase',
         'manager.deleteShort': 'Confirm',
-        'manager.reset': 'Restore defaults',
+        'manager.reset': 'Reset default phrases',
         'manager.resetConfirm': 'Click again to confirm',
         'manager.delete': 'Delete',
         'manager.moveUp': 'Move up',
@@ -218,7 +285,7 @@ window.__ModuleLoader__.load({
         'manager.placementDock': 'Below the composer',
         'manager.placementTop': 'Above the composer',
         'manager.placementTool': 'Composer tool row',
-        'manager.placementHint': 'The row moves as soon as you switch. The tool row is narrow, so long lists scroll sideways.',
+        'manager.placementHint': 'The row moves as soon as you switch. The tool row is narrow; how phrases that do not fit are handled depends on "When space runs out".',
         'manager.clickMode': 'On click',
         'manager.clickSend': 'Send right away',
         'manager.clickInsert': 'Fill the composer',
@@ -248,6 +315,32 @@ window.__ModuleLoader__.load({
         'manager.autoHideFold': 'Fold automatically',
         'manager.autoHideKeep': 'Keep it visible',
         'manager.autoHideHint': 'Folds the row into a small pill while the composer holds text or attachments; click the pill to expand it for the current draft.',
+        'manager.density': 'Button density',
+        'manager.densityStandard': 'Standard',
+        'manager.densityCompact': 'Compact',
+        'manager.densityComfortable': 'Comfortable',
+        'manager.densityHint': 'Changes chip height, padding and maximum width together; the tool row automatically uses one step smaller.',
+        'manager.content': 'Button content',
+        'manager.contentText': 'Text only',
+        'manager.contentIcon': 'Icon first',
+        'manager.contentBoth': 'Icon + text',
+        'manager.contentHint': '“Icon first” shows the icon when one is set and the name otherwise; “Icon + text” shows both; “Text only” always shows the name.',
+        'manager.maxCount': 'Visible phrases',
+        'manager.maxCountAll': 'All',
+        'manager.maxCountHint': 'Caps how many phrases appear in the row. Extra phrases stay in the list, they are just not shown.',
+        'manager.overflow': 'When space runs out',
+        'manager.overflowShed': 'Drop from the end',
+        'manager.overflowWrap': 'Wrap',
+        'manager.overflowScroll': 'Scroll sideways',
+        'manager.overflowHint': '“Drop from the end” removes chips from the back to keep one line; “Wrap” allows several lines; “Scroll sideways” keeps one line you can scroll.',
+        'manager.collapseEntry': 'Collapse button',
+        'manager.collapseEntryShow': 'Show',
+        'manager.collapseEntryHide': 'Hide',
+        'manager.collapseEntryHint': 'Controls the collapse button at the end of the row. Hiding it still allows automatic folding when the composer has content.',
+        'manager.resetSettings': 'Reset all settings',
+        'manager.resetSettingsConfirm': 'Click again to reset settings',
+        'manager.clear': 'Clear phrases',
+        'manager.clearConfirm': 'Click again to clear',
         'manager.hide': 'Hide this phrase',
         'manager.show': 'Show this phrase',
         'manager.hiddenBadge': 'Hidden',
@@ -286,6 +379,8 @@ window.__ModuleLoader__.load({
         'dock.expandHint': 'Mostrar las frases rápidas',
         'manager.add': 'Añadir frase',
         'manager.phrases': 'Frases',
+        'manager.groupDisplay': 'Visualización y forma',
+        'manager.groupCapacity': 'Capacidad e interacción',
         'manager.count': '{n}',
         'manager.preview': 'Vista previa',
         'manager.untitled': 'Sin título',
@@ -293,7 +388,7 @@ window.__ModuleLoader__.load({
         'manager.drag': 'Arrastrar para reordenar',
         'manager.deleteConfirm': 'Eliminar esta frase',
         'manager.deleteShort': 'Confirmar',
-        'manager.reset': 'Restablecer valores',
+        'manager.reset': 'Restaurar frases por defecto',
         'manager.resetConfirm': 'Pulsa de nuevo para confirmar',
         'manager.delete': 'Eliminar',
         'manager.moveUp': 'Subir',
@@ -302,7 +397,7 @@ window.__ModuleLoader__.load({
         'manager.placementDock': 'Debajo del campo',
         'manager.placementTop': 'Encima del campo',
         'manager.placementTool': 'Barra de herramientas',
-        'manager.placementHint': 'La fila se mueve en cuanto cambias la opción. La barra de herramientas es estrecha, así que las frases que no caben se desplazan horizontalmente.',
+        'manager.placementHint': 'La fila se mueve en cuanto cambias la opción. La barra de herramientas es estrecha: cómo tratar las frases que no caben depende de «Si no cabe».',
         'manager.clickMode': 'Al pulsar una frase',
         'manager.clickSend': 'Enviar directamente',
         'manager.clickInsert': 'Insertar en el campo',
@@ -332,6 +427,32 @@ window.__ModuleLoader__.load({
         'manager.autoHideFold': 'Plegar automáticamente',
         'manager.autoHideKeep': 'Mantener visible',
         'manager.autoHideHint': 'Pliega la fila en una pequeña píldora mientras el campo contiene texto o archivos adjuntos; pulsa la píldora para desplegarla sin tapar lo que estás escribiendo.',
+        'manager.density': 'Densidad de botones',
+        'manager.densityStandard': 'Estándar',
+        'manager.densityCompact': 'Compacta',
+        'manager.densityComfortable': 'Cómoda',
+        'manager.densityHint': 'Cambia a la vez la altura, el relleno y el ancho máximo de los botones; la barra de herramientas usa un paso más pequeño.',
+        'manager.content': 'Contenido del botón',
+        'manager.contentText': 'Solo texto',
+        'manager.contentIcon': 'Icono primero',
+        'manager.contentBoth': 'Icono + texto',
+        'manager.contentHint': '«Icono primero» muestra el icono si existe y el nombre si no; «Icono + texto» muestra ambos; «Solo texto» muestra siempre el nombre.',
+        'manager.maxCount': 'Frases visibles',
+        'manager.maxCountAll': 'Todas',
+        'manager.maxCountHint': 'Limita cuántas frases aparecen en la fila. Las demás siguen en la lista, solo no se muestran.',
+        'manager.overflow': 'Si no cabe',
+        'manager.overflowShed': 'Descartar del final',
+        'manager.overflowWrap': 'Varias líneas',
+        'manager.overflowScroll': 'Desplazar en horizontal',
+        'manager.overflowHint': '«Descartar del final» quita botones desde el final para mantener una línea; «Varias líneas» permite varias; «Desplazar» mantiene una línea con desplazamiento.',
+        'manager.collapseEntry': 'Botón de plegado',
+        'manager.collapseEntryShow': 'Mostrar',
+        'manager.collapseEntryHide': 'Ocultar',
+        'manager.collapseEntryHint': 'Controla el botón de plegado al final de la fila. Si lo ocultas, la fila aún puede plegarse sola cuando el campo tiene contenido.',
+        'manager.resetSettings': 'Restablecer todos los ajustes',
+        'manager.resetSettingsConfirm': 'Pulsa de nuevo para restablecer',
+        'manager.clear': 'Vaciar frases',
+        'manager.clearConfirm': 'Pulsa de nuevo para vaciar',
         'manager.hide': 'Ocultar esta frase',
         'manager.show': 'Mostrar esta frase',
         'manager.hiddenBadge': 'Oculta',
@@ -370,6 +491,8 @@ window.__ModuleLoader__.load({
         'dock.expandHint': 'Afficher les phrases rapides',
         'manager.add': 'Ajouter une phrase',
         'manager.phrases': 'Phrases',
+        'manager.groupDisplay': 'Affichage et forme',
+        'manager.groupCapacity': 'Capacité et interaction',
         'manager.count': '{n}',
         'manager.preview': 'Aperçu du bouton',
         'manager.untitled': 'Sans titre',
@@ -377,7 +500,7 @@ window.__ModuleLoader__.load({
         'manager.drag': 'Glisser pour réorganiser',
         'manager.deleteConfirm': 'Supprimer cette phrase',
         'manager.deleteShort': 'Confirmer',
-        'manager.reset': 'Restaurer les valeurs par défaut',
+        'manager.reset': 'Rétablir les phrases par défaut',
         'manager.resetConfirm': 'Cliquez encore pour confirmer',
         'manager.delete': 'Supprimer',
         'manager.moveUp': 'Monter',
@@ -386,7 +509,7 @@ window.__ModuleLoader__.load({
         'manager.placementDock': 'Sous le champ de saisie',
         'manager.placementTop': 'Au-dessus du champ de saisie',
         'manager.placementTool': 'Barre d’outils',
-        'manager.placementHint': 'La rangée se déplace dès que vous changez d’option. La barre d’outils est étroite : les phrases qui débordent défilent horizontalement.',
+        'manager.placementHint': 'La rangée se déplace dès que vous changez d’option. La barre d’outils est étroite : le traitement des phrases qui débordent dépend de « En cas de manque de place ».',
         'manager.clickMode': 'Au clic sur une phrase',
         'manager.clickSend': 'Envoyer directement',
         'manager.clickInsert': 'Insérer dans le champ',
@@ -416,6 +539,32 @@ window.__ModuleLoader__.load({
         'manager.autoHideFold': 'Replier automatiquement',
         'manager.autoHideKeep': 'Garder visible',
         'manager.autoHideHint': 'Replie la rangée en une petite pastille quand le champ contient du texte ou des pièces jointes ; cliquez sur la pastille pour la déplier sans gêner votre saisie.',
+        'manager.density': 'Densité des boutons',
+        'manager.densityStandard': 'Standard',
+        'manager.densityCompact': 'Compacte',
+        'manager.densityComfortable': 'Confortable',
+        'manager.densityHint': 'Modifie ensemble la hauteur, le rembourrage et la largeur maximale des boutons ; la barre d’outils utilise un cran plus petit.',
+        'manager.content': 'Contenu des boutons',
+        'manager.contentText': 'Texte seul',
+        'manager.contentIcon': 'Icône d’abord',
+        'manager.contentBoth': 'Icône + texte',
+        'manager.contentHint': '« Icône d’abord » affiche l’icône si elle existe, sinon le nom ; « Icône + texte » affiche les deux ; « Texte seul » affiche toujours le nom.',
+        'manager.maxCount': 'Phrases visibles',
+        'manager.maxCountAll': 'Toutes',
+        'manager.maxCountHint': 'Limite le nombre de phrases affichées dans la rangée. Les autres restent dans la liste, elles ne sont simplement pas affichées.',
+        'manager.overflow': 'En cas de manque de place',
+        'manager.overflowShed': 'Retirer la fin',
+        'manager.overflowWrap': 'Retour à la ligne',
+        'manager.overflowScroll': 'Défilement horizontal',
+        'manager.overflowHint': '« Retirer la fin » supprime des boutons depuis la fin pour garder une ligne ; « Retour à la ligne » autorise plusieurs lignes ; « Défilement » garde une ligne défilable.',
+        'manager.collapseEntry': 'Bouton replier',
+        'manager.collapseEntryShow': 'Afficher',
+        'manager.collapseEntryHide': 'Masquer',
+        'manager.collapseEntryHint': 'Contrôle le bouton replier en fin de rangée. Masqué, le repli automatique reste actif quand le champ contient du texte.',
+        'manager.resetSettings': 'Réinitialiser tous les réglages',
+        'manager.resetSettingsConfirm': 'Cliquez à nouveau pour réinitialiser',
+        'manager.clear': 'Vider les phrases',
+        'manager.clearConfirm': 'Cliquez à nouveau pour vider',
         'manager.hide': 'Masquer cette phrase',
         'manager.show': 'Afficher cette phrase',
         'manager.hiddenBadge': 'Masquée',
@@ -454,6 +603,8 @@ window.__ModuleLoader__.load({
         'dock.expandHint': 'Schnellphrasen einblenden',
         'manager.add': 'Phrase hinzufügen',
         'manager.phrases': 'Phrasen',
+        'manager.groupDisplay': 'Anzeige & Form',
+        'manager.groupCapacity': 'Kapazität & Interaktion',
         'manager.count': '{n}',
         'manager.preview': 'Schaltflächenvorschau',
         'manager.untitled': 'Ohne Titel',
@@ -461,7 +612,7 @@ window.__ModuleLoader__.load({
         'manager.drag': 'Ziehen zum Sortieren',
         'manager.deleteConfirm': 'Diese Phrase löschen',
         'manager.deleteShort': 'Bestätigen',
-        'manager.reset': 'Standard wiederherstellen',
+        'manager.reset': 'Standardphrasen wiederherstellen',
         'manager.resetConfirm': 'Erneut klicken zum Bestätigen',
         'manager.delete': 'Löschen',
         'manager.moveUp': 'Nach oben',
@@ -470,7 +621,7 @@ window.__ModuleLoader__.load({
         'manager.placementDock': 'Unter dem Eingabefeld',
         'manager.placementTop': 'Über dem Eingabefeld',
         'manager.placementTool': 'Werkzeugleiste',
-        'manager.placementHint': 'Die Reihe wechselt sofort die Position. In der schmalen Werkzeugleiste scrollen zu lange Listen seitwärts.',
+        'manager.placementHint': 'Die Reihe wechselt sofort die Position. In der schmalen Werkzeugleiste hängt der Umgang mit zu vielen Phrasen von „Bei Platzmangel“ ab.',
         'manager.clickMode': 'Bei Klick auf eine Phrase',
         'manager.clickSend': 'Direkt senden',
         'manager.clickInsert': 'In das Eingabefeld einfügen',
@@ -500,6 +651,32 @@ window.__ModuleLoader__.load({
         'manager.autoHideFold': 'Automatisch einklappen',
         'manager.autoHideKeep': 'Sichtbar lassen',
         'manager.autoHideHint': 'Klappt die Reihe zu einer kleinen Pille ein, solange das Feld Text oder Anhänge enthält; ein Klick auf die Pille klappt sie für den aktuellen Entwurf wieder aus.',
+        'manager.density': 'Button-Dichte',
+        'manager.densityStandard': 'Standard',
+        'manager.densityCompact': 'Kompakt',
+        'manager.densityComfortable': 'Komfortabel',
+        'manager.densityHint': 'Ändert Höhe, Innenabstand und maximale Breite der Buttons gemeinsam; die Werkzeugleiste nutzt automatisch eine Stufe kleiner.',
+        'manager.content': 'Button-Inhalt',
+        'manager.contentText': 'Nur Text',
+        'manager.contentIcon': 'Icon zuerst',
+        'manager.contentBoth': 'Icon + Text',
+        'manager.contentHint': '„Icon zuerst“ zeigt das Icon, wenn eines gesetzt ist, sonst den Namen; „Icon + Text“ zeigt beides; „Nur Text“ zeigt immer den Namen.',
+        'manager.maxCount': 'Sichtbare Phrasen',
+        'manager.maxCountAll': 'Alle',
+        'manager.maxCountHint': 'Begrenzt, wie viele Phrasen in der Reihe erscheinen. Weitere bleiben in der Liste, werden aber nicht angezeigt.',
+        'manager.overflow': 'Bei Platzmangel',
+        'manager.overflowShed': 'Am Ende kürzen',
+        'manager.overflowWrap': 'Umbruch',
+        'manager.overflowScroll': 'Horizontal scrollen',
+        'manager.overflowHint': '„Am Ende kürzen“ entfernt Buttons von hinten für eine Zeile; „Umbruch“ erlaubt mehrere Zeilen; „Horizontal scrollen“ hält eine scrollbare Zeile.',
+        'manager.collapseEntry': 'Einklapp-Button',
+        'manager.collapseEntryShow': 'Anzeigen',
+        'manager.collapseEntryHide': 'Ausblenden',
+        'manager.collapseEntryHint': 'Steuert den Einklapp-Button am Reihenende. Ausgeblendet klappt die Reihe bei Inhalt im Feld weiterhin automatisch ein.',
+        'manager.resetSettings': 'Alle Einstellungen zurücksetzen',
+        'manager.resetSettingsConfirm': 'Erneut klicken, um Einstellungen zurückzusetzen',
+        'manager.clear': 'Phrasen leeren',
+        'manager.clearConfirm': 'Erneut klicken zum Leeren',
         'manager.hide': 'Diese Phrase ausblenden',
         'manager.show': 'Diese Phrase einblenden',
         'manager.hiddenBadge': 'Ausgeblendet',
@@ -538,6 +715,8 @@ window.__ModuleLoader__.load({
         'dock.expandHint': 'Показать быстрые фразы',
         'manager.add': 'Добавить фразу',
         'manager.phrases': 'Фразы',
+        'manager.groupDisplay': 'Вид и форма',
+        'manager.groupCapacity': 'Ёмкость и взаимодействие',
         'manager.count': '{n}',
         'manager.preview': 'Предпросмотр кнопки',
         'manager.untitled': 'Без названия',
@@ -545,7 +724,7 @@ window.__ModuleLoader__.load({
         'manager.drag': 'Перетащите, чтобы изменить порядок',
         'manager.deleteConfirm': 'Удалить эту фразу',
         'manager.deleteShort': 'Подтвердить',
-        'manager.reset': 'Восстановить по умолчанию',
+        'manager.reset': 'Восстановить фразы по умолчанию',
         'manager.resetConfirm': 'Нажмите ещё раз для подтверждения',
         'manager.delete': 'Удалить',
         'manager.moveUp': 'Выше',
@@ -554,7 +733,7 @@ window.__ModuleLoader__.load({
         'manager.placementDock': 'Под полем ввода',
         'manager.placementTop': 'Над полем ввода',
         'manager.placementTool': 'Панель инструментов',
-        'manager.placementHint': 'Ряд перемещается сразу после переключения. На узкой панели инструментов длинный список прокручивается горизонтально.',
+        'manager.placementHint': 'Ряд перемещается сразу после переключения. На узкой панели инструментов способ обработки не поместившихся фраз задаётся параметром «При нехватке места».',
         'manager.clickMode': 'При нажатии на фразу',
         'manager.clickSend': 'Отправить сразу',
         'manager.clickInsert': 'Вставить в поле ввода',
@@ -584,6 +763,32 @@ window.__ModuleLoader__.load({
         'manager.autoHideFold': 'Сворачивать автоматически',
         'manager.autoHideKeep': 'Оставлять видимым',
         'manager.autoHideHint': 'Сворачивает ряд в небольшую пилюлю, когда в поле есть текст или вложения; нажмите на пилюлю, чтобы временно раскрыть её, не мешая вводу.',
+        'manager.density': 'Плотность кнопок',
+        'manager.densityStandard': 'Стандартная',
+        'manager.densityCompact': 'Компактная',
+        'manager.densityComfortable': 'Просторная',
+        'manager.densityHint': 'Меняет высоту, отступы и максимальную ширину кнопок; панель инструментов автоматически использует на шаг меньше.',
+        'manager.content': 'Содержимое кнопок',
+        'manager.contentText': 'Только текст',
+        'manager.contentIcon': 'Сначала иконка',
+        'manager.contentBoth': 'Иконка + текст',
+        'manager.contentHint': '«Сначала иконка» показывает иконку, если она задана, иначе название; «Иконка + текст» показывает оба; «Только текст» всегда показывает название.',
+        'manager.maxCount': 'Видимых фраз',
+        'manager.maxCountAll': 'Все',
+        'manager.maxCountHint': 'Ограничивает число фраз в ряду. Остальные остаются в списке, но не отображаются.',
+        'manager.overflow': 'При нехватке места',
+        'manager.overflowShed': 'Отбрасывать с конца',
+        'manager.overflowWrap': 'Перенос',
+        'manager.overflowScroll': 'Горизонтальная прокрутка',
+        'manager.overflowHint': '«Отбрасывать с конца» убирает кнопки с конца, сохраняя одну строку; «Перенос» разрешает несколько строк; «Прокрутка» оставляет одну строку с прокруткой.',
+        'manager.collapseEntry': 'Кнопка сворачивания',
+        'manager.collapseEntryShow': 'Показать',
+        'manager.collapseEntryHide': 'Скрыть',
+        'manager.collapseEntryHint': 'Управляет кнопкой сворачивания в конце ряда. Если скрыть её, ряд всё равно свернётся автоматически при тексте в поле.',
+        'manager.resetSettings': 'Сбросить все настройки',
+        'manager.resetSettingsConfirm': 'Нажмите ещё раз, чтобы сбросить настройки',
+        'manager.clear': 'Очистить фразы',
+        'manager.clearConfirm': 'Нажмите ещё раз, чтобы очистить',
         'manager.hide': 'Скрыть эту фразу',
         'manager.show': 'Показать эту фразу',
         'manager.hiddenBadge': 'Скрыта',
@@ -622,6 +827,8 @@ window.__ModuleLoader__.load({
         'dock.expandHint': 'Mostrar as frases rápidas',
         'manager.add': 'Adicionar frase',
         'manager.phrases': 'Frases',
+        'manager.groupDisplay': 'Exibição e forma',
+        'manager.groupCapacity': 'Capacidade e interação',
         'manager.count': '{n}',
         'manager.preview': 'Prévia do botão',
         'manager.untitled': 'Sem título',
@@ -629,7 +836,7 @@ window.__ModuleLoader__.load({
         'manager.drag': 'Arraste para reordenar',
         'manager.deleteConfirm': 'Excluir esta frase',
         'manager.deleteShort': 'Confirmar',
-        'manager.reset': 'Restaurar padrões',
+        'manager.reset': 'Restaurar frases padrão',
         'manager.resetConfirm': 'Clique novamente para confirmar',
         'manager.delete': 'Excluir',
         'manager.moveUp': 'Mover para cima',
@@ -638,7 +845,7 @@ window.__ModuleLoader__.load({
         'manager.placementDock': 'Abaixo do campo de texto',
         'manager.placementTop': 'Acima do campo de texto',
         'manager.placementTool': 'Barra de ferramentas',
-        'manager.placementHint': 'A linha se move assim que você troca a opção. A barra de ferramentas é estreita, então frases que não cabem rolam horizontalmente.',
+        'manager.placementHint': 'A linha se move assim que você troca a opção. A barra de ferramentas é estreita; como tratar frases que não cabem depende de "Quando faltar espaço".',
         'manager.clickMode': 'Ao clicar na frase',
         'manager.clickSend': 'Enviar diretamente',
         'manager.clickInsert': 'Inserir no campo de texto',
@@ -668,6 +875,32 @@ window.__ModuleLoader__.load({
         'manager.autoHideFold': 'Recolher automaticamente',
         'manager.autoHideKeep': 'Manter visível',
         'manager.autoHideHint': 'Recolhe a linha em uma pequena pílula enquanto o campo contém texto ou anexos; clique na pílula para expandi-la sem atrapalhar o que você está escrevendo.',
+        'manager.density': 'Densidade dos botões',
+        'manager.densityStandard': 'Padrão',
+        'manager.densityCompact': 'Compacta',
+        'manager.densityComfortable': 'Confortável',
+        'manager.densityHint': 'Altera juntos a altura, o preenchimento e a largura máxima dos botões; a barra de ferramentas usa um nível menor.',
+        'manager.content': 'Conteúdo dos botões',
+        'manager.contentText': 'Apenas texto',
+        'manager.contentIcon': 'Ícone primeiro',
+        'manager.contentBoth': 'Ícone + texto',
+        'manager.contentHint': '“Ícone primeiro” mostra o ícone quando existe e o nome caso contrário; “Ícone + texto” mostra os dois; “Apenas texto” mostra sempre o nome.',
+        'manager.maxCount': 'Frases visíveis',
+        'manager.maxCountAll': 'Todas',
+        'manager.maxCountHint': 'Limita quantas frases aparecem na linha. As demais continuam na lista, apenas não são exibidas.',
+        'manager.overflow': 'Quando faltar espaço',
+        'manager.overflowShed': 'Descartar do fim',
+        'manager.overflowWrap': 'Quebrar linha',
+        'manager.overflowScroll': 'Rolagem horizontal',
+        'manager.overflowHint': '“Descartar do fim” remove botões do final para manter uma linha; “Quebrar linha” permite várias; “Rolagem” mantém uma linha rolável.',
+        'manager.collapseEntry': 'Botão de recolher',
+        'manager.collapseEntryShow': 'Mostrar',
+        'manager.collapseEntryHide': 'Ocultar',
+        'manager.collapseEntryHint': 'Controla o botão de recolher no fim da linha. Se oculto, a linha ainda recolhe automaticamente quando o campo tem conteúdo.',
+        'manager.resetSettings': 'Restaurar todas as configurações',
+        'manager.resetSettingsConfirm': 'Clique novamente para restaurar as configurações',
+        'manager.clear': 'Limpar frases',
+        'manager.clearConfirm': 'Clique novamente para limpar',
         'manager.hide': 'Ocultar esta frase',
         'manager.show': 'Mostrar esta frase',
         'manager.hiddenBadge': 'Oculta',
@@ -910,6 +1143,23 @@ window.__ModuleLoader__.load({
       emit()
     }
 
+    function resetPlacement(next) {
+      placement = isPlacement(next) ? next : DEFAULT_PLACEMENT
+      try {
+        window.localStorage.removeItem(PLACEMENT_KEY)
+      } catch (error) {
+        console.warn('[quick-phrases] could not clear the placement', error)
+      }
+      emit()
+    }
+
+    /** In-memory Host default; the stored key stays absent. */
+    function seedPlacement(next) {
+      if (!isPlacement(next) || next === ensurePlacement()) return
+      placement = next
+      emit()
+    }
+
     /** Subscribes a component to the shared placement and returns the current one. */
     function usePlacement() {
       var tick = React.useState(0)
@@ -964,6 +1214,23 @@ window.__ModuleLoader__.load({
       } catch (error) {
         console.warn('[quick-phrases] could not persist the click mode', error)
       }
+      emit()
+    }
+
+    function resetClickMode(next) {
+      clickMode = isClickMode(next) ? next : DEFAULT_CLICK
+      try {
+        window.localStorage.removeItem(CLICK_KEY)
+      } catch (error) {
+        console.warn('[quick-phrases] could not clear the click mode', error)
+      }
+      emit()
+    }
+
+    /** In-memory Host default; the stored key stays absent. */
+    function seedClickMode(next) {
+      if (!isClickMode(next) || next === ensureClickMode()) return
+      clickMode = next
       emit()
     }
 
@@ -1033,6 +1300,32 @@ window.__ModuleLoader__.load({
         emit()
       }
 
+      /**
+       * Applies a Host Config default in memory without writing localStorage,
+       * so a later Host edit still takes effect until the user picks a value
+       * in Settings.
+       */
+      function seed(next) {
+        if (!isValue(next) || next === ensure()) return
+        current = next
+        emit()
+      }
+
+      /**
+       * Returns to `next` (or the built-in fallback) and drops the stored key,
+       * so the Host Config default applies again on the next start.
+       */
+      function reset(next) {
+        var value = isValue(next) ? next : fallback
+        current = value
+        try {
+          window.localStorage.removeItem(key)
+        } catch (error) {
+          console.warn('[quick-phrases] could not clear the ' + label, error)
+        }
+        emit()
+      }
+
       /** Subscribes a component to this toggle and returns the current value. */
       function use() {
         var tick = React.useState(0)
@@ -1055,7 +1348,7 @@ window.__ModuleLoader__.load({
         return ensure()
       }
 
-      return { read: read, set: set, use: use }
+      return { read: read, set: set, seed: seed, reset: reset, use: use }
     }
 
     var collapseStore = makeEnumStore(COLLAPSE_KEY, ['0', '1'], '0', 'collapsed state')
@@ -1064,6 +1357,11 @@ window.__ModuleLoader__.load({
     var manageStore = makeEnumStore(MANAGE_KEY, MANAGE_MODES, DEFAULT_MANAGE, 'manage entry mode')
     var rowStyleStore = makeEnumStore(ROW_STYLE_KEY, ROW_STYLES, DEFAULT_ROW_STYLE, 'row style')
     var borderStore = makeEnumStore(BORDER_KEY, BORDER_MODES, DEFAULT_BORDER, 'chip border style')
+    var densityStore = makeEnumStore(DENSITY_KEY, DENSITY_MODES, DEFAULT_DENSITY, 'chip density')
+    var contentStore = makeEnumStore(CONTENT_KEY, CONTENT_MODES, DEFAULT_CONTENT, 'chip content')
+    var maxCountStore = makeEnumStore(MAX_COUNT_KEY, MAX_COUNT_MODES, DEFAULT_MAX_COUNT, 'visible chip count')
+    var overflowStore = makeEnumStore(OVERFLOW_KEY, OVERFLOW_MODES, DEFAULT_OVERFLOW, 'overflow mode')
+    var collapseEntryStore = makeEnumStore(COLLAPSE_ENTRY_KEY, COLLAPSE_ENTRY_MODES, DEFAULT_COLLAPSE_ENTRY, 'collapse entry')
 
     function useCollapsed() {
       return collapseStore.use() === '1'
@@ -1115,6 +1413,160 @@ window.__ModuleLoader__.load({
 
     function setChipBorder(value) {
       borderStore.set(value)
+    }
+
+    /** `standard` | `compact` | `comfortable`, default `standard`. */
+    function useChipDensity() {
+      return densityStore.use()
+    }
+
+    function setChipDensity(value) {
+      densityStore.set(value)
+    }
+
+    /** `text` | `icon` | `both`, default `icon` (icon wins when present). */
+    function useChipContent() {
+      return contentStore.use()
+    }
+
+    function setChipContent(value) {
+      contentStore.set(value)
+    }
+
+    /** `all` | `3` | `5` | `8` | `12`, default `all`. */
+    function useMaxCount() {
+      return maxCountStore.use()
+    }
+
+    function setMaxCount(value) {
+      maxCountStore.set(value)
+    }
+
+    /** `shed` | `wrap` | `scroll`, default `shed` (current behaviour). */
+    function useOverflowMode() {
+      return overflowStore.use()
+    }
+
+    function setOverflowMode(value) {
+      overflowStore.set(value)
+    }
+
+    /** `show` | `hide`, default `show`. */
+    function useCollapseEntry() {
+      return collapseEntryStore.use()
+    }
+
+    function setCollapseEntry(value) {
+      collapseEntryStore.set(value)
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Host Config bridge. The Host half (index.js) serves its current row
+     * config at /plugins/dsh-quick-phrases/config; this module only uses it
+     * to seed keys the user has never written. Local Settings always win, and
+     * “restore all settings” drops the local keys so the Host values apply
+     * again.
+     * ------------------------------------------------------------------ */
+
+    var HOST_CONFIG_PATH = '/plugins/dsh-quick-phrases/config'
+    var hostDefaults = null
+
+    function hasStored(key) {
+      try {
+        return window.localStorage.getItem(key) !== null
+      } catch (error) {
+        return true
+      }
+    }
+
+    function pickMode(value, values) {
+      return typeof value === 'string' && values.indexOf(value) >= 0 ? value : null
+    }
+
+    /** Shape-check the Host payload; unknown fields and values are ignored. */
+    function normalizeHostConfig(raw) {
+      if (raw === null || typeof raw !== 'object') return null
+      var out = {}
+      if (isPlacement(raw.placement)) out.placement = raw.placement
+      if (isClickMode(raw.click)) out.click = raw.click
+      if (pickMode(raw.rowMode, ROW_MODES) !== null) out.rowMode = raw.rowMode
+      if (pickMode(raw.border, BORDER_MODES) !== null) out.border = raw.border
+      if (pickMode(raw.manage, MANAGE_MODES) !== null) out.manage = raw.manage
+      if (pickMode(raw.autoHide, AUTO_HIDE_MODES) !== null) out.autoHide = raw.autoHide
+      if (pickMode(raw.density, DENSITY_MODES) !== null) out.density = raw.density
+      if (pickMode(raw.content, CONTENT_MODES) !== null) out.content = raw.content
+      if (pickMode(raw.maxCount, MAX_COUNT_MODES) !== null) out.maxCount = raw.maxCount
+      if (pickMode(raw.overflow, OVERFLOW_MODES) !== null) out.overflow = raw.overflow
+      if (pickMode(raw.collapse, COLLAPSE_ENTRY_MODES) !== null) out.collapse = raw.collapse
+      return out
+    }
+
+    function seedEnum(key, store, value) {
+      if (value === null || value === undefined || hasStored(key)) return
+      store.seed(value)
+    }
+
+    /**
+     * Host row config drives only keys that have never been written. The three
+     * row-mode keys are seeded from the Host's single `rowMode` value without
+     * touching keys the user already owns.
+     */
+    function applyHostDefaults(raw) {
+      var config = normalizeHostConfig(raw)
+      if (config === null) return
+      hostDefaults = config
+      if (config.placement !== undefined && !hasStored(PLACEMENT_KEY)) seedPlacement(config.placement)
+      if (config.click !== undefined && !hasStored(CLICK_KEY)) seedClickMode(config.click)
+      seedEnum(BORDER_KEY, borderStore, config.border)
+      seedEnum(MANAGE_KEY, manageStore, config.manage)
+      seedEnum(AUTOHIDE_KEY, autoHideStore, config.autoHide)
+      seedEnum(DENSITY_KEY, densityStore, config.density)
+      seedEnum(CONTENT_KEY, contentStore, config.content)
+      seedEnum(MAX_COUNT_KEY, maxCountStore, config.maxCount)
+      seedEnum(OVERFLOW_KEY, overflowStore, config.overflow)
+      seedEnum(COLLAPSE_ENTRY_KEY, collapseEntryStore, config.collapse)
+      var rowMode = config.rowMode
+      if (rowMode !== undefined) {
+        seedEnum(HIDDEN_KEY, hiddenStore, rowMode === 'hidden' ? '1' : '0')
+        seedEnum(COLLAPSE_KEY, collapseStore, rowMode === 'pill' ? '1' : '0')
+        seedEnum(ROW_STYLE_KEY, rowStyleStore, rowMode === 'group' ? 'group' : 'row')
+      }
+    }
+
+    /** Restores every setting to its Host Config value (or built-in default). */
+    function resetAllSettings() {
+      var config = hostDefaults || {}
+      resetPlacement(config.placement)
+      resetClickMode(config.click)
+      autoHideStore.reset(config.autoHide)
+      manageStore.reset(config.manage)
+      borderStore.reset(config.border)
+      densityStore.reset(config.density)
+      contentStore.reset(config.content)
+      maxCountStore.reset(config.maxCount)
+      overflowStore.reset(config.overflow)
+      collapseEntryStore.reset(config.collapse)
+      var mode = pickMode(config.rowMode, ROW_MODES) || 'full'
+      hiddenStore.reset(mode === 'hidden' ? '1' : '0')
+      collapseStore.reset(mode === 'pill' ? '1' : '0')
+      rowStyleStore.reset(mode === 'group' ? 'group' : 'row')
+    }
+
+    function loadHostDefaults() {
+      if (typeof fetch !== 'function') return Promise.resolve(null)
+      return fetch(HOST_CONFIG_PATH, {
+        method: 'GET',
+        headers: { accept: 'application/json' },
+        credentials: 'same-origin',
+        cache: 'no-store',
+      }).then(function (response) {
+        if (!response || !response.ok) return null
+        return response.json()
+      }).then(function (body) {
+        return body !== null && typeof body === 'object' ? body.config : null
+      }).catch(function () {
+        return null
+      })
     }
 
     /**
@@ -1339,48 +1791,93 @@ window.__ModuleLoader__.load({
       '.dqp-flat .dqp-group .dqp-chip-manage,.dqp-flat .dqp-group .dqp-chip-collapse{background:transparent}' +
       '.dqp-flat .dqp-group .dqp-chip{margin-left:0}' +
       '.dqp-flat .dqp-group .dqp-chip:not(:last-child){box-shadow:inset -1px 0 0 var(--dsw-alias-border-l2,#494949)}' +
+      // Density: one container class changes chip height, padding and maximum
+      // width together, and the same numbers feed the DOM-free width estimate.
+      '.dqp-density-compact{gap:4px}' +
+      '.dqp-density-comfortable{gap:8px}' +
+      '.dqp-density-compact .dqp-chip{height:22px;max-width:160px;padding:0 8px;font-size:11px}' +
+      '.dqp-density-compact.dqp-dock-tool .dqp-chip{height:20px;max-width:110px;padding:0 7px}' +
+      '.dqp-density-comfortable .dqp-chip{height:28px;max-width:240px;padding:0 12px;font-size:12px}' +
+      '.dqp-density-comfortable.dqp-dock-tool .dqp-chip{height:24px;max-width:160px;padding:0 10px}' +
+      '.dqp-density-compact .dqp-chip-icon{width:22px}' +
+      '.dqp-density-compact.dqp-dock-tool .dqp-chip-icon,.dqp-density-compact.dqp-dock-tool .dqp-chip-manage-icon{width:20px;height:20px}' +
+      '.dqp-density-comfortable .dqp-chip-icon{width:26px}' +
+      '.dqp-density-comfortable.dqp-dock-tool .dqp-chip-icon,.dqp-density-comfortable.dqp-dock-tool .dqp-chip-manage-icon{width:24px;height:24px}' +
+      '.dqp-density-compact .dqp-group .dqp-seg-icon{width:22px}' +
+      '.dqp-density-compact.dqp-dock-tool .dqp-group .dqp-seg-icon{width:20px}' +
+      '.dqp-density-comfortable .dqp-group .dqp-seg-icon{width:26px}' +
+      '.dqp-density-comfortable.dqp-dock-tool .dqp-group .dqp-seg-icon{width:24px}' +
+      '.dqp-density-compact .dqp-group .dqp-chip-collapse,.dqp-density-compact .dqp-group .dqp-chip-manage{width:22px}' +
+      '.dqp-density-compact.dqp-dock-tool .dqp-group .dqp-chip-collapse,.dqp-density-compact.dqp-dock-tool .dqp-group .dqp-chip-manage{width:20px}' +
+      '.dqp-density-comfortable .dqp-group .dqp-chip-collapse,.dqp-density-comfortable .dqp-group .dqp-chip-manage{width:26px}' +
+      '.dqp-density-comfortable.dqp-dock-tool .dqp-group .dqp-chip-collapse,.dqp-density-comfortable.dqp-dock-tool .dqp-group .dqp-chip-manage{width:24px}' +
+      // Overflow: shed keeps the fitted row, wrap lets the flex container wrap,
+      // scroll keeps one line and gives the row its own scrollbar (hidden).
+      '.dqp-overflow-wrap{flex-wrap:wrap}' +
+      '.dqp-dock-tool.dqp-overflow-wrap{flex-wrap:wrap;overflow:visible;max-width:min(50vw,460px)}' +
+      '.dqp-overflow-scroll{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-bottom:1px}' +
+      '.dqp-overflow-scroll::-webkit-scrollbar{display:none}' +
+      // Icon + label content: the label keeps the ellipsis contract.
+      '.dqp-chip-both{gap:5px;max-width:280px}' +
+      '.dqp-dock-tool .dqp-chip-both{max-width:180px}' +
+      '.dqp-chip-mark{display:inline-flex;flex:0 0 auto}' +
+      '.dqp-chip-label{min-width:0;overflow:hidden;text-overflow:ellipsis}' +
       '.dqp-emoji{display:block;font-size:13px;line-height:1;font-family:var(--dsw-font-family-emoji,inherit)}' +
       '.dqp-hint{color:var(--dsw-alias-state-warn-primary,#e0a33a);white-space:nowrap}'
 
     var MANAGER_CSS =
       /* ------------------------------------------------------------------ *
-       * MANAGER PAGE — Apple-settings restraint: grouped rows, hairline
-       * dividers, one accent, precise alignment. The host's settings .options
-       * cell owns scrolling; this page must stay naturally growing
-       * (min-width:0; min-height:100% — never height:100%/overflow).
+       * MANAGER PAGE — two labelled setting groups over one phrases panel:
+       * control beside its label, explanation beneath, hairline dividers and
+       * a single accent. The host's settings .options cell owns scrolling;
+       * this page must stay naturally growing (min-width:0; min-height:100%
+       * — never height:100%/overflow).
        * ------------------------------------------------------------------ */
       '.dqp-page{box-sizing:border-box;min-width:0;min-height:100%;display:flex;justify-content:center;' +
-      'padding:18px clamp(16px,4vw,48px) 24px;font-family:inherit;color:var(--dsw-alias-label-primary,#eee)}' +
-      '.dqp-inner{width:100%;max-width:800px;display:flex;flex-direction:column;gap:18px}' +
-      /* Masthead: rule, title, description, count — like an instrument label. */
-      '.dqp-head{display:flex;align-items:flex-start;gap:12px;position:relative;padding:0 0 0 12px}' +
-      '.dqp-head::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:2px;' +
+      'padding:12px clamp(12px,3vw,32px) 16px;font-family:inherit;color:var(--dsw-alias-label-primary,#eee)}' +
+      '.dqp-inner{width:100%;max-width:820px;display:flex;flex-direction:column;gap:10px}' +
+      /* Masthead: rule, title, description — the count moved down to the
+         phrases panel it actually measures. */
+      '.dqp-head{display:flex;align-items:flex-start;gap:10px;position:relative;padding:0 0 0 10px}' +
+      '.dqp-head::before{content:"";position:absolute;left:0;top:3px;bottom:3px;width:2px;' +
       'border-radius:2px;background:var(--dsw-alias-brand-primary,#4c6fff)}' +
-      '.dqp-head-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}' +
-      '.dqp-title{margin:0;font-size:17px;line-height:24px;font-weight:650;letter-spacing:.01em}' +
-      '.dqp-desc{max-width:88ch;font-size:11px;line-height:16px;color:var(--dsw-alias-label-secondary,#b9b9b9)}' +
-      '.dqp-badge{flex:0 0 auto;display:inline-flex;align-items:center;height:20px;padding:0 9px;border-radius:5px;' +
+      '.dqp-head-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}' +
+      '.dqp-title{margin:0;font-size:16px;line-height:22px;font-weight:650;letter-spacing:.01em}' +
+      '.dqp-desc{max-width:88ch;font-size:11px;line-height:15px;color:var(--dsw-alias-label-secondary,#b9b9b9)}' +
+      '.dqp-badge{flex:0 0 auto;display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:5px;' +
       'border:.5px solid var(--dsw-alias-border-l2,#494949);' +
       'background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.05));color:var(--dsw-alias-label-tertiary,#9a9a9a);' +
       'font-size:11px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}' +
-      /* Setting groups: labelled rows on a shared surface, hairline dividers. */
-      '.dqp-options{display:flex;flex-direction:column;border:.5px solid var(--dsw-alias-border-l2,#494949);' +
+      /* Settings: two labelled cards side by side. Each field keeps its
+         dropdown beside the label and its explanation on the line below, so
+         six options fit in about the height of three old rows. */
+      '.dqp-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;align-items:start}' +
+      '.dqp-group{display:flex;flex-direction:column;min-width:0;border:.5px solid var(--dsw-alias-border-l2,#494949);' +
       'border-radius:var(--dsw-radius-md,10px);background:var(--dsw-alias-settings-card-fill,transparent);overflow:hidden}' +
-      '.dqp-option{display:flex;align-items:center;gap:16px;padding:5px 14px;min-height:34px;' +
-      'border-top:.5px solid var(--dsw-alias-border-l1,#3a3a3a);' +
+      '.dqp-group-head{display:flex;align-items:center;gap:6px;padding:4px 10px;' +
+      'border-bottom:.5px solid var(--dsw-alias-border-l1,#3a3a3a);' +
+      'background:var(--dsw-alias-bg-layer-1,rgba(255,255,255,.03));color:var(--dsw-alias-label-secondary,#b9b9b9)}' +
+      '.dqp-group-title{margin:0;font-size:11px;line-height:16px;font-weight:650;letter-spacing:.04em}' +
+      '.dqp-group-body{display:flex;flex-direction:column;min-width:0}' +
+      '.dqp-field{display:flex;flex-direction:column;gap:1px;min-width:0;padding:4px 10px 5px;' +
       'transition:background-color .14s ease}' +
-      '.dqp-option:first-child{border-top:0}' +
-      '.dqp-option:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.04))}' +
-      '.dqp-option-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:2px 10px}' +
-      '.dqp-option-label{font-size:12px;line-height:17px;font-weight:600;letter-spacing:.01em;' +
+      '.dqp-field + .dqp-field{border-top:.5px solid var(--dsw-alias-border-l1,#3a3a3a)}' +
+      '.dqp-field:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.04))}' +
+      '.dqp-field-disabled{opacity:.55}' +
+      '.dqp-field-disabled:hover{background:transparent}' +
+      '.dqp-field-disabled .dqp-select{cursor:default}' +
+      '.dqp-field-head{display:flex;align-items:center;gap:8px;min-width:0}' +
+      '.dqp-field-label{flex:1 1 auto;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:5px;' +
+      'font-size:12px;line-height:16px;font-weight:600;letter-spacing:.01em;' +
       'color:var(--dsw-alias-label-primary,#eee)}' +
-      '.dqp-option-hint{flex:1 1 100%;min-width:0;overflow-wrap:anywhere;font-size:10px;line-height:14px;' +
+      '.dqp-field-hint{min-width:0;margin:0;overflow-wrap:anywhere;font-size:10px;line-height:13px;' +
       'color:var(--dsw-alias-label-caption,#7d7d7d)}' +
+      '.dqp-field-hint-warn{color:var(--dsw-alias-state-warn-primary,#e0a33a)}' +
       '.dqp-select-wrap{position:relative;flex:0 0 auto;display:inline-flex}' +
-      '.dqp-select-wrap::after{content:"";position:absolute;right:11px;top:50%;width:5px;height:5px;margin-top:-4px;' +
+      '.dqp-select-wrap::after{content:"";position:absolute;right:9px;top:50%;width:5px;height:5px;margin-top:-4px;' +
       'border-right:1.4px solid var(--dsw-alias-label-tertiary,#9a9a9a);border-bottom:1.4px solid var(--dsw-alias-label-tertiary,#9a9a9a);' +
       'transform:rotate(45deg);pointer-events:none}' +
-      '.dqp-select{box-sizing:border-box;height:28px;min-width:136px;padding:0 30px 0 11px;' +
+      '.dqp-select{box-sizing:border-box;height:26px;min-width:120px;padding:0 28px 0 10px;' +
       'border:.5px solid var(--dsw-alias-border-l2,#494949);' +
       'border-radius:var(--dsw-radius-sm,8px);background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.05));' +
       'color:var(--dsw-alias-label-primary,#eee);font:inherit;font-size:12px;line-height:1;appearance:none;-webkit-appearance:none;cursor:pointer;' +
@@ -1392,18 +1889,18 @@ window.__ModuleLoader__.load({
       '.dqp-row-muted .dqp-body{opacity:.55}' +
       '.dqp-badge-hidden{margin-left:2px;border:.5px solid var(--dsw-alias-state-warn-primary,#e0a33a);' +
       'background:transparent;color:var(--dsw-alias-state-warn-primary,#e0a33a)}' +
-      '.dqp-option-label-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px}' +
       '.dqp-badge-row-hidden{margin-left:0;padding:1px 7px;border:.5px solid var(--dsw-alias-state-warn-primary,#e0a33a);' +
       'background:transparent;color:var(--dsw-alias-state-warn-primary,#e0a33a)}' +
-      '.dqp-option-hint-warn{color:var(--dsw-alias-state-warn-primary,#e0a33a)}' +
       '.dqp-eye-off{color:var(--dsw-alias-label-caption,#7d7d7d)}' +
       '.dqp-eye-off:hover:not(:disabled){color:var(--dsw-alias-label-primary,#eee)}' +
-      /* Phrase section: title with rule + count, then editor rows. */
-      '.dqp-section{display:flex;flex-direction:column;gap:8px}' +
-      '.dqp-section-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-height:28px;' +
-      'padding-bottom:6px;border-bottom:.5px solid var(--dsw-alias-border-l2,#494949)}' +
-      '.dqp-section-title{flex:1 1 auto;margin:0;font-size:13px;line-height:19px;font-weight:650;letter-spacing:.02em}' +
-      '.dqp-btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:28px;padding:0 13px;' +
+      /* Phrase section: title with count and actions, then one panel of
+         hairline-divided editor rows. */
+      '.dqp-section{display:flex;flex-direction:column;gap:5px;min-width:0}' +
+      '.dqp-section-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:26px;' +
+      'padding-bottom:4px;border-bottom:.5px solid var(--dsw-alias-border-l2,#494949)}' +
+      '.dqp-section-label{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:7px}' +
+      '.dqp-section-title{flex:0 1 auto;margin:0;font-size:13px;line-height:18px;font-weight:650;letter-spacing:.02em}' +
+      '.dqp-btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:26px;padding:0 11px;' +
       'border:.5px solid var(--dsw-alias-border-l2,#494949);border-radius:var(--dsw-radius-sm,8px);' +
       'background:var(--dsw-alias-bg-layer-1,rgba(255,255,255,.04));color:var(--dsw-alias-label-primary,#eee);' +
       'font:inherit;font-size:12px;line-height:1;cursor:pointer;' +
@@ -1417,22 +1914,27 @@ window.__ModuleLoader__.load({
       'box-shadow:0 1px 2px var(--dsw-alias-bg-mask-2,rgba(0,0,0,.25))}' +
       '.dqp-btn-primary:hover:not(:disabled){background:var(--dsw-alias-button-primary-hover,#3f5fe0)}' +
       '.dqp-btn-warn{color:var(--dsw-alias-state-warn-primary,#e0a33a);border-color:var(--dsw-alias-state-warn-primary,#e0a33a)}' +
-      '.dqp-list{display:flex;flex-direction:column;gap:6px;min-width:0}' +
-      /* Each row: handle, editable body. Hover/focus light up the leading rule;
-         drop target uses the brand accent as a single signal. */
-      '.dqp-row{display:flex;align-items:flex-start;gap:8px;min-width:0;padding:8px 12px 8px 4px;' +
-      'border:.5px solid var(--dsw-alias-border-l2,#494949);' +
-      'border-radius:var(--dsw-radius-md,10px);background:var(--dsw-alias-settings-card-fill,transparent);' +
-      'box-shadow:inset 2px 0 0 var(--dsw-alias-border-l1,#3a3a3a);' +
-      'transition:border-color .14s ease,box-shadow .14s ease,opacity .14s ease,background-color .14s ease}' +
-      '.dqp-row:hover{border-color:var(--dsw-alias-border-l3,#5a5a5a);' +
+      '.dqp-btn:disabled{opacity:.45;cursor:default}' +
+      '.dqp-groups-foot{display:flex;justify-content:flex-end;min-width:0;margin-top:-2px}' +
+      '.dqp-linkbtn{appearance:none;border:0;background:transparent;min-height:22px;padding:2px 4px;border-radius:4px;' +
+      'color:var(--dsw-alias-label-caption,#7d7d7d);font:inherit;font-size:10px;line-height:14px;cursor:pointer}' +
+      '.dqp-linkbtn:hover{color:var(--dsw-alias-label-primary,#eee);background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.06))}' +
+      '.dqp-linkbtn-warn{color:var(--dsw-alias-state-warn-primary,#e0a33a)}' +
+      '.dqp-list{display:flex;flex-direction:column;min-width:0;border:.5px solid var(--dsw-alias-border-l2,#494949);' +
+      'border-radius:var(--dsw-radius-md,10px);background:var(--dsw-alias-settings-card-fill,transparent);overflow:hidden}' +
+      /* Each row: handle, editable body, hairline divider. Hover/focus light up
+         the leading rule; drop target uses the brand accent as a single signal. */
+      '.dqp-row{display:flex;align-items:flex-start;gap:6px;min-width:0;padding:6px 10px 6px 3px;' +
+      'border-top:.5px solid var(--dsw-alias-border-l1,#3a3a3a);' +
+      'transition:box-shadow .14s ease,opacity .14s ease,background-color .14s ease}' +
+      '.dqp-row:first-child{border-top:0}' +
+      '.dqp-row:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.04));' +
       'box-shadow:inset 2px 0 0 var(--dsw-alias-brand-primary,#4c6fff)}' +
-      '.dqp-row:focus-within{border-color:var(--dsw-alias-border-l3,#5a5a5a);' +
-      'box-shadow:inset 2px 0 0 var(--dsw-alias-brand-primary,#4c6fff)}' +
+      '.dqp-row:focus-within{box-shadow:inset 2px 0 0 var(--dsw-alias-brand-primary,#4c6fff)}' +
       '.dqp-row-dragging{opacity:.45}' +
-      '.dqp-row-over{border-color:var(--dsw-alias-brand-primary,#4c6fff);' +
-      'box-shadow:0 0 0 1px var(--dsw-alias-brand-primary,#4c6fff);background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.04))}' +
-      '.dqp-grip{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:22px;height:28px;padding:0;' +
+      '.dqp-row-over{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.06));' +
+      'box-shadow:inset 0 0 0 1px var(--dsw-alias-brand-primary,#4c6fff)}' +
+      '.dqp-grip{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:20px;height:26px;padding:0;' +
       'border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-caption,#7d7d7d);' +
       'font:inherit;font-size:13px;line-height:1;letter-spacing:-1px;cursor:grab;user-select:none;' +
       'transition:background-color .14s ease,color .14s ease}' +
@@ -1440,9 +1942,9 @@ window.__ModuleLoader__.load({
       'background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.06))}' +
       '.dqp-grip:active{cursor:grabbing}' +
       '.dqp-grip:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-brand-primary,#4c6fff));outline-offset:1px}' +
-      '.dqp-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}' +
-      '.dqp-row-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}' +
-      '.dqp-label-input{box-sizing:border-box;flex:1 1 120px;min-width:0;height:28px;padding:0 9px;' +
+      '.dqp-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}' +
+      '.dqp-row-head{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0}' +
+      '.dqp-label-input{box-sizing:border-box;flex:1 1 120px;min-width:0;height:26px;padding:0 8px;' +
       'border:.5px solid transparent;border-radius:var(--dsw-radius-sm,8px);background:transparent;' +
       'color:var(--dsw-alias-label-primary,#eee);font:inherit;font-size:13px;font-weight:600;letter-spacing:.01em;line-height:18px;' +
       'transition:background-color .14s ease,border-color .14s ease,box-shadow .14s ease}' +
@@ -1450,8 +1952,8 @@ window.__ModuleLoader__.load({
       '.dqp-label-input:focus{outline:none;background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.04));' +
       'border-color:var(--dsw-alias-brand-primary,#4c6fff);box-shadow:0 0 0 2px rgba(0,0,0,.12)}' +
       '.dqp-label-input::placeholder{color:var(--dsw-alias-label-caption,#7d7d7d);font-weight:400}' +
-      '.dqp-row-actions{display:flex;align-items:center;gap:2px;flex:0 0 auto;margin-left:auto}' +
-      '.dqp-icon{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;' +
+      '.dqp-row-actions{display:flex;align-items:center;gap:1px;flex:0 0 auto;margin-left:auto}' +
+      '.dqp-icon{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;' +
       'border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-tertiary,#9a9a9a);' +
       'font:inherit;font-size:12px;line-height:1;cursor:pointer;transition:background-color .14s ease,color .14s ease,transform .14s ease}' +
       '.dqp-icon:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.08));color:var(--dsw-alias-label-primary,#eee)}' +
@@ -1461,20 +1963,22 @@ window.__ModuleLoader__.load({
       '.dqp-icon-danger:hover:not(:disabled){background:var(--dsw-alias-state-error-primary,#e35d5d);color:var(--dsw-alias-label-on-color,#fff)}' +
       '.dqp-icon-confirm{width:auto;padding:0 7px;font-size:11px;color:var(--dsw-alias-state-error-primary,#e35d5d);' +
       'background:transparent;box-shadow:inset 0 0 0 .5px var(--dsw-alias-state-error-primary,#e35d5d)}' +
-      '.dqp-textarea{box-sizing:border-box;width:100%;min-height:44px;padding:5px 10px;border:.5px solid var(--dsw-alias-border-l2,#494949);' +
+      '.dqp-textarea{box-sizing:border-box;width:100%;min-height:36px;padding:4px 8px;border:.5px solid var(--dsw-alias-border-l2,#494949);' +
       'border-radius:var(--dsw-radius-sm,8px);background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.03));' +
-      'color:var(--dsw-alias-label-primary,#eee);font:inherit;font-size:12px;line-height:18px;resize:vertical;' +
+      'color:var(--dsw-alias-label-primary,#eee);font:inherit;font-size:12px;line-height:17px;resize:vertical;' +
       'transition:border-color .14s ease,box-shadow .14s ease}' +
       '.dqp-textarea:hover{border-color:var(--dsw-alias-border-l3,#5a5a5a)}' +
       '.dqp-textarea:focus{outline:none;border-color:var(--dsw-alias-brand-primary,#4c6fff);box-shadow:0 0 0 2px rgba(0,0,0,.12)}' +
       '.dqp-textarea::placeholder{color:var(--dsw-alias-label-caption,#7d7d7d)}' +
-      '.dqp-row-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0;font-size:10px;line-height:15px;' +
+      '.dqp-row-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;font-size:10px;line-height:14px;' +
       'color:var(--dsw-alias-label-caption,#7d7d7d);font-variant-numeric:tabular-nums}' +
-      '.dqp-preview{display:inline-flex;align-items:center;height:20px;max-width:240px;padding:0 9px;' +
+      '.dqp-preview{display:inline-flex;align-items:center;height:18px;max-width:240px;padding:0 8px;' +
       'border:.5px solid var(--dsw-alias-border-l2,#494949);border-radius:5px;' +
       'background:var(--dsw-alias-bg-layer-1,rgba(255,255,255,.04));color:var(--dsw-alias-label-secondary,#b9b9b9);' +
       'overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
       '.dqp-preview-empty{opacity:.55}' +
+      '.dqp-preview.dqp-density-compact{height:16px;max-width:190px;padding:0 7px;font-size:10px}' +
+      '.dqp-preview.dqp-density-comfortable{height:20px;max-width:280px;padding:0 10px;font-size:11px}' +
       '.dqp-flat.dqp-preview{border-color:transparent}' +
       '.dqp-meta-grow{flex:1 1 auto}' +
       /* Icon slot and picker. The slot wears the chip's own face so the row
@@ -1485,7 +1989,7 @@ window.__ModuleLoader__.load({
       /* The slot deliberately does not wear .dqp-icon: it opens a picker instead
          of acting on the phrase, so it keeps its own, quieter frame. */
       '.dqp-slot{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;' +
-      'width:28px;height:28px;padding:0;border:.5px solid var(--dsw-alias-border-l2,#494949);' +
+      'width:26px;height:26px;padding:0;border:.5px solid var(--dsw-alias-border-l2,#494949);' +
       'border-radius:var(--dsw-radius-sm,8px);background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.03));' +
       'color:var(--dsw-alias-label-secondary,#b9b9b9);font:inherit;font-size:12px;line-height:1;cursor:pointer;' +
       'transition:background-color .14s ease,color .14s ease,border-color .14s ease}' +
@@ -1495,12 +1999,12 @@ window.__ModuleLoader__.load({
       '.dqp-slot-empty{font-size:15px;line-height:1;color:var(--dsw-alias-label-caption,#7d7d7d)}' +
       '.dqp-slot-open{border-color:var(--dsw-alias-brand-primary,#4c6fff);' +
       'color:var(--dsw-alias-brand-text,var(--dsw-alias-brand-primary,#4c6fff))}' +
-      '.dqp-icon-pop{display:flex;flex-direction:column;gap:8px;padding:9px 10px;min-width:0;' +
+      '.dqp-icon-pop{display:flex;flex-direction:column;gap:6px;padding:7px 8px;min-width:0;' +
       'border:.5px solid var(--dsw-alias-border-l2,#494949);border-radius:var(--dsw-radius-sm,8px);' +
       'background:var(--dsw-alias-bg-layer-1,rgba(255,255,255,.02))}' +
       '.dqp-icon-grid{display:flex;flex-wrap:wrap;gap:4px}' +
       '.dqp-icon-choice{display:inline-flex;align-items:center;justify-content:center;' +
-      'flex:0 0 auto;width:28px;height:28px;padding:0;border:.5px solid transparent;border-radius:5px;' +
+      'flex:0 0 auto;width:26px;height:26px;padding:0;border:.5px solid transparent;border-radius:5px;' +
       'background:transparent;color:var(--dsw-alias-label-secondary,#b9b9b9);font:inherit;cursor:pointer;' +
       'transition:background-color .14s ease,color .14s ease,border-color .14s ease}' +
       '.dqp-icon-choice:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.08));' +
@@ -1510,28 +2014,27 @@ window.__ModuleLoader__.load({
       'color:var(--dsw-alias-brand-text,var(--dsw-alias-brand-primary,#4c6fff))}' +
       '.dqp-icon-pop-foot{display:flex;align-items:center;gap:8px;min-width:0}' +
       '.dqp-icon-emoji{flex:1 1 auto;min-width:0;font-size:14px;line-height:22px}' +
-      '.dqp-icon-clear{flex:0 0 auto;padding:6px 10px;border:.5px solid var(--dsw-alias-border-l2,#494949);' +
+      '.dqp-icon-clear{flex:0 0 auto;padding:5px 9px;border:.5px solid var(--dsw-alias-border-l2,#494949);' +
       'border-radius:5px;background:transparent;color:var(--dsw-alias-label-secondary,#b9b9b9);' +
       'font:inherit;font-size:11px;line-height:1;cursor:pointer;' +
       'transition:background-color .14s ease,color .14s ease}' +
       '.dqp-icon-clear:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.08));' +
       'color:var(--dsw-alias-label-primary,#eee)}' +
       '.dqp-icon-clear:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-brand-primary,#4c6fff));outline-offset:1px}' +
-      '.dqp-icon-hint{margin:0;font-size:10px;line-height:15px;' +
+      '.dqp-icon-hint{margin:0;font-size:10px;line-height:14px;' +
       'color:var(--dsw-alias-label-caption,#7d7d7d);overflow-wrap:anywhere}' +
-      /* Empty state: a quiet inset panel with a measured, centred message. */
-      '.dqp-empty{padding:40px 20px;text-align:center;font-size:12px;line-height:20px;' +
-      'color:var(--dsw-alias-label-tertiary,#9a9a9a);border:.5px dashed var(--dsw-alias-border-l2,#494949);' +
-      'border-radius:var(--dsw-radius-md,10px);background:var(--dsw-alias-bg-layer-1,rgba(255,255,255,.02))}' +
+      /* Empty state: a quiet message inside the phrases panel. */
+      '.dqp-empty{padding:22px 16px;text-align:center;font-size:12px;line-height:18px;' +
+      'color:var(--dsw-alias-label-tertiary,#9a9a9a)}' +
       /* Footer: top rule, caption type — a closing instrument label. */
-      '.dqp-foot{margin:0;padding-top:8px;border-top:.5px solid var(--dsw-alias-border-l1,#3a3a3a);' +
-      'font-size:10px;line-height:15px;color:var(--dsw-alias-label-caption,#7d7d7d)}' +
+      '.dqp-foot{margin:0;padding-top:6px;border-top:.5px solid var(--dsw-alias-border-l1,#3a3a3a);' +
+      'font-size:10px;line-height:14px;color:var(--dsw-alias-label-caption,#7d7d7d)}' +
       /* Support line: a small calibrated label; the star link is the one quiet
          accent in the otherwise caption-coloured closing block. */
-      '.dqp-star{min-width:0;margin:2px 0 0;font-size:10px;line-height:15px;' +
+      '.dqp-star{min-width:0;margin:0;font-size:10px;line-height:14px;' +
       'color:var(--dsw-alias-label-caption,#7d7d7d)}' +
       '.dqp-star-link{display:inline-flex;align-items:center;gap:4px;margin-left:5px;' +
-      'padding:4px 8px;min-height:28px;border-radius:5px;text-decoration:none;white-space:nowrap;' +
+      'padding:3px 7px;min-height:24px;border-radius:5px;text-decoration:none;white-space:nowrap;' +
       'color:var(--dsw-alias-brand-text,var(--dsw-alias-brand-primary,#4c6fff));' +
       'font:inherit;font-variant-numeric:tabular-nums;font-weight:600;' +
       'transition:background-color .14s ease,color .14s ease,box-shadow .14s ease}' +
@@ -1539,58 +2042,53 @@ window.__ModuleLoader__.load({
       'color:var(--dsw-alias-brand-primary,#4c6fff)}' +
       '.dqp-star-link:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-brand-primary,#4c6fff));outline-offset:2px}' +
       '.dqp-star-glyph{font-size:10px;line-height:1}' +
-      '.dqp-fields{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}' +
-      '.dqp-field{display:flex;align-items:flex-start;gap:8px;min-width:0}' +
-      '.dqp-field-name{flex:0 0 64px;padding-top:8px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary,#9a9a9a)}' +
-      '.dqp-input{box-sizing:border-box;flex:1;min-width:0;width:100%;padding:7px 11px;border:.5px solid var(--dsw-alias-border-l2,#494949);' +
+      '.dqp-input{box-sizing:border-box;flex:1;min-width:0;width:100%;padding:5px 9px;border:.5px solid var(--dsw-alias-border-l2,#494949);' +
       'border-radius:var(--dsw-radius-sm,8px);background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.03));' +
       'color:var(--dsw-alias-label-primary,#eee);font:inherit;font-size:12px;line-height:18px;resize:vertical;' +
       'transition:border-color .14s ease,box-shadow .14s ease}' +
       '.dqp-input::placeholder{color:var(--dsw-alias-label-caption,#7d7d7d)}' +
       '.dqp-input:focus{outline:none;border-color:var(--dsw-alias-brand-primary,#4c6fff);box-shadow:0 0 0 2px rgba(0,0,0,.12)}' +
-      /* Narrow viewports. Nothing is shed: every picker keeps its label, its
-         full explanation and its control. The picker sits beside the label in
-         one row (long labels simply wrap), with the complete explanation kept
-         below it — five options cost five compact blocks, not ten.
-         Phrase cards give the name field its own line, lift every control to a
-         36px touch target, and wrap the preview instead of ellipsing it. */
+      /* Narrow viewports. Nothing is shed: the two setting groups stack into
+         one column, every field keeps its label, full explanation and control
+         on a touch-sized row; phrase rows lift controls to 36px and wrap the
+         preview instead of ellipsing it. */
       '@media (max-width:560px){' +
-      '.dqp-page{padding:12px 12px 18px}' +
-      '.dqp-inner{gap:12px}' +
-      '.dqp-head{flex-wrap:wrap;gap:8px;padding-left:10px}' +
-      '.dqp-title{font-size:17px;line-height:24px}' +
+      '.dqp-page{padding:10px 10px 14px}' +
+      '.dqp-inner{gap:9px}' +
+      '.dqp-head{flex-wrap:wrap;gap:8px;padding-left:8px}' +
+      '.dqp-title{font-size:16px;line-height:22px}' +
       '.dqp-desc{overflow-wrap:anywhere}' +
-      '.dqp-options{border-radius:8px}' +
-      '.dqp-option{display:flex;flex-direction:row;align-items:flex-start;gap:8px;' +
-      'padding:7px 12px;min-height:0}' +
-      '.dqp-option-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:row;' +
-      'align-items:center;flex-wrap:wrap;gap:2px 8px}' +
-      '.dqp-option-label,.dqp-option-label-row{min-width:0;overflow-wrap:anywhere}' +
-      '.dqp-option-hint{flex:1 1 100%;width:100%;min-width:0;line-height:15px;overflow-wrap:anywhere}' +
+      '.dqp-groups{grid-template-columns:minmax(0,1fr);gap:8px}' +
+      '.dqp-group{border-radius:8px}' +
+      '.dqp-field{padding:6px 10px}' +
+      '.dqp-field-head{gap:8px}' +
+      '.dqp-field-label{min-width:0;overflow-wrap:anywhere}' +
+      '.dqp-field-hint{line-height:14px}' +
       '.dqp-select-wrap{flex:0 0 44%;width:44%;min-width:0}' +
       '.dqp-select{width:100%;min-width:0;height:36px;font-size:13px}' +
       '.dqp-btn{height:auto;min-height:36px;padding:6px 12px;line-height:16px}' +
+      '.dqp-section{gap:6px}' +
       '.dqp-section-head{gap:6px 8px}' +
-      '.dqp-section-title{flex:1 1 100%;min-width:0}' +
+      '.dqp-section-label{flex:1 1 100%;min-width:0}' +
       '.dqp-section-head .dqp-btn{flex:1 1 auto;min-width:0}' +
-      '.dqp-list{gap:8px}' +
-      '.dqp-row{gap:6px;padding:8px 10px 8px 2px;flex-wrap:nowrap;align-items:flex-start}' +
+      '.dqp-list{border-radius:8px}' +
+      '.dqp-row{gap:6px;padding:6px 8px 6px 2px;flex-wrap:nowrap;align-items:flex-start}' +
       '.dqp-grip{flex:0 0 28px;width:28px;height:36px}' +
-      '.dqp-row-head{flex-wrap:wrap;gap:6px}' +
-      '.dqp-label-input{flex:1 1 100%;min-width:0;height:34px;font-size:14px}' +
+      '.dqp-row-head{flex-wrap:wrap;gap:5px}' +
+      '.dqp-label-input{flex:1 1 100%;min-width:0;height:32px;font-size:14px}' +
       '.dqp-row-actions{margin-left:auto;gap:4px;flex-wrap:wrap;justify-content:flex-end}' +
       '.dqp-icon{width:36px;height:36px}' +
       '.dqp-icon-confirm{width:auto;min-width:36px;padding:0 10px}' +
-      '.dqp-textarea{min-height:52px;padding:7px 10px;font-size:13px;line-height:19px}' +
-      '.dqp-row-meta{align-items:flex-start;gap:6px;line-height:16px}' +
+      '.dqp-textarea{min-height:44px;padding:5px 8px;font-size:13px;line-height:18px}' +
+      '.dqp-row-meta{align-items:flex-start;gap:6px;line-height:15px}' +
       '.dqp-preview{display:block;flex:1 1 auto;min-width:0;max-width:none;height:auto;' +
-      'min-height:22px;padding:2px 8px;overflow:visible;text-overflow:clip;' +
+      'min-height:20px;padding:2px 8px;overflow:visible;text-overflow:clip;' +
       'white-space:normal;overflow-wrap:anywhere}' +
       '.dqp-meta-grow{flex:1 1 4px;min-width:4px}' +
       '.dqp-row-meta>span:last-child{flex:0 0 auto;white-space:nowrap}' +
       '.dqp-preview-mark{gap:6px;align-items:center}' +
       '.dqp-slot{width:36px;height:36px}' +
-      '.dqp-icon-pop{padding:10px}' +
+      '.dqp-icon-pop{padding:8px}' +
       '.dqp-icon-choice{width:36px;height:36px}' +
       '.dqp-icon-pop-foot{flex-wrap:wrap;gap:6px}' +
       '.dqp-icon-clear{min-height:36px;padding:0 12px;font-size:12px}' +
@@ -1726,6 +2224,12 @@ window.__ModuleLoader__.load({
         var hidden = useHidden()
         var rowStyle = useRowStyle()
         var manageEntry = useManageEntry()
+        var chipDensity = useChipDensity()
+        var chipContent = useChipContent()
+        var maxCount = useMaxCount()
+        var overflow = useOverflowMode()
+        var collapseEntry = useCollapseEntry()
+        var densitySpec = DENSITY_SPECS[chipDensity] || DENSITY_SPECS.standard
         var peekState = React.useState(false)
         var peeked = peekState[0]
         var setPeeked = peekState[1]
@@ -1930,7 +2434,7 @@ window.__ModuleLoader__.load({
         }
 
         var border = useChipBorder()
-        var rowClass = 'dqp-dock'
+        var rowClass = 'dqp-dock dqp-density-' + chipDensity + ' dqp-overflow-' + overflow
         if (spec.compact) rowClass += ' dqp-dock-tool'
         if (spec.inset) rowClass += ' dqp-dock-inset'
         if (border === 'none') rowClass += ' dqp-flat'
@@ -1946,18 +2450,23 @@ window.__ModuleLoader__.load({
         // Probe widths are an array indexed by usable position (test contract);
         // the DOM cache is keyed by phrase.id so shedding cannot shift indices.
         var measured = probeActive ? widthFitProbe.phrases : null
-        var phraseWidths = usable.map(function (phrase, index) {
+        var limit = maxCount === 'all' ? usable.length : Math.max(0, Number(maxCount) || 0)
+        var limited = usable.slice(0, limit)
+        var phraseWidths = limited.map(function (phrase, index) {
           if (measured !== null && finitePx(measured[index]) !== null) return widthOf(measured[index])
           var fromDom = finitePx(metricsRef.current.phrases[phrase.id])
           if (fromDom !== null) return widthOf(fromDom)
-          // A group segment that shows an icon is a fixed square, not a label.
-          if (groupMode && phraseMark(phrase) !== null) return spec.compact ? 22 : 26
+          var mark = phraseMark(phrase)
+          var iconPx = spec.compact ? densitySpec.toolIcon : densitySpec.icon
+          // Icon-only chips are fixed squares, not labels.
+          if (mark !== null && chipContent === 'icon') return iconPx
           var caption = phraseCaption(phrase)
           var units = 0
           for (var ci = 0; ci < caption.length; ci += 1) {
             units += caption.charCodeAt(ci) > 255 ? 12 : 7
           }
-          return Math.min(spec.compact ? 130 : 200, units + (spec.compact ? 22 : 26))
+          var extra = mark !== null && chipContent === 'both' ? iconPx + 6 : 0
+          return Math.min(spec.compact ? densitySpec.toolMax : densitySpec.chipMax, units + extra + densitySpec.pad)
         })
         var collapseWidth = probeActive && widthFitProbe.collapseWidth !== null
           ? widthFitProbe.collapseWidth
@@ -1965,19 +2474,22 @@ window.__ModuleLoader__.load({
         var manageWidth = probeActive && widthFitProbe.manageWidth !== null
           ? widthFitProbe.manageWidth
           : widthOf(metricsRef.current.manageWidth) || 24
-        var plan = fitRowToWidth(available, {
-          phraseWidths: phraseWidths,
-          collapseWidth: collapseWidth,
-          manageWidth: manageWidth,
-          // Collapse participates in width fitting like every other mode: when the
-          // row is too narrow, the fitter drops it first rather than hiding it by
-          // policy.
-          collapse: true,
-          manage: manageEntry !== 'hidden',
-          gap: CHIP_GAP,
-          joined: groupMode,
-        })
-        var visiblePhrases = usable.slice(0, plan.phraseCount)
+        var collapseVisible = collapseEntry !== 'hide'
+        var plan = overflow === 'shed'
+          ? fitRowToWidth(available, {
+              phraseWidths: phraseWidths,
+              collapseWidth: collapseWidth,
+              manageWidth: manageWidth,
+              // The collapse chip is part of the row only when the setting
+              // allows it; when shown it sheds before any phrase.
+              collapse: collapseVisible,
+              manage: manageEntry !== 'hidden',
+              gap: densitySpec.gap,
+              joined: groupMode,
+            })
+          // Wrap and scroll hand layout to CSS: keep every allowed phrase.
+          : { phraseCount: limited.length, collapse: collapseVisible, manage: manageEntry !== 'hidden' }
+        var visiblePhrases = limited.slice(0, plan.phraseCount)
 
         var children = [h('style', { key: 'style' }, DOCK_CSS)]
         if (folded) {
@@ -2002,14 +2514,26 @@ window.__ModuleLoader__.load({
           var segments = visiblePhrases.map(function (phrase, index) {
             var mark = phraseMark(phrase)
             var segmentClass = 'dqp-chip'
+            var caption = phraseCaption(phrase)
+            // `icon` keeps the historical rule: an icon replaces the label when
+            // present. `both` renders the two side by side; `text` never does.
+            var showMark = mark !== null && chipContent !== 'text'
+            var showLabel = chipContent !== 'icon' || mark === null
+            if (showMark && showLabel) segmentClass += ' dqp-chip-both'
+            // Standalone icon-only chips are fixed squares; group segments use
+            // their own square rule below.
+            if (showMark && !showLabel && !groupMode) segmentClass += ' dqp-chip-icon'
             // Segments share borders and only the two ends are rounded; the
             // standalone row keeps the pill shape it always had.
             if (groupMode) {
               segmentClass += ' dqp-seg'
-              if (mark !== null) segmentClass += ' dqp-seg-icon'
+              if (showMark && !showLabel) segmentClass += ' dqp-seg-icon'
               if (index === 0) segmentClass += ' dqp-seg-first'
               if (index === lastSegment) segmentClass += ' dqp-seg-last'
             }
+            var content = []
+            if (showMark) content.push(h('span', { key: 'mark', className: 'dqp-chip-mark' }, mark))
+            if (showLabel) content.push(h('span', { key: 'label', className: 'dqp-chip-label' }, caption))
             return h('button', {
               key: phrase.id + ':' + index,
               type: 'button',
@@ -2018,7 +2542,7 @@ window.__ModuleLoader__.load({
               title: phrase.text,
               'aria-label': phraseCaption(phrase) + ' — ' + t('dock.tooltip'),
               onClick: function () { activate(phrase) },
-            }, mark !== null && groupMode ? mark : phraseCaption(phrase))
+            }, content)
           })
           var collapseNode = plan.collapse ? h('button', {
             key: 'collapse',
@@ -2056,6 +2580,41 @@ window.__ModuleLoader__.load({
      * Settings page (the management surface)
      * ------------------------------------------------------------------ */
 
+    /** One dropdown setting: label and control on one line, explanation
+     * beneath. Reused by every setting in both groups. */
+    function settingField(props) {
+      return h('div', { className: 'dqp-field' + (props.disabled ? ' dqp-field-disabled' : '') },
+        h('div', { className: 'dqp-field-head' },
+          h('label', { className: 'dqp-field-label', htmlFor: props.id },
+            props.label,
+            props.badge),
+          h('div', { className: 'dqp-select-wrap' },
+            h('select', {
+              id: props.id,
+              className: 'dqp-select',
+              value: props.value,
+              disabled: props.disabled === true,
+              onChange: function (event) { props.onChange(event.target.value) },
+            }, props.options.map(function (item) {
+              return h('option', { key: item.value, value: item.value }, item.label)
+            })),
+          ),
+        ),
+        h('p', {
+          className: 'dqp-field-hint' + (props.warn ? ' dqp-field-hint-warn' : ''),
+        }, props.hint),
+      )
+    }
+
+    /** A titled card that groups related settings. */
+    function settingGroup(props) {
+      return h('section', { className: 'dqp-group' },
+        h('div', { className: 'dqp-group-head' },
+          h('h3', { className: 'dqp-group-title' }, props.title)),
+        h('div', { className: 'dqp-group-body' }, props.children),
+      )
+    }
+
     function ManagerPage(props) {
       var t = resolveT(props)
       var phrases = usePhrases(t)
@@ -2065,13 +2624,21 @@ window.__ModuleLoader__.load({
       var rowFolded = useCollapsed()
       var rowStyleNow = useRowStyle()
       var rowMode = rowModeOf(rowHidden, rowFolded, rowStyleNow)
+      // Conflict guardrail: hidden and folded rows carry no phrase chips, so
+      // chip-level options are visibly disabled instead of silently ignored.
+      var chipsInactive = rowMode === 'hidden' || rowMode === 'pill'
       var manageNow = useManageEntry()
       var borderNow = useChipBorder()
       var autoHideNow = useAutoHide()
+      var densityNow = useChipDensity()
+      var contentNow = useChipContent()
+      var maxCountNow = useMaxCount()
+      var overflowNow = useOverflowMode()
+      var collapseEntryNow = useCollapseEntry()
 
-      var resetState = React.useState(false)
-      var isResetting = resetState[0]
-      var setIsResetting = resetState[1]
+      var resetState = React.useState(null)
+      var pendingAction = resetState[0]
+      var setPendingAction = resetState[1]
       var deleteState = React.useState(null)
       var pendingDelete = deleteState[0]
       var setPendingDelete = deleteState[1]
@@ -2102,13 +2669,30 @@ window.__ModuleLoader__.load({
         if (focusId !== null) setFocusId(null)
       }, [focusId])
 
-      function handleReset() {
-        if (!isResetting) {
-          setIsResetting(true)
+      /** Two-step maintenance actions: arm on the first click, run on the second. */
+      function runPending(action, run) {
+        if (pendingAction !== action) {
+          setPendingAction(action)
           return
         }
-        setIsResetting(false)
-        resetPhrases(t)
+        setPendingAction(null)
+        run()
+      }
+
+      function handleReset() {
+        runPending('phrases', function () { resetPhrases(t) })
+      }
+
+      function handleClear() {
+        runPending('clear', function () {
+          setIconPick(null)
+          setPendingDelete(null)
+          replacePhrases([])
+        })
+      }
+
+      function handleResetSettings() {
+        runPending('settings', resetAllSettings)
       }
 
       function handleAdd() {
@@ -2134,6 +2718,10 @@ window.__ModuleLoader__.load({
         var isDropTarget = dragOver === index && dragFrom !== null && dragFrom !== index
         var isHidden = phrase.hidden === true
         var mark = phraseMark(phrase)
+        // The preview follows the live button-content setting so the manager
+        // shows the same thing the dock will show.
+        var previewShowsMark = mark !== null && contentNow !== 'text'
+        var previewShowsLabel = contentNow !== 'icon' || mark === null
         // An emoji stays in the text field so it can be edited by hand again.
         var emojiValue = phrase.icon !== '' && phraseIcon(phrase.icon) === null ? phrase.icon : ''
         var picking = iconPick === phrase.id
@@ -2263,11 +2851,14 @@ window.__ModuleLoader__.load({
             h('div', { className: 'dqp-row-meta' },
               h('span', null, t('manager.preview')),
               h('span', {
-                className: 'dqp-preview' + (mark !== null ? ' dqp-preview-mark' : '') +
-                  (phraseCaption(phrase) === '' ? ' dqp-preview-empty' : '') +
+                className: 'dqp-preview dqp-density-' + densityNow +
+                  (previewShowsMark ? ' dqp-preview-mark' : '') +
+                  ((phraseCaption(phrase) === '' && !previewShowsMark) ? ' dqp-preview-empty' : '') +
                   (borderNow === 'none' ? ' dqp-flat' : ''),
                 title: phrase.text,
-              }, mark, phraseCaption(phrase) || t('manager.untitled')),
+              },
+              previewShowsMark ? h('span', { key: 'mark', className: 'dqp-chip-mark' }, mark) : null,
+              previewShowsLabel ? (phraseCaption(phrase) || t('manager.untitled')) : null),
               h('span', { className: 'dqp-meta-grow' }),
               h('span', null, t('manager.chars').replace('{n}', String(phrase.text.length))),
             ),
@@ -2314,131 +2905,160 @@ window.__ModuleLoader__.load({
         )
       })
 
-      var placementOption = h('div', { className: 'dqp-option' },
-        h('div', { className: 'dqp-option-text' },
-          h('label', { className: 'dqp-option-label', htmlFor: 'dqp-placement' }, t('manager.placement')),
-          h('span', { className: 'dqp-option-hint' }, t('manager.placementHint')),
-        ),
-        h('div', { className: 'dqp-select-wrap' },
-          h('select', {
-            id: 'dqp-placement',
-            className: 'dqp-select',
-            value: placementNow,
-            onChange: function (event) { setPlacement(event.target.value) },
-          },
-          PLACEMENTS.map(function (item) {
-            return h('option', { key: item.value, value: item.value }, t(item.key))
-          }),
-          ),
-        ),
-      )
+      var placementOption = settingField({
+        id: 'dqp-placement',
+        label: t('manager.placement'),
+        hint: t('manager.placementHint'),
+        value: placementNow,
+        onChange: setPlacement,
+        options: PLACEMENTS.map(function (item) {
+          return { value: item.value, label: t(item.key) }
+        }),
+      })
 
-      var clickOption = h('div', { className: 'dqp-option' },
-        h('div', { className: 'dqp-option-text' },
-          h('label', { className: 'dqp-option-label', htmlFor: 'dqp-click' }, t('manager.clickMode')),
-          h('span', { className: 'dqp-option-hint' }, t('manager.clickHint')),
-        ),
-        h('div', { className: 'dqp-select-wrap' },
-          h('select', {
-            id: 'dqp-click',
-            className: 'dqp-select',
-            value: clickNow,
-            onChange: function (event) { setClickMode(event.target.value) },
-          },
-          CLICK_MODES.map(function (value) {
-            return h('option', { key: value, value: value }, t(value === 'send' ? 'manager.clickSend' : 'manager.clickInsert'))
-          }),
-          ),
-        ),
-      )
+      var clickOption = settingField({
+        id: 'dqp-click',
+        label: t('manager.clickMode'),
+        hint: t('manager.clickHint'),
+        value: clickNow,
+        onChange: setClickMode,
+        options: CLICK_MODES.map(function (value) {
+          return { value: value, label: t(value === 'send' ? 'manager.clickSend' : 'manager.clickInsert') }
+        }),
+      })
 
-      var rowModeOption = h('div', { className: 'dqp-option' },
-        h('div', { className: 'dqp-option-text' },
-          h('div', { className: 'dqp-option-label-row' },
-            h('label', { className: 'dqp-option-label', htmlFor: 'dqp-rowmode' }, t('manager.rowMode')),
-            rowHidden
-              ? h('span', { className: 'dqp-badge dqp-badge-row-hidden' }, t('manager.rowHiddenBadge'))
-              : null,
-          ),
-          h('span', {
-            className: 'dqp-option-hint' + (rowHidden ? ' dqp-option-hint-warn' : ''),
-          }, rowHidden ? t('manager.rowModeHintOff') : t('manager.rowModeHint')),
-        ),
-        h('div', { className: 'dqp-select-wrap' },
-          h('select', {
-            id: 'dqp-rowmode',
-            className: 'dqp-select',
-            value: rowMode,
-            onChange: function (event) { setRowMode(event.target.value) },
-          },
-          ROW_MODES.map(function (value) {
-            return h('option', { key: value, value: value },
-              t(value === 'full' ? 'manager.rowModeFull'
-                : value === 'group' ? 'manager.rowModeGroup'
-                  : value === 'pill' ? 'manager.rowModePill' : 'manager.rowModeHidden'))
-          }),
-          ),
-        ),
-      )
+      var rowModeOption = settingField({
+        id: 'dqp-rowmode',
+        label: t('manager.rowMode'),
+        badge: rowHidden
+          ? h('span', { className: 'dqp-badge dqp-badge-row-hidden' }, t('manager.rowHiddenBadge'))
+          : null,
+        hint: rowHidden ? t('manager.rowModeHintOff') : t('manager.rowModeHint'),
+        warn: rowHidden,
+        value: rowMode,
+        onChange: setRowMode,
+        options: ROW_MODES.map(function (value) {
+          return {
+            value: value,
+            label: t(value === 'full' ? 'manager.rowModeFull'
+              : value === 'group' ? 'manager.rowModeGroup'
+                : value === 'pill' ? 'manager.rowModePill' : 'manager.rowModeHidden'),
+          }
+        }),
+      })
 
-      var borderOption = h('div', { className: 'dqp-option' },
-        h('div', { className: 'dqp-option-text' },
-          h('label', { className: 'dqp-option-label', htmlFor: 'dqp-border' }, t('manager.border')),
-          h('span', { className: 'dqp-option-hint' }, t('manager.borderHint')),
-        ),
-        h('div', { className: 'dqp-select-wrap' },
-          h('select', {
-            id: 'dqp-border',
-            className: 'dqp-select',
-            value: useChipBorder(),
-            onChange: function (event) { setChipBorder(event.target.value) },
-          },
-          BORDER_MODES.map(function (value) {
-            return h('option', { key: value, value: value },
-              t(value === 'line' ? 'manager.borderLine' : 'manager.borderNone'))
-          }),
-          ),
-        ),
-      )
+      var borderOption = settingField({
+        id: 'dqp-border',
+        label: t('manager.border'),
+        hint: t('manager.borderHint'),
+        value: borderNow,
+        onChange: setChipBorder,
+        options: BORDER_MODES.map(function (value) {
+          return { value: value, label: t(value === 'line' ? 'manager.borderLine' : 'manager.borderNone') }
+        }),
+      })
 
-      var manageOption = h('div', { className: 'dqp-option' },
-        h('div', { className: 'dqp-option-text' },
-          h('label', { className: 'dqp-option-label', htmlFor: 'dqp-manage' }, t('manager.manageEntry')),
-          h('span', { className: 'dqp-option-hint' }, t('manager.manageHint')),
-        ),
-        h('div', { className: 'dqp-select-wrap' },
-          h('select', {
-            id: 'dqp-manage',
-            className: 'dqp-select',
-            value: manageNow,
-            onChange: function (event) { setManageEntry(event.target.value) },
-          },
-          MANAGE_MODES.map(function (value) {
-            return h('option', { key: value, value: value },
-              t(value === 'text' ? 'manager.manageText' : value === 'icon' ? 'manager.manageIcon' : 'manager.manageHidden'))
-          }),
-          ),
-        ),
-      )
+      var densityOption = settingField({
+        id: 'dqp-density',
+        label: t('manager.density'),
+        hint: t('manager.densityHint'),
+        value: densityNow,
+        disabled: chipsInactive,
+        onChange: setChipDensity,
+        options: DENSITY_MODES.map(function (value) {
+          return {
+            value: value,
+            label: t(value === 'compact' ? 'manager.densityCompact'
+              : value === 'comfortable' ? 'manager.densityComfortable' : 'manager.densityStandard'),
+          }
+        }),
+      })
 
-      var autoHideOption = h('div', { className: 'dqp-option' },
-        h('div', { className: 'dqp-option-text' },
-          h('label', { className: 'dqp-option-label', htmlFor: 'dqp-autohide' }, t('manager.autoHide')),
-          h('span', { className: 'dqp-option-hint' }, t('manager.autoHideHint')),
-        ),
-        h('div', { className: 'dqp-select-wrap' },
-          h('select', {
-            id: 'dqp-autohide',
-            className: 'dqp-select',
-            value: autoHideNow,
-            onChange: function (event) { setAutoHide(event.target.value) },
-          },
-          AUTO_HIDE_MODES.map(function (value) {
-            return h('option', { key: value, value: value }, t(value === 'fold' ? 'manager.autoHideFold' : 'manager.autoHideKeep'))
-          }),
-          ),
-        ),
-      )
+      var contentOption = settingField({
+        id: 'dqp-content',
+        label: t('manager.content'),
+        hint: t('manager.contentHint'),
+        value: contentNow,
+        disabled: chipsInactive,
+        onChange: setChipContent,
+        options: CONTENT_MODES.map(function (value) {
+          return {
+            value: value,
+            label: t(value === 'text' ? 'manager.contentText'
+              : value === 'both' ? 'manager.contentBoth' : 'manager.contentIcon'),
+          }
+        }),
+      })
+
+      var maxCountOption = settingField({
+        id: 'dqp-maxcount',
+        label: t('manager.maxCount'),
+        hint: t('manager.maxCountHint'),
+        value: maxCountNow,
+        disabled: chipsInactive,
+        onChange: setMaxCount,
+        options: MAX_COUNT_MODES.map(function (value) {
+          return { value: value, label: value === 'all' ? t('manager.maxCountAll') : value }
+        }),
+      })
+
+      var overflowOption = settingField({
+        id: 'dqp-overflow',
+        label: t('manager.overflow'),
+        hint: t('manager.overflowHint'),
+        value: overflowNow,
+        disabled: chipsInactive,
+        onChange: setOverflowMode,
+        options: OVERFLOW_MODES.map(function (value) {
+          return {
+            value: value,
+            label: t(value === 'wrap' ? 'manager.overflowWrap'
+              : value === 'scroll' ? 'manager.overflowScroll' : 'manager.overflowShed'),
+          }
+        }),
+      })
+
+      var collapseEntryOption = settingField({
+        id: 'dqp-collapseentry',
+        label: t('manager.collapseEntry'),
+        hint: t('manager.collapseEntryHint'),
+        value: collapseEntryNow,
+        disabled: chipsInactive,
+        onChange: setCollapseEntry,
+        options: COLLAPSE_ENTRY_MODES.map(function (value) {
+          return {
+            value: value,
+            label: t(value === 'hide' ? 'manager.collapseEntryHide' : 'manager.collapseEntryShow'),
+          }
+        }),
+      })
+
+      var manageOption = settingField({
+        id: 'dqp-manage',
+        label: t('manager.manageEntry'),
+        hint: t('manager.manageHint'),
+        value: manageNow,
+        disabled: rowMode === 'hidden',
+        onChange: setManageEntry,
+        options: MANAGE_MODES.map(function (value) {
+          return {
+            value: value,
+            label: t(value === 'text' ? 'manager.manageText' : value === 'icon' ? 'manager.manageIcon' : 'manager.manageHidden'),
+          }
+        }),
+      })
+
+      var autoHideOption = settingField({
+        id: 'dqp-autohide',
+        label: t('manager.autoHide'),
+        hint: t('manager.autoHideHint'),
+        value: autoHideNow,
+        disabled: rowMode === 'hidden',
+        onChange: setAutoHide,
+        options: AUTO_HIDE_MODES.map(function (value) {
+          return { value: value, label: t(value === 'fold' ? 'manager.autoHideFold' : 'manager.autoHideKeep') }
+        }),
+      })
 
       return h('div', { className: 'dqp-page' },
         h('style', null, MANAGER_CSS),
@@ -2448,17 +3068,41 @@ window.__ModuleLoader__.load({
               h('h2', { className: 'dqp-title' }, t('section.title')),
               h('p', { className: 'dqp-desc' }, t('section.description')),
             ),
-            h('span', { className: 'dqp-badge' }, t('manager.count').replace('{n}', String(phrases.length))),
           ),
-          h('div', { className: 'dqp-options' }, placementOption, clickOption, rowModeOption, borderOption, manageOption, autoHideOption),
+          h('div', { className: 'dqp-groups' },
+            settingGroup({
+              title: t('manager.groupDisplay'),
+              children: [placementOption, rowModeOption, densityOption, contentOption, borderOption],
+            }),
+            settingGroup({
+              title: t('manager.groupCapacity'),
+              children: [maxCountOption, overflowOption, collapseEntryOption, clickOption, autoHideOption, manageOption],
+            }),
+          ),
+          h('div', { className: 'dqp-groups-foot' },
+            h('button', {
+              type: 'button',
+              className: 'dqp-linkbtn' + (pendingAction === 'settings' ? ' dqp-linkbtn-warn' : ''),
+              onClick: handleResetSettings,
+            }, pendingAction === 'settings' ? t('manager.resetSettingsConfirm') : t('manager.resetSettings')),
+          ),
           h('div', { className: 'dqp-section' },
             h('div', { className: 'dqp-section-head' },
-              h('h3', { className: 'dqp-section-title' }, t('manager.phrases')),
+              h('div', { className: 'dqp-section-label' },
+                h('h3', { className: 'dqp-section-title' }, t('manager.phrases')),
+                h('span', { className: 'dqp-badge' }, t('manager.count').replace('{n}', String(phrases.length))),
+              ),
               h('button', {
                 type: 'button',
-                className: 'dqp-btn' + (isResetting ? ' dqp-btn-warn' : ''),
+                className: 'dqp-btn' + (pendingAction === 'phrases' ? ' dqp-btn-warn' : ''),
                 onClick: handleReset,
-              }, isResetting ? t('manager.resetConfirm') : t('manager.reset')),
+              }, pendingAction === 'phrases' ? t('manager.resetConfirm') : t('manager.reset')),
+              h('button', {
+                type: 'button',
+                className: 'dqp-btn' + (pendingAction === 'clear' ? ' dqp-btn-warn' : ''),
+                disabled: phrases.length === 0,
+                onClick: handleClear,
+              }, pendingAction === 'clear' ? t('manager.clearConfirm') : t('manager.clear')),
               h('button', {
                 type: 'button',
                 className: 'dqp-btn dqp-btn-primary',
@@ -2518,6 +3162,17 @@ window.__ModuleLoader__.load({
       apply: function apply(ctx) {
         ctx.effect(function () {
           return ctx.locale.register(NS, DICTS)
+        })
+
+        // Seed unset keys from the Host row config once per activation. A
+        // failure (older host, no bridge, offline) is silent: built-in
+        // defaults and local Settings keep working unchanged.
+        ctx.effect(function () {
+          var stopped = false
+          loadHostDefaults().then(function (config) {
+            if (!stopped && config !== null) applyHostDefaults(config)
+          })
+          return function () { stopped = true }
         })
 
         function openManager() {

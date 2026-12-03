@@ -8,6 +8,7 @@
 - [客户端入口](#客户端入口)
 - [插槽](#插槽)
 - [数据层](#数据层)
+  - [短语图标](#短语图标)
   - [宽度降级（按实际宽度逐级舍弃）](#宽度降级按实际宽度逐级舍弃)
 - [样式](#样式)
 - [测试](#测试)
@@ -22,7 +23,7 @@ DSH 的插件是「bundle」：一个 npm 包 + 一行 Cordis patch。本仓库�
 | `index.js` | `export function apply() {}` —— Host 侧不注册任何东西 |
 | `cordis.patch.yml` | 把 `dsh-quick-phrases` 插入到 bundle 列表 |
 | `client.js` | 客户端插件：`window.__ModuleLoader__.load({ id, factory })` |
-| `locale/{zh,en}.json` | 插件管理器详情页的标题 / 描述 / 详情文档路径 |
+| `locale/{zh,en,es,fr,de,ru,pt}.json` | 插件管理器详情页的标题 / 描述 / 详情文档路径 |
 | `icon.svg` | 插件列表图标 |
 | `index.json` | 插件市场索引（format 1），让 Discover 能搜到并安装本插件 |
 
@@ -65,7 +66,7 @@ return {
 
 ## 数据层
 
-七个 store 都是模块级状态 + `localStorage`，不经过 Host：
+九个 store 都是模块级状态 + `localStorage`，不经过 Host：
 
 | store | 存储键 | 读写 |
 | --- | --- | --- |
@@ -76,14 +77,16 @@ return {
 | 自动收起选项 | `dsh.quick-phrases.autohide.v1` | `'fold'` / `'keep'`，缺省 `'fold'` |
 | 整排彻底隐藏 | `dsh.quick-phrases.hidden.v1` | `'1'` / `'0'`，缺省 `'0'`；`'1'` 时三个位置都不渲染 |
 | 管理入口 | `dsh.quick-phrases.manage.v1` | `'text'` / `'icon'` / `'hidden'`，缺省 `'text'`；`hidden` 时行尾不渲染管理按钮 |
+| 短语行形态 | `dsh.quick-phrases.rowstyle.v1` | `'row'` / `'group'`，缺省 `'row'`；记录下拉里「按钮组」这一显式选择 |
+| 边框 | `dsh.quick-phrases.border.v1` | `'line'` / `'none'`，缺省 `'line'`；`none` 时短语按钮、管理齿轮、收起按钮、胶囊与设置页按钮预览统一去掉描边、改用背景色 |
 
-整排收起 / 自动收起 / 整排彻底隐藏 / 管理入口这四个都用同一个工厂 `makeEnumStore(key, values, fallback, label)` 造出来：读取时白名单外的值一律回落 fallback，写入前也做同样校验，所以旧版本留下的脏值或手改的 `localStorage` 不会让界面进入未定义状态。新增一个类似开关时优先复用它，不要再手写第三份 read/ensure/set/use（显示位置 / 点按行为两处仍是手写实现）。
+整排收起 / 自动收起 / 整排彻底隐藏 / 管理入口 / 短语行形态 / 边框这六个都用同一个工厂 `makeEnumStore(key, values, fallback, label)` 造出来：读取时白名单外的值一律回落 fallback，写入前也做同样校验，所以旧版本留下的脏值或手改的 `localStorage` 不会让界面进入未定义状态。新增一个类似开关时优先复用它，不要再手写第三份 read/ensure/set/use（显示位置 / 点按行为两处仍是手写实现）。
 
-设置页的「短语行显示」下拉**没有自己的存储键**：`rowModeOf(hidden, collapsed)` 按 `hidden → 'hidden'`、`collapsed → 'pill'`、否则 `'full'` 推导当前值；`setRowMode(mode)` 组合写两个既有键（`hidden` 优先，选 `full` / `pill` 时先清 `hidden`），所以旧版本、多窗口和「收起」chip 写下的状态始终是同一份真相。
+设置页的「短语行显示」下拉是四种形态拼出来的：`rowModeOf(hidden, collapsed, style)` 按 `hidden → 'hidden'`、`collapsed → 'pill'`、`style === 'group' → 'group'`、否则 `'full'` 推导当前值。`setRowMode(mode)` 组合写三个键：选 `group` 写 `rowstyle='group'` 并清掉 `hidden` / `collapsed`（否则折叠或隐藏会盖住它），选 `full` 清 `hidden` 并把 `rowstyle` 写回 `row`，选 `pill` 写 `collapsed='1'`、`hidden='0'`、`rowstyle='row'`，选 `hidden` 只写 `hidden='1'`。`hidden` / `collapsed` 仍是老版本、「收起」chip 与自动收起共用的真相来源，`rowstyle.v1` 只补上「按钮组」这一格，所以旧数据、多窗口和手改的 `localStorage` 都不会互相打架。
 
-`usePhrases()` / `usePlacement()` / `useClickMode()` / `useCollapsed()` / `useAutoHide()` / `useHidden()` / `useManageEntry()` 是 `useState` + `subscribe` 的小包装，同时监听 `storage` 事件，多窗口之间也能同步。首次使用时按当前界面语言写入四条默认短语。
+`usePhrases()` / `usePlacement()` / `useClickMode()` / `useCollapsed()` / `useAutoHide()` / `useHidden()` / `useManageEntry()` / `useRowStyle()` 是 `useState` + `subscribe` 的小包装，同时监听 `storage` 事件，多窗口之间也能同步。首次使用时按当前界面语言写入四条默认短语。
 
-短语条目里除了 `id` / `label` / `text` 还有一个 `hidden` 布尔值（`normalize()` 缺成 `false`）。短语行渲染前会滤掉 `hidden === true` 的条目，管理页则照常渲染并用 `dqp-row-muted` 变暗、加「已隐藏」徽标。
+短语条目里除了 `id` / `label` / `text` 还有一个 `hidden` 布尔值（`normalize()` 缺成 `false`）和一个 `icon` 字符串（`normalize()` 缺成 `''`，见下文「短语图标」）。短语行渲染前会滤掉 `hidden === true` 的条目，管理页则照常渲染并用 `dqp-row-muted` 变暗、加「已隐藏」徽标。
 
 可见性判断也在 `DockChips` 里，顺序固定：先把 hook 全部跑完（数量不随状态变化），再依次判断位置、彻底隐藏、折叠、宽度降级：
 
@@ -95,7 +98,17 @@ folded   = collapsed || (autoHide === 'fold' && hasDraft && !peeked)
 plan     = fitRowToWidth(available, {...}) // 只在未折叠时按可用宽度决定渲染哪些控件
 ```
 
-`hidden` 优先于折叠：即使之前用「收起」写过 `collapsed='1'`，隐藏后也不会冒出胶囊。设置页下拉选「显示整排」时同时 `setHidden(false)` 与 `setCollapsed(false)`，直接回到整排；选「收成胶囊」写 `hidden='0'`、`collapsed='1'`；选「彻底隐藏」只写 `hidden='1'`。
+`hidden` 优先于折叠：即使之前用「收起」写过 `collapsed='1'`，隐藏后也不会冒出胶囊。`rowstyle === 'group'` 时整排渲染成一个连续的分段控件（`joined`，chip 间距 0），短语、「收起」按钮与齿轮管理入口都在同一段里，各自仍可点；「收起」与管理入口按宽度拟合决定是否出现（窄了先舍弃收起、再舍弃管理），管理入口还受 `manage.v1`（`text` / `icon` / `hidden`）控制。它优先于「显示整排」，但压不过折叠与彻底隐藏。设置页下拉选「显示整排」时 `setHidden(false)`、`setCollapsed(false)` 并把 `rowstyle` 写回 `row`；选「按钮组」写 `rowstyle='group'` 并清掉 `hidden` / `collapsed`；选「收成胶囊」写 `hidden='0'`、`collapsed='1'`、`rowstyle='row'`；选「彻底隐藏」只写 `hidden='1'`。
+
+### 短语图标
+
+每条短语的 `icon` 是字符串，缺省 `''`（无图标）——没有独立的存储键，也没有全局默认值，只能在管理页的短语卡片上按条设置：
+
+- 内置 12 个：`bolt`、`check`、`rocket`、`bug`、`book`、`code`、`terminal`、`git`、`search`、`sparkle`、`wrench`、`flag`，由内置表映射到内联 `<svg>`；
+- 其余值按 emoji 处理：`Array.from(value)[0] || ''` 取第一个字符，不读 SVG 字符串、也不拉取图片 URL；
+- 查表失败（未知名字）返回 `null`，渲染端据此回落成无图标，不会渲染半个图标；
+- 只有 `group` / `pill` 形态用图标代替按钮文字，此时 `label` 转到 `title` 与 `aria-label`；`full` 形态仍以文字为主，图标只作前缀；
+- 写入路径贯穿 `normalize()` / `seededPhrases()` / `insertPhrase()` / `updatePhrase()`：`updatePhrase()` 是逐字段重建条目，所以改名称或发送内容时必须显式带上 `icon`，否则会被清空。
 
 ### 宽度降级（按实际宽度逐级舍弃）
 
@@ -106,9 +119,9 @@ plan     = fitRowToWidth(available, {...}) // 只在未折叠时按可用宽度�
 - **按 `phrase.id` 缓存**：短语 chip 带 `data-dqp-phrase-id`，`metricsRef.current.phrases` 的键就是 `phrase.id`，读取时用 `metricsRef.current.phrases[phrase.id]`；被舍弃的短语保留其缓存宽度，否则丢一个后下一帧估算成 0px 会让行来回抖动。测量遍历子节点时按类名分流：`.dqp-chip-collapse` / `.dqp-chip-manage` 的宽度单独记到 `collapseWidth` / `manageWidth`，`.dqp-pill` 与非 `.dqp-chip` 子节点直接跳过，没有有效 `data-dqp-phrase-id` 的不写入短语缓存——避免按下标缓存时被折叠 pill 与空洞污染，导致同一宽度下舍弃结果漂移。
 - 无 DOM 的纯函数 `fitRowToWidth(available, options)` 计算存活方案 `{ phraseCount, collapse, manage }`：先算当前总占用（各胶囊宽 + 间距），超宽时按固定优先级舍弃——**收起按钮（`.dqp-chip-collapse`）→ 管理按钮（`.dqp-chip-manage`）→ 短语从末尾往前逐个（`phraseCount--`）**；**第一条可用短语永不丢弃**，一条短语都没有时收起与管理仍可达。管理入口设为 `hidden` 时 `manage` 从一开始就是 `false`。
 - 宽度来源：生产渲染只读真实 DOM 测量（`metricsRef.current.available` / 按 id 的短语缓存）；测试探针仅在显式启用后才参与（见下文「测试」）。短语宽度依次取探针（启用时，按可用位置下标，属测试契约）→ DOM 缓存（按 `phrase.id`）→ 按标题字数估算（工具行封顶 130px，普通行 200px）。窗口变宽后同一套规则会把控件自动加回来。
-- 窄屏自动舍弃是纯渲染层行为，不写任何 `localStorage` 键、不新增设置项；三态 full/pill/hidden、自动收起 / peek、单条隐藏、管理入口三态等既有行为不变。「收起」在窄屏不可见时，仍可通过草稿自动收起或设置页「短语行显示 = 收成胶囊」折叠整排，管理入口不可见时仍可从设置页进入。
+- 窄屏自动舍弃是纯渲染层行为，不写任何 `localStorage` 键、不新增设置项；四态 full/group/pill/hidden、自动收起 / peek、单条隐藏、管理入口三态等既有行为不变。「收起」在窄屏不可见时，仍可通过草稿自动收起或设置页「短语行显示 = 收成胶囊」折叠整排，管理入口不可见时仍可从设置页进入。
 
-管理入口在同一个 `DockChips` 里按 `manage.v1` 渲染：`text` 是原来的「管理」文字 chip，`icon` 是同样点击行为的齿轮 `svg`（`aria-label` 仍取 `dock.manage`），`hidden` 连按钮都不渲染。三种模式都不影响短语 chips、「收起」chip 和管理页本身；`hidden` 模式下宽度拟合的 `plan.manage` 恒为 `false`，不再为已隐藏的入口预留宽度。
+管理入口在同一个 `DockChips` 里按 `manage.v1` 渲染，取值有三档：`text` / `icon` / `hidden`，缺省 `text`。`text` 与 `icon` 目前渲染的是同一个齿轮 `svg`（`aria-label` 仍取 `dock.manage`），`text` 只是历史遗留的默认值和标记类（`dqp-chip-manage-icon` 收窄内边距）；`hidden` 连按钮都不渲染。三种模式都不影响短语 chips、「收起」chip 和管理页本身；`hidden` 模式下宽度拟合的 `plan.manage` 恒为 `false`，不再为已隐藏的入口预留宽度。
 
 `peeked` 是组件内部的临时状态：点胶囊时置 `true` 并同时展开（`setCollapsed(false)`），这样"临时看一眼"不会写进 `localStorage`，草稿清空后 `useEffect` 会把它清掉。手动收起（`setCollapsed(true)`）是持久状态，跨会话保留。
 
@@ -131,7 +144,7 @@ plan     = fitRowToWidth(available, {...}) // 只在未折叠时按可用宽度�
 
 > 不要写死颜色，也不要用 `prefers-color-scheme` 判断主题——DSH 用 `data-ds-dark-theme` 切换，硬编码会两边都对不上。
 
-短语行的宽度拟合相关样式：`DOCK_CSS` 里 `.dqp-dock` 用 `display:flex; flex-wrap:wrap; gap:6px; min-width:0`，`.dqp-chip` 是 `flex:0 0 auto` 并带 `max-width`（普通行 200px / 工具行 130px）——胶囊不收缩、超出就换行，实测宽度才稳定可缓存；`CHIP_GAP = 6` 与 CSS 的 `gap:6px` 保持一致，拟合计算才和实际占用对得上。工具行 `.dqp-dock-tool` 另有 `flex-wrap:nowrap; overflow-x:auto`，窄屏在滚动之上仍先按上述顺序舍弃控件。
+短语行的宽度拟合相关样式：`DOCK_CSS` 里 `.dqp-dock` 用 `display:flex; flex-wrap:wrap; gap:6px; min-width:0`，`.dqp-chip` 是 `flex:0 0 auto` 并带 `max-width`（普通行 200px / 工具行 130px）——胶囊不收缩、超出就换行，实测宽度才稳定可缓存；`CHIP_GAP = 6` 与 CSS 的 `gap:6px` 保持一致，拟合计算才和实际占用对得上；按钮组形态给同一个 `.dqp-dock` 加 `joined`，把 `gap` 改成 `0` 并用圆角拼成一个连续分段控件，短语、「收起」与齿轮管理入口都在同一段里、各自仍可点，拟合时按 0 间距累加且按「收起 → 管理 → 末尾短语」的顺序舍弃；「边框」选 `none` 时给容器加 `dqp-flat` 类，CSS 由它统一去掉各按钮描边、改用背景色，按钮组则改用 1px 内嵌细线分隔，键盘焦点环不受影响。工具行 `.dqp-dock-tool` 另有 `flex-wrap:nowrap; overflow-x:auto`，窄屏在滚动之上仍先按上述顺序舍弃控件。
 
 设置 / 管理页（`MANAGER_CSS`）另有一套小屏排版优化， `@media (max-width:560px)` 段：选项标签与下拉同行（长标签自然换行）、每项说明完整保留在控件下方、所有按钮与图标触控目标 ≥36px、textarea 最小高度 52px、预览改为 `white-space:normal` 可换行不再省略号截断、区块标题与两个按钮平分一行、`.dqp-page` 页边距收紧到 `12px`，所有长文本加 `overflow-wrap:anywhere` 防溢出。
 
@@ -151,7 +164,7 @@ margin: 0 auto;
 
 `test/smoke.mjs` 把真实的 `client.js` 放进 `vm` 沙箱，用最小假 React（按组件名分配 hook 单元）和假 ModuleLoader 跑起来，直接调组件自己的 `onClick` / `onChange`，断言落在 `localStorage` 和渲染树上的结果。改行为时先改这里——它是唯一能在没有宿主的情况下验证「显示与发送分离」「位置切换」「拖动排序」「收起与隐藏」是否还成立的护栏。
 
-与收起/隐藏相关的断言：点「收起」写入 `collapsed.v1='1'` 且只剩 `.dqp-pill`；点胶囊回到 `'0'` 并恢复六个 chip；草稿出现时默认折成胶囊、展开后点第二条仍插到光标处；`autohide` 切到 `keep` 后草稿不再折叠；`#dqp-rowmode` 默认 `full`、选 `pill` 写 `collapsed='1'` 且 dock 只剩一个 `.dqp-pill`、选 `hidden` 写 `hidden='1'` 且整排组件返回 `null`（连胶囊都没有）、hidden 时改选 `pill` 会清掉 `hidden` 并折回胶囊、再选 `full` 把两个键都写成 `'0'` 并恢复六个 chip；管理页在 hidden 时显示「整排已隐藏」徽标与恢复提示。`#dqp-manage` 默认 `text`（显示「管理」chip）、`icon` 渲染含 `svg` 且无文字、`aria-label` 仍是「管理」、`hidden` 时行尾没有管理 chip 但短语 chips 照常渲染，且三态分别持久化到 `manage.v1`。隐藏一条后短语行少一个 chip、管理页仍是四张卡片且第一张带 `dqp-row-muted`；字典还有一条 zh/en 键集合完全对称的断言。
+与收起/隐藏相关的断言：点「收起」写入 `collapsed.v1='1'` 且只剩 `.dqp-pill`；点胶囊回到 `'0'` 并恢复六个 chip；草稿出现时默认折成胶囊、展开后点第二条仍插到光标处；`autohide` 切到 `keep` 后草稿不再折叠；`#dqp-rowmode` 默认 `full`、选 `pill` 写 `collapsed='1'` 且 dock 只剩一个 `.dqp-pill`、选 `hidden` 写 `hidden='1'` 且整排组件返回 `null`（连胶囊都没有）、hidden 时改选 `pill` 会清掉 `hidden` 并折回胶囊、再选 `full` 把两个键都写成 `'0'` 并恢复六个 chip；管理页在 hidden 时显示「整排已隐藏」徽标与恢复提示。`#dqp-manage` 默认 `text`（历史遗留的默认值，渲染的同样是齿轮 `svg`、无文字）、`icon` 同样渲染含 `svg` 且无文字、两者 `aria-label` 都是「管理」、`hidden` 时行尾没有管理 chip 但短语 chips 照常渲染，且三态分别持久化到 `manage.v1`。隐藏一条后短语行少一个 chip、管理页仍是四张卡片且第一张带 `dqp-row-muted`；字典还有一条 zh/en 键集合完全对称的断言。0.11.0 追加的断言：`#dqp-rowmode` 依次提供 `full` / `group` / `pill` / `hidden` 四项；选 `group` 写 `rowstyle.v1='group'`、把 `collapsed` 归 `'0'` 且不写 `hidden`，dock 里渲染出唯一一个 `.dqp-group` 容器、容器内短语按钮带 `data-dqp-phrase-id` 且可点击写入草稿，同时「收起」与管理齿轮也在同一分段容器内并按宽度拟合出现；从 group 切到 `full` / `pill` 会把 `rowstyle` 写回 `'row'`；短语 `icon` 是内置名时渲染 `svg`、是 emoji 时作为按钮文本渲染、内联编辑标签时保留原 `icon` 字段；管理页图标选择器点开后恰好有 12 个 `dqp-icon-choice`。
 
 与宽度降级相关的断言走测试探针 `window.__DQP_WIDTH_FIT__`（`fit` 纯函数 + `setAvailableWidth` / `setChipWidths` / `setTrailingWidths` 注入宽度 + `reset` 复位；沙箱没有 DOM / ResizeObserver，由探针代替真实测量）：纯函数 `fit` 依次覆盖**四级**——够宽全部保留 → 稍窄先丢 `collapse` → 更窄丢 `manage` → 再窄短语从末尾往前逐个减少 → 极窄只剩 1 个短语且两个尾部控件都没了；另测 `manage:false` 入参恒不渲染管理、无短语时收起与管理仍可达。DOM 渲染段用探针固定每个胶囊宽度，按几个宽度档位（渲染名前缀 `wf-`）断言存活 chip 的数量与顺序，末尾 `reset()` 恢复真实测量。
 

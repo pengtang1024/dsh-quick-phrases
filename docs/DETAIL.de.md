@@ -37,17 +37,18 @@ Die Phrasenzeile soll beim Schreiben nicht im Weg sein: Sie kann bei Bedarf eing
 
 Nach dem Ausklappen der Pille verhält sich ein Klick auf eine Phrase genau wie bei offener Zeile: Ist bereits Text im Eingabefeld, wird er an der Cursorposition eingefügt und der Entwurf nicht überschrieben.
 
-Der Dropdown **Phrasenzeile anzeigen** in den Einstellungen fasst die dauerhafte Form in drei Zustände zusammen:
+Der Dropdown **Phrasenzeile anzeigen** in den Einstellungen fasst die dauerhafte Form in vier Zustände zusammen:
 
 - **Ganze Zeile anzeigen**: Die Zeile bleibt dauerhaft, und „收起" am Zeilenende kann sie weiterhin vorübergehend einklappen;
+- **Schaltflächengruppe**: Die Phrasen werden zu einem durchgehenden Segment-Steuerelement ohne Zwischenabstand zusammengefasst; jede bleibt einzeln klickbar. Die Schaltfläche „收起" und der Verwaltungszugang (Zahnrad) liegen im selben Segment; die Breitenanpassung entscheidet, ob sie erscheinen (zuerst entfällt „收起“, dann der Verwaltungszugang), und der Verwaltungszugang folgt außerdem dem Wert `hidden` der Option „Verwaltungseingang";
 - **Zur Pille einklappen**: Nur eine kleine Pille bleibt neben dem Eingabefeld; ein Klick darauf klappt sie aus;
 - **Vollständig verbergen**: Die Zeile verschwindet vollständig aus der Oberfläche, **ohne dass auch nur die Pille bleibt** — es wird nichts angezeigt.
   - Der einzige Weg zurück führt zu **Einstellungen → Schnellphrasen**, wo der Dropdown auf eine der ersten beiden Optionen gesetzt wird (bei „Vollständig verbergen" steht daneben „整排已隐藏").
   - Die Rückkehr zu „Ganze Zeile anzeigen" löscht zugleich den Einklappzustand und stellt die ganze Zeile direkt wieder her.
 
-Die Schaltfläche `收起 ▾` am Zeilenende entspricht der Wahl von „Zur Pille einklappen". Dieser Dropdown speichert keinen eigenen Zustand: Sein Wert wird aus `dsh.quick-phrases.hidden.v1` (hat Vorrang) und `dsh.quick-phrases.collapsed.v1` abgeleitet; beim Umschalten werden diese beiden vorhandenen Schlüssel gemeinsam geschrieben.
+Die Schaltfläche `收起 ▾` am Zeilenende entspricht der Wahl von „Zur Pille einklappen". Der Wert des Dropdowns wird aus vier Formen zusammengesetzt: `rowModeOf(hidden, collapsed, style)` leitet ihn ab — `hidden → 'hidden'`, `collapsed → 'pill'`, `style === 'group' → 'group'`, sonst `'full'`. Beim Umschalten werden drei Schlüssel geschrieben: „Schaltflächengruppe" setzt `rowstyle='group'` und löscht `hidden` / `collapsed`, „Ganze Zeile anzeigen" löscht `hidden` und setzt `rowstyle='row'`, „Zur Pille einklappen" schreibt `collapsed='1'`, `hidden='0'`, `rowstyle='row'`, „Vollständig verbergen" schreibt nur `hidden='1'`. `hidden` und `collapsed` bleiben die gemeinsame Wahrheit für ältere Versionen, die Schaltfläche „收起" und das automatische Einklappen.
 
-> **Hinweis**: Beide Schlüssel sind bereits vorhanden; das Umschalten schreibt sie nur in Kombination neu — es wird kein neuer Speicherschlüssel angelegt.
+> **Hinweis**: `dsh.quick-phrases.rowstyle.v1` ist neu und speichert ausschließlich die ausdrückliche Wahl „Schaltflächengruppe"; damit geraten alte Daten, mehrere Fenster und manuelle Eingriffe in `localStorage` nicht in Konflikt.
 
 ### Automatisches Ausblenden auf schmalen Bildschirmen
 
@@ -67,30 +68,32 @@ Auch wenn die Einklappen-Schaltfläche auf schmalen Bildschirmen entfällt, läs
 - ein Entwurf faltet sie mit „Automatisch einklappen" zur Pille;
 - oder Sie wählen „Zur Pille einklappen" im Dropdown „Phrasenzeile anzeigen".
 
-Entfällt der Verwalten-Zugang, öffnet **Einstellungen → Schnellphrasen** weiterhin den Verwaltungsbereich. Die drei Zustände, das automatische Einklappen und das Verbergen einzelner Phrasen bleiben unverändert.
+Entfällt der Verwalten-Zugang, öffnet **Einstellungen → Schnellphrasen** weiterhin den Verwaltungsbereich. Die vier Zustände, das automatische Einklappen und das Verbergen einzelner Phrasen bleiben unverändert.
 
 Eine einzelne Phrase lässt sich im Verwaltungsbereich über den **Augen**-Schalter auf ihrer Karte verbergen: Danach erscheint ihre Schaltfläche nicht mehr in der Zeile, die Karte bleibt im Verwaltungsbereich und ist mit „已隐藏" markiert; ein weiterer Klick stellt sie wieder sichtbar.
 
 ## Phrasen verwalten
 
-Öffne **Einstellungen → Schnellphrasen**. Die Seite hat zwei Ebenen: oben fünf Verhaltensoptionen, unten die Phrasenliste.
+Öffne **Einstellungen → Schnellphrasen**. Die Seite hat zwei Ebenen: oben sechs Verhaltensoptionen, unten die Phrasenliste.
 
 > **Optimierung für kleine Bildschirme**: Auf schmalen Bildschirmen (≤560px) wird im Verwalter nur das Layout angepasst — Beschriftung und Dropdown stehen in einer Zeile, Erklärungen bleiben vollständig, Touch-Ziele werden größer, Abschnittsbuttons teilen sich eine Zeile, Ränder werden enger und langer Text umbricht an beliebiger Stelle; **es wird kein Element entfernt und keine Funktion geändert** (ein anderer Mechanismus als das breitenbasierte Ausblenden der Zeile, siehe oben).
 
-**Verhaltensoptionen** (gelten sofort nach Auswahl, kein Neustart nötig). Werte, Standardwert und Wirkung der fünf Optionen:
+**Verhaltensoptionen** (gelten sofort nach Auswahl, kein Neustart nötig). Werte, Standardwert und Wirkung der sechs Optionen:
 
 | Option | Werte | Standardwert | Wirkung |
 | --- | --- | --- | --- |
 | Anzeigeposition | Unter dem Eingabefeld / Über dem Eingabefeld / Rechts neben der Werkzeugzeile | Unter dem Eingabefeld | Bestimmt, in welchem Slot die Zeile erscheint; nach dem Wechsel wandert sie sofort. Details zu den Positionen siehe „Wo die Zeile sitzt", oben. |
 | Bei Klick auf eine Phrase | Direkt senden / Eingabefeld füllen | Direkt senden | „Direkt senden" verschickt die Phrase mit einem Klick, wenn das Feld leer ist und keine Anhänge vorliegen; „Eingabefeld füllen" schreibt sie nur in den Entwurf. In beiden Moden bleiben vorhandener Text oder Anhänge erhalten und die Phrase wird an der Cursorposition eingefügt. |
-| Phrasenzeile anzeigen | Ganze Zeile anzeigen / Zur Pille einklappen / Vollständig verbergen | Ganze Zeile anzeigen | Steuert die dauerhafte Form: „Zur Pille einklappen" lässt nur eine ausklappbare Pille; „Vollständig verbergen" rendert nichts, nicht einmal die Pille, und ist nur von dieser Seite rückgängig zu machen. Die Wahl von „Ganze Zeile anzeigen" löscht außerdem den Einklappzustand. Siehe „Einklappen und Verbergen", oben. |
-| Verwaltungszugang | Textschaltfläche / Zahnrad-Symbol / Zugang verbergen | Textschaltfläche | Darstellung der Schaltfläche „Verwalten" am Zeilenende. Das Zahnrad-Symbol behält den barrierefreien Namen „Verwalten" und dieselbe Klickfunktion; „Zugang verbergen" entfernt die Schaltfläche, während die Phrasenzeile normal nutzbar bleibt und diese Seite von hier aus erreichbar ist. |
+| Phrasenzeile anzeigen | Ganze Zeile anzeigen / Schaltflächengruppe / Zur Pille einklappen / Vollständig verbergen | Ganze Zeile anzeigen | Steuert die dauerhafte Form: „Schaltflächengruppe" verbindet die Phrasen zu einem durchgehenden Segment-Steuerelement ohne Zwischenabstand, jede bleibt klickbar, und „收起" sowie der Zahnrad-Verwaltungszugang liegen im selben Segment; die Breitenanpassung entscheidet, ob sie erscheinen (zuerst entfällt „收起", dann der Verwaltungszugang), und der Verwaltungszugang folgt außerdem dem Wert `hidden` von „Verwaltungseingang"; „Zur Pille einklappen" lässt nur eine ausklappbare Pille; „Vollständig verbergen" rendert nichts, nicht einmal die Pille, und ist nur von dieser Seite rückgängig zu machen. „Ganze Zeile anzeigen" und „Schaltflächengruppe" löschen den Einklappzustand, „Schaltflächengruppe" hebt zusätzlich das vollständige Verbergen auf. Siehe „Einklappen und Verbergen", oben. |
+| Rahmen | Mit Rahmen / Ohne Rahmen | Mit Rahmen | Steuert, ob Phrasen-Schaltflächen, Zahnrad-Verwaltung, „收起"-Schaltfläche, eingeklappte Pille und die Schaltflächenvorschau auf dieser Seite einen Rand haben. „Ohne Rahmen" entfernt den Rand und nutzt die Hintergrundfarbe zur Abgrenzung; in der Schaltflächengruppe werden die Segmente durch eine 1px feine Innenlinie getrennt; der Tastatur-Fokusring bleibt unverändert. Die Option ist orthogonal zur Zeilenform: Ganze Zeile, Schaltflächengruppe und Pille unterstützen Rahmen/ohne Rahmen jeweils unabhängig, und bei „Vollständig verbergen" werden keine Schaltflächen gerendert, dort hat sie keine sichtbare Wirkung. |
+| Verwaltungszugang | Textschaltfläche / Zahnrad-Symbol / Zugang verbergen | Textschaltfläche | Darstellung der Schaltfläche „Verwalten" am Zeilenende, drei Werte. Die ersten beiden sehen derzeit gleich aus: Beide rendern dasselbe Zahnrad, der barrierefreie Name ist immer „Verwalten", das Klickverhalten identisch, und `text` ist nur der aus älteren Versionen stammende Standardwert samt Marker-Klasse; der wirkliche Unterschied besteht allein zwischen „Zahnrad zeigen" und „Zugang verbergen" — verborgen gibt es keine Verwaltungsschaltfläche mehr, die Phrasenzeile bleibt normal nutzbar und diese Seite von hier aus erreichbar. |
 | Wenn das Eingabefeld Text enthält | Automatisch einklappen / Sichtbar lassen | Automatisch einklappen | Ob die Zeile bei vorhandenem Entwurf oder Anhängen zur Pille schrumpft. „Automatisch einklappen" klappt nach dem Leeren des Entwurfs wieder aus; „Sichtbar lassen" hält die ganze Zeile dauerhaft. |
 
 **Phrasenliste** (eine Karte pro Phrase):
 
 - **Ziehen zum Sortieren**: Greife den Griff links und ziehe die Karte nach oben oder unten; beim Loslassen nimmt sie ihre neue Position ein. Mit **↑ / ↓** rechts an der Karte kannst du sie auch Schritt für Schritt verschieben. Die Listenreihenfolge entspricht der Reihenfolge der Schaltflächen in der Zeile von links nach rechts.
 - **Beschriftung**: Die erste Zeile der Karte ist der Schaltflächentext; klicke direkt darauf, um ihn zu ändern (z. B. `提交`).
+- **Symbol (pro Phrase gesetzt, nicht Teil der sechs globalen Optionen)**: Neben der Beschriftung lässt sich ein Symbol wählen — eines der 12 integrierten (Blitz, Haken, Rakete, Käfer, Buch, Code, Terminal, Git, Suche, Funkeln, Schraubenschlüssel, Flagge) oder ein beliebiges Emoji (es zählt das erste Zeichen); leer bedeutet kein Symbol. Es ersetzt den Text nur in den Formen „Schaltflächengruppe" und „Zur Pille einklappen"; der Text bleibt in Tooltip und barrierefreiem Namen erhalten.
 - **Sendetext**: Das große Feld darunter, mehrzeilig.
 - **Schaltflächenvorschau**: Am unteren Rand jeder Karte siehst du in Echtzeit, wie die Schaltfläche aussieht und wie viele Zeichen sie sendet — so erkennst du eine zu breite Beschriftung rechtzeitig.
 - **Auge**: Verbirgt oder stellt diese Phrase wieder her. Verborgen verschwindet die Schaltfläche aus der Zeile, während die Karte mit dem Abzeichen „已隐藏" im Verwaltungsbereich bleibt.
@@ -100,22 +103,23 @@ Eine einzelne Phrase lässt sich im Verwaltungsbereich über den **Augen**-Schal
 Änderungen werden sofort gespeichert und angewendet, ohne Neustart. Die Phrasen liegen im lokalen Browserspeicher (`localStorage`), entsprechend der Web-Speicher-Isolation von DSH — ein anderer Rechner oder gelöschte Websitedaten lassen sie verloren gehen. Jeder Zustand entspricht einem Schlüssel:
 
 ```text
-dsh.quick-phrases.v1             Phrasenliste
+dsh.quick-phrases.v1             Phrasenliste (id / label / text / hidden / icon)
 dsh.quick-phrases.placement.v1   Position
 dsh.quick-phrases.click.v1       Klickverhalten
 dsh.quick-phrases.collapsed.v1   Einklappzustand
 dsh.quick-phrases.autohide.v1    Option für automatisches Einklappen
 dsh.quick-phrases.hidden.v1      Zustand des vollständigen Verbergens
-dsh.quick-phrases.manage.v1      Form des Verwaltungszugangs
+dsh.quick-phrases.rowstyle.v1    Form der Phrasenzeile (row / group, Standard row)
+dsh.quick-phrases.manage.v1      Form des Verwaltungszugangs (text / icon / hidden)
 ```
 
-Der Dropdown „Phrasenzeile anzeigen" belegt keinen eigenen Schlüssel: Er liest und schreibt `hidden.v1` und `collapsed.v1`.
+Der Dropdown „Phrasenzeile anzeigen" hat keinen eigenen Wertschlüssel: Er wird aus `hidden.v1`, `collapsed.v1` und `rowstyle.v1` zusammengesetzt und schreibt diese in Kombination.
 
 ## Direkt aus dem Eingabefeld öffnen
 
 Die Schaltfläche **Verwalten** am Zeilenende führt zur selben Einstellungsseite (ist die Zeile zur Pille eingeklappt, zuerst ausklappen).
 
-- Der Zugang lässt sich in den Einstellungen auf ein Zahnrad-Symbol umstellen oder verbergen.
+- In den Einstellungen lässt sich der Zugang verbergen; „Textschaltfläche" und „Zahnrad-Symbol" sehen derzeit gleich aus — beide rendern ein Zahnrad.
 - Ist er verborgen, erscheint am Zeilenende keine Verwaltungsschaltfläche mehr und **Einstellungen → Schnellphrasen** ist der Zugangsweg.
 - Falls der Einstieg in die Einstellungen in der aktuellen Oberfläche noch nicht eingebunden ist, erscheint stattdessen „请在『设置 — 快捷短语』中管理".
 

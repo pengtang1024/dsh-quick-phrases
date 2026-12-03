@@ -23,7 +23,7 @@ The row can be moved at any time from the settings page; the switch applies imme
 | --- | --- | --- |
 | Below the composer (default) | `conversation.composer.dock` | A full row under the input card; the roomiest, best for many phrases. |
 | Above the composer | `conversation.input.dock` | A full row above the input card. Its width and centering follow the host dock-card geometry (`--dsh-composer-card-max-width` / `--dsh-composer-side-clearance` / `--dsh-composer-dock-inset`), so it lines up with the card's inner edges; it is also ordered above the queue strip and todo panel so it never splits them from the card. |
-| Right of the tool row | `conversation.input.right` | Inside the composer's tool row (`+`, access, model picker), for when the chips should sit next to the caret; space is tight, so the row scrolls horizontally. |
+| Right of the tool row | `conversation.input.right` | Inside the composer's tool row (`+`, access, model picker), for when the chips should sit next to the caret; space is tight, and how overflow is handled is decided by "Overflow". |
 
 All three rows stay registered, but only the selected one renders — switching is a re-render, not a page reload.
 
@@ -56,7 +56,7 @@ The `收起 ▾` chip is equivalent to picking "Fold into a pill". The extra sha
 
 When the window or container gets narrow, the row sheds its controls **one by one by actual available width**:
 
-- no setting to touch, and no fixed pixel breakpoint;
+- the default "Shed from the end" needs no extra setup, and there is no fixed pixel breakpoint; switch "Overflow" to "Wrap" or "Scroll horizontally" in Settings to hold the phrases another way;
 - the fit is computed from the real width, so short and long captions both degrade correctly.
 
 1. The **Fold** chip at the end goes first (least important);
@@ -76,11 +76,11 @@ A single phrase can be hidden with the **eye** toggle on its card in the manager
 
 ## Managing phrases
 
-Open **Settings → Quick phrases**. The page has two layers: six behaviour options on top, the phrase list below.
+Open **Settings → Quick phrases**. The page has two layers: eleven behaviour options on top (two groups — display and shape, capacity and interaction), and one unified phrase panel below.
 
-> **Small-screen design polish**: on narrow screens (≤560px) the manager only refines layout — labels sit beside their dropdowns, explanations stay complete, touch targets grow, section buttons share a row, margins tighten and long text wraps anywhere; **no element is removed and no behaviour changes** (a different mechanism from the row's width-based shedding above).
+> **Small-screen design polish**: on narrow screens (≤560px) the manager only refines layout — labels sit beside their dropdowns, explanations stay complete, touch targets grow (textarea 44px), section buttons share a row, margins tighten and long text wraps anywhere; **no element is removed and no behaviour changes** (a different mechanism from the row's width-based shedding above).
 
-**Behaviour options** (applied on selection, no restart needed). Each option's values, default and effect:
+**Behaviour options** (applied on selection, no restart needed). Values, default and effect of all eleven:
 
 | Option | Values | Default | Effect |
 | --- | --- | --- | --- |
@@ -90,17 +90,22 @@ Open **Settings → Quick phrases**. The page has two layers: six behaviour opti
 | Border | Bordered / Borderless | Bordered | Whether the phrase chips, the manage gear, the fold chip, the collapsed pill and the settings-page chip preview carry a stroke. "Borderless" removes the stroke and falls back to the background colour; in the button-group shape the segments are then separated by a 1px inset thin divider; the keyboard focus ring is unaffected. The option is orthogonal to the row shape: the full row, button group and pill each support bordered and borderless independently, and "Hide completely" renders no buttons at all, so it has no visible effect there. |
 | Manage button | Text button / Gear icon / Hidden | Text button | The look of the "Manage" chip at the end of the row, one of three. The first two currently look identical: both render the same gear icon, the accessible name stays "Manage" and clicking behaves the same — `text` is only the legacy default and marker class. The real difference is "show the gear" versus "Hidden", which renders no manage button while the phrase row keeps working and this page stays reachable. |
 | When the composer has text | Fold automatically / Keep it visible | Fold automatically | Whether the row folds into the pill while a draft or attachments exist. Automatic folding expands again once the draft is cleared; "Keep it visible" keeps the full row. |
+| Chip density | Standard / Compact / Comfortable | Standard | Adjusts the height, padding and max width of all phrase chips together; the composer tool row steps down one level automatically. It also feeds the width estimate, while narrow-screen shedding still uses the real width. |
+| Chip content | Text only / Icon first / Icon + text | Icon first | "Icon first" shows only the icon when the phrase has one and falls back to the label otherwise; "Icon + text" shows both side by side; "Text only" always shows the label. |
+| Maximum visible | All / 3 / 5 / 8 / 12 | All | Caps how many phrases appear in one row; the rest stay in the list but are not rendered. It stacks with the overflow mode. |
+| Overflow | Shed from the end / Wrap / Scroll horizontally | Shed from the end | By default, chips are dropped from the end by real width; "Wrap" keeps them all and lays them out over several lines; "Scroll horizontally" keeps them all on one line that scrolls sideways. In the tool row, "Wrap" may grow the height while scrolling stays on one line. |
+| Collapse button | Show / Hide | Show | Whether the collapse chip at the end of the row takes part in rendering and width fitting; once hidden, automatic folding when the composer has text still works. |
 
-**Phrase list** (one card per phrase):
+**Phrase panel** (one row per phrase, sharing a single panel with hairline dividers):
 
 - **Drag to reorder**: grab the handle on the left and drop the card where it belongs; the **↑ / ↓** buttons move it one step at a time. The list order is the left-to-right order in the row.
 - **Label**: the top line of the card is the button caption — edit it in place.
-- **Icon** (set per phrase, not one of the six global options): next to the label you can give the phrase an icon — one of 12 built-ins (bolt, check, rocket, bug, book, code, terminal, git, search, sparkle, wrench, flag) or a single emoji (its first character); leave it empty for no icon. It only replaces the caption in the button-group and pill shapes, while the caption stays in the tooltip and the accessible name.
+- **Icon** (set per phrase, not one of the eleven global options): next to the label you can give the phrase an icon — one of 12 built-ins (bolt, check, rocket, bug, book, code, terminal, git, search, sparkle, wrench, flag) or a single emoji (its first character); leave it empty for no icon. Whether the icon replaces the text is decided by the global "Chip content"; the caption always stays in the tooltip and the accessible name.
 - **Text**: the large field below, multi-line.
 - **Chip preview**: each card shows the resulting chip and its character count, so a too-wide label is obvious before you send anything.
 - **Eye**: hide or restore that phrase. A hidden phrase leaves the row while its card stays in the manager with a "Hidden" badge.
 - **✕**: the first click only arms the delete ("Confirm"), a second click within four seconds removes the phrase.
-- **Add phrase** appends an empty card and focuses its caption; **Restore defaults** arms on the first click and restores the four built-in phrases on the second.
+- **Add phrase** appends an empty card and focuses its caption. There are three maintenance actions — **Restore default phrases** (restores the two built-ins), **Clear phrases** (removes them all; greyed out when the list is empty) and **Restore all settings** (returns the eleven options to Host Config / built-in defaults without touching the phrases). Each arms on the first click and runs on the second.
 
 Changes save and apply immediately, no restart. The list lives in local browser storage (`localStorage`), scoped to the DSH Web origin — a different machine or cleared site data loses it. Each state maps to a key:
 
@@ -113,9 +118,17 @@ dsh.quick-phrases.autohide.v1    auto-fold option
 dsh.quick-phrases.hidden.v1      complete-hide state
 dsh.quick-phrases.rowstyle.v1    row shape (row / group, default row)
 dsh.quick-phrases.manage.v1      manage-entry style (text / icon / hidden)
+dsh.quick-phrases.border.v1      border (line / none)
+dsh.quick-phrases.density.v1     chip density (standard / compact / comfortable)
+dsh.quick-phrases.content.v1     chip content (text / icon / both)
+dsh.quick-phrases.maxcount.v1    maximum visible (all / 3 / 5 / 8 / 12)
+dsh.quick-phrases.overflow.v1    overflow (shed / wrap / scroll)
+dsh.quick-phrases.collapseentry.v1 collapse button (show / hide)
 ```
 
 The four "Phrase row" values map like this: **Hide completely** writes `hidden='1'`; **Fold into a pill** writes `hidden='0'`, `collapsed='1'`; **Button group** writes `rowstyle='group'` and clears `hidden` / `collapsed`; **Show the full row** writes all three back to their defaults.
+
+**Host Config as the initial value**: the Host exposes the configuration from the plugin manager as JSON through `GET /plugins/dsh-quick-phrases/config`. The client reads it once per activation, and it only applies to settings that have **never been written locally** (it takes effect in memory, without writing `localStorage`). So later changes in the plugin manager take effect again after a restart; once you pick a value in Settings, the local value wins. The priority is local settings > Host Config > built-in defaults. "Restore all settings" deletes these local keys and hands control back to Host Config / built-in defaults.
 
 ## Opening it from the composer
 
@@ -135,7 +148,7 @@ The primary button's foreground uses `--dsw-alias-label-primary-foreground`, mat
 
 - Phrases are plain text: no variables, no commands.
 - The row only appears around the session composer; background and scheduled tasks are untouched.
-- Text follows the DSH UI language (Chinese / English), including the four defaults.
+- Text follows the DSH UI language (Chinese / English), including the two defaults.
 
 ## More
 

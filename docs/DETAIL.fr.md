@@ -23,7 +23,7 @@ Sa position peut être changée à tout moment depuis la page des paramètres ; 
 | --- | --- | --- |
 | Sous le champ de saisie (par défaut) | `conversation.composer.dock` | Une rangée complète sous la carte de saisie ; la plus spacieuse, idéale pour beaucoup de phrases. |
 | Au-dessus du champ de saisie | `conversation.input.dock` | Une rangée complète au-dessus de la carte de saisie. Sa largeur et son centrage suivent la géométrie de la carte dock de l'hôte (`--dsh-composer-card-max-width` / `--dsh-composer-side-clearance` / `--dsh-composer-dock-inset`) : elle s'aligne sur les bords intérieurs de la carte et se place au-dessus de la file d'attente et du panneau des tâches, sans les séparer de la carte. |
-| À droite de la barre d'outils | `conversation.input.right` | Dans la barre d'outils du champ (`+`, permissions, sélecteur de modèle), pour garder les boutons près du curseur ; l'espace est limité, la rangée défile donc horizontalement. |
+| À droite de la barre d'outils | `conversation.input.right` | Dans la barre d'outils du champ (`+`, permissions, sélecteur de modèle), pour garder les boutons près du curseur ; l'espace est limité et la gestion du débordement est décidée par «Débordement». |
 
 Les trois rangées sont enregistrées, mais seule la rangée choisie est affichée : changer de position est un simple redessin, pas un rechargement de la page.
 
@@ -54,7 +54,7 @@ Le bouton `收起 ▾` à la fin équivaut à choisir «Replier en pastille». L
 
 Quand la fenêtre se rétrécit, la rangée supprime ses contrôles **les uns après les autres selon la largeur réellement disponible** :
 
-- sans réglage et sans seuil fixe en pixels ;
+- la valeur par défaut «Tronquer» ne demande aucun réglage supplémentaire et n'utilise pas de seuil fixe en pixels ; passez «Débordement» à «Passer à la ligne» ou «Défiler» dans les paramètres pour retenir les phrases autrement ;
 - le calcul utilise la largeur mesurée : les libellés courts comme longs se dégradent correctement.
 
 1. d'abord le bouton **收起** (le moins important) ;
@@ -74,11 +74,11 @@ Une phrase précise peut être masquée avec l'interrupteur **œil** sur sa cart
 
 ## Gérer les phrases
 
-Ouvrez **Paramètres → Phrases rapides**. La page comporte deux parties : six paramètres de comportement en haut, la liste des phrases en bas.
+Ouvrez **Paramètres → Phrases rapides**. La page comporte deux parties : onze paramètres de comportement en haut (deux groupes : affichage et forme, capacité et interaction), un panneau de phrases unifié en bas.
 
-> **Ajustement de conception pour petits écrans** : sur les écrans étroits (≤560px), le gestionnaire ne modifie que la mise en page — l'étiquette accompagne son menu déroulant, les explications restent complètes, les cibles tactiles s'agrandissent, les boutons de section partagent une ligne, les marges se resserrent et le long texte passe à la ligne n'importe où ; **aucun élément n'est supprimé et aucune fonction ne change** (mécanisme distinct de la suppression selon la largeur de la rangée, décrite plus haut).
+> **Ajustement de conception pour petits écrans** : sur les écrans étroits (≤560px), le gestionnaire ne modifie que la mise en page — l'étiquette accompagne son menu déroulant, les explications restent complètes, les cibles tactiles s'agrandissent (textarea de 44px), les boutons de section partagent une ligne, les marges se resserrent et le long texte passe à la ligne n'importe où ; **aucun élément n'est supprimé et aucune fonction ne change** (mécanisme distinct de la suppression selon la largeur de la rangée, décrite plus haut).
 
-**Paramètres de comportement** (appliqués dès la sélection, sans redémarrage). Valeurs, valeur par défaut et effet des six paramètres :
+**Paramètres de comportement** (appliqués dès la sélection, sans redémarrage). Valeurs, valeur par défaut et effet des onze paramètres :
 
 | Paramètre | Valeurs | Valeur par défaut | Effet |
 | --- | --- | --- | --- |
@@ -88,17 +88,22 @@ Ouvrez **Paramètres → Phrases rapides**. La page comporte deux parties : six 
 | Bordure | Avec bordure / Sans bordure | Avec bordure | Contrôle si les boutons de phrase, l'engrenage de gestion, le bouton «收起», la pastille repliée et l'aperçu des boutons sur cette page portent un contour. «Sans bordure» retire le contour et utilise la couleur de fond ; en mode «Groupe de boutons», les segments sont séparés par une fine ligne intérieure de 1px ; l'anneau de focus clavier n'est pas affecté. L'option est orthogonale à la forme d'affichage : la rangée complète, le groupe de boutons et la pastille prennent chacun en charge bordure/sans bordure indépendamment, et «Masquer entièrement» n'affiche aucun bouton, donc l'option n'y a pas d'effet visible. |
 | Accès de gestion | Bouton texte / Icône engrenage / Masquer l'accès | Bouton texte | Apparence du bouton «Gérer» à la fin de la rangée, trois valeurs. Les deux premières se ressemblent aujourd'hui : toutes deux dessinent le même engrenage, le nom accessible est toujours «Gérer», le comportement au clic identique, et `text` n'est que la valeur par défaut héritée des anciennes versions plus une classe marqueur ; la vraie différence tient uniquement entre «afficher l'engrenage» et «Masquer l'accès» — masqué, il n'y a plus de bouton de gestion, mais la rangée continue de fonctionner et cette page reste accessible depuis ici. |
 | Quand le champ contient du texte | Replier automatiquement / Garder visible | Replier automatiquement | Si la rangée se réduit en pastille lorsqu'un brouillon ou des pièces jointes apparaissent. «Replier automatiquement» la déplie quand le brouillon est vidé ; «Garder visible» maintient la rangée complète. |
+| Densité des boutons | Standard / Compacte / Confortable | Standard | Ajuste ensemble la hauteur, les marges internes et la largeur maximale de tous les boutons de phrase ; la barre d'outils du champ descend automatiquement d'un cran. Elle participe aussi à l'estimation de largeur, tandis que la suppression sur écran étroit utilise toujours la largeur réelle. |
+| Contenu du bouton | Texte seul / Icône d'abord / Icône + texte | Icône d'abord | «Icône d'abord» n'affiche que l'icône si la phrase en a une et retombe sur le nom sinon ; «Icône + texte» affiche les deux côte à côte ; «Texte seul» affiche toujours le nom. |
+| Nombre maximal visible | Tout / 3 / 5 / 8 / 12 | Tout | Limite le nombre de phrases affichées sur une rangée ; les autres restent dans la liste sans être rendues. Se combine avec le mode de débordement. |
+| Débordement | Tronquer / Passer à la ligne / Défiler | Tronquer | Par défaut, réduit les boutons depuis la fin selon la largeur réelle ; «Passer à la ligne» conserve tout sur plusieurs lignes ; «Défiler» conserve tout sur une seule ligne défilable horizontalement. Dans la barre d'outils, «Passer à la ligne» autorise une hauteur plus grande et le défilement reste sur une ligne. |
+| Bouton de repli | Afficher / Masquer | Afficher | Contrôle si le bouton de repli en fin de rangée participe au rendu et à l'ajustement de largeur ; une fois masqué, le repli automatique en présence de texte reste actif. |
 
-**Liste des phrases** (une carte par phrase) :
+**Panneau des phrases** (une ligne par phrase, le bloc entier partage un seul panneau avec des séparateurs fins) :
 
 - **Glisser pour réordonner** : saisissez la poignée à gauche et déplacez la carte vers le haut ou le bas ; au relâchement, elle prend sa nouvelle position. Vous pouvez aussi la déplacer d'un cran avec **↑ / ↓** à droite de la carte. L'ordre de la liste correspond à l'ordre de gauche à droite des boutons dans la rangée.
 - **Libellé** : la première ligne de la carte est le texte du bouton ; cliquez dessus pour le modifier directement (par ex. `提交`).
-- **Icône (définie par phrase, hors des six réglages globaux)** : à côté du libellé, vous pouvez choisir une icône — l'une des 12 intégrées (éclair, coche, fusée, insecte, livre, code, terminal, Git, recherche, étincelle, clé à molette, drapeau) ou n'importe quel emoji (seul le premier caractère est pris) ; vide signifie aucune icône. Elle ne remplace le texte que dans les formes «Groupe de boutons» et «Replier en pastille» ; le texte reste dans l'infobulle et le nom accessible.
+- **Icône (définie par phrase, hors des onze réglages globaux)** : à côté du libellé, vous pouvez choisir une icône — l'une des 12 intégrées (éclair, coche, fusée, insecte, livre, code, terminal, Git, recherche, étincelle, clé à molette, drapeau) ou n'importe quel emoji (seul le premier caractère est pris) ; vide signifie aucune icône. C'est le réglage global «Contenu du bouton» qui décide si l'icône remplace le texte ; le texte reste toujours dans l'infobulle et le nom accessible.
 - **Texte à envoyer** : le grand champ en dessous, capable de gérer plusieurs lignes.
 - **Aperçu du bouton** : en bas de chaque carte, un aperçu en temps réel montre à quoi ressemble le bouton et combien de caractères il envoie, pour repérer un libellé trop large.
 - **Œil** : masque ou restaure cette phrase. Masquée, elle quitte la rangée et sa carte reste dans le gestionnaire avec le badge «已隐藏».
 - **✕** : le premier clic transforme seulement le bouton en «Confirmer» ; un second clic dans les quatre secondes supprime vraiment la phrase, pour éviter une suppression accidentelle.
-- **Ajouter une phrase** : ajoute une carte vide et place le curseur sur le libellé ; **Restaurer les valeurs par défaut** passe en état de confirmation au premier clic et restaure les quatre phrases intégrées au second.
+- **Ajouter une phrase** : ajoute une carte vide et place le curseur sur le libellé. Trois actions d'entretien : **Restaurer les phrases par défaut** (restaure les deux intégrées), **Vider les phrases** (les supprime toutes ; le bouton est grisé quand la liste est vide) et **Restaurer tous les paramètres** (remet les onze paramètres à Host Config / valeurs intégrées sans toucher aux phrases). Chacune passe en état de confirmation au premier clic et s'exécute au second.
 
 Les modifications sont enregistrées et appliquées immédiatement, sans redémarrage. Les phrases sont conservées dans le stockage local du navigateur (`localStorage`), avec l'isolation du stockage Web de DSH : changer de machine ou effacer les données du site les fait perdre. Chaque état correspond à une clé :
 
@@ -111,9 +116,17 @@ dsh.quick-phrases.autohide.v1    option de repli automatique
 dsh.quick-phrases.hidden.v1      état de masquage total
 dsh.quick-phrases.rowstyle.v1    forme de la rangée (row / group, par défaut row)
 dsh.quick-phrases.manage.v1      style de l'accès de gestion (text / icon / hidden)
+dsh.quick-phrases.border.v1      bordure (line / none)
+dsh.quick-phrases.density.v1     densité des boutons (standard / compact / comfortable)
+dsh.quick-phrases.content.v1     contenu du bouton (text / icon / both)
+dsh.quick-phrases.maxcount.v1    nombre maximal visible (all / 3 / 5 / 8 / 12)
+dsh.quick-phrases.overflow.v1    débordement (shed / wrap / scroll)
+dsh.quick-phrases.collapseentry.v1 bouton de repli (show / hide)
 ```
 
 Le menu «Affichage de la rangée» n'a pas de clé de valeur propre : il se compose de `hidden.v1`, `collapsed.v1` et `rowstyle.v1`, et les écrit en combinaison.
+
+**Host Config comme valeur initiale** : l'hôte expose la configuration du gestionnaire de plugins en JSON via `GET /plugins/dsh-quick-phrases/config`. Le client la lit une fois à chaque activation, et elle ne s'applique qu'aux réglages qui n'ont **jamais été écrits en local** (effet en mémoire, sans écrire dans `localStorage`). Ainsi, les modifications ultérieures du gestionnaire de plugins s'appliquent de nouveau après un redémarrage ; dès que vous choisissez une valeur dans les paramètres, la valeur locale l'emporte. La priorité est : réglages locaux > Host Config > valeurs intégrées. «Restaurer tous les paramètres» supprime ces clés locales et rend la main à Host Config / aux valeurs intégrées.
 
 ## Ouvrir depuis le champ de saisie
 
@@ -133,7 +146,7 @@ La couleur de premier plan du bouton principal reprend `--dsw-alias-label-primar
 
 - Les phrases sont du texte brut : ni variables interprétées, ni commandes exécutées.
 - Elles n'apparaissent qu'autour du champ de saisie de la session ; les tâches en arrière-plan et les tâches planifiées ne sont pas affectées.
-- La langue suit celle de l'interface DSH (chinois / anglais) ; les quatre phrases par défaut sont également générées dans la langue correspondante.
+- La langue suit celle de l'interface DSH (chinois / anglais) ; les deux phrases par défaut sont également générées dans la langue correspondante.
 
 ## Pour aller plus loin
 

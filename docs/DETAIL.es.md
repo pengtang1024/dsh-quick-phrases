@@ -23,7 +23,7 @@ La posición de la fila de frases se puede cambiar en cualquier momento desde la
 | --- | --- | --- |
 | Debajo del cuadro de entrada (predeterminado) | `conversation.composer.dock` | Una fila completa bajo la tarjeta de entrada; es la más holgada, ideal para muchas frases. |
 | Encima del cuadro de entrada | `conversation.input.dock` | Una fila completa sobre la tarjeta de entrada. Su ancho y centrado siguen la geometría de la tarjeta dock del anfitrión (`--dsh-composer-card-max-width` / `--dsh-composer-side-clearance` / `--dsh-composer-dock-inset`), de modo que se alinea con los bordes interiores de la tarjeta; además se coloca por encima de la barra de cola y del panel de tareas, para no separarlos de la tarjeta. |
-| A la derecha de la fila de herramientas | `conversation.input.right` | Dentro de la fila de herramientas del cuadro de entrada (`+`, permisos, selector de modelo), para tener los botones cerca del cursor; el espacio es limitado, así que la fila se desplaza horizontalmente. |
+| A la derecha de la fila de herramientas | `conversation.input.right` | Dentro de la fila de herramientas del cuadro de entrada (`+`, permisos, selector de modelo), para tener los botones cerca del cursor; el espacio es limitado y la forma de tratar el desbordamiento la decide «Desbordamiento». |
 
 Las tres filas se registran, pero solo se renderiza la seleccionada; cambiar de posición es un simple redibujado, no una recarga de la página.
 
@@ -54,7 +54,7 @@ El botón `收起 ▾` del final equivale a elegir «Plegar en una píldora». E
 
 Al estrecharse la ventana, la fila descarta sus controles **uno por uno según el ancho real disponible**:
 
-- sin ajustes y sin un punto fijo en píxeles;
+- el «Descartar» predeterminado no necesita ninguna configuración adicional, ni un punto fijo en píxeles; cambia «Desbordamiento» a «Ajustar» o «Desplazar» en los ajustes para retener las frases de otra forma;
 - el cálculo usa el ancho medido, así que funciona igual con nombres cortos y largos.
 
 1. primero el botón **收起** (el menos importante);
@@ -74,11 +74,11 @@ Una frase concreta se puede ocultar con el interruptor del **ojo** en su tarjeta
 
 ## Gestionar frases
 
-Abre **Ajustes → Frases rápidas**. La página tiene dos partes: arriba, seis ajustes de comportamiento; abajo, la lista de frases.
+Abre **Ajustes → Frases rápidas**. La página tiene dos partes: arriba, once ajustes de comportamiento (dos grupos: visualización y forma, capacidad e interacción); abajo, un panel de frases unificado.
 
-> **Mejora de diseño en pantallas estrechas**: en pantallas estrechas (≤560px) el administrador solo ajusta el diseño: la etiqueta va junto al desplegable, las explicaciones se conservan completas, los objetivos táctiles crecen, los botones de sección comparten fila, los márgenes se reducen y el texto largo se ajusta en cualquier punto; **no se elimina ningún elemento ni cambia la función** (mecanismo distinto del descarte por anchura de la fila, descrito más arriba).
+> **Mejora de diseño en pantallas estrechas**: en pantallas estrechas (≤560px) el administrador solo ajusta el diseño: la etiqueta va junto al desplegable, las explicaciones se conservan completas, los objetivos táctiles crecen (textarea de 44px), los botones de sección comparten fila, los márgenes se reducen y el texto largo se ajusta en cualquier punto; **no se elimina ningún elemento ni cambia la función** (mecanismo distinto del descarte por anchura de la fila, descrito más arriba).
 
-**Ajustes de comportamiento** (se aplican al seleccionarlos, sin reiniciar). Valores, valor predeterminado y efecto de los seis:
+**Ajustes de comportamiento** (se aplican al seleccionarlos, sin reiniciar). Valores, valor predeterminado y efecto de los once:
 
 | Opción | Valores | Valor predeterminado | Efecto |
 | --- | --- | --- | --- |
@@ -88,17 +88,22 @@ Abre **Ajustes → Frases rápidas**. La página tiene dos partes: arriba, seis 
 | Borde | Con borde / Sin borde | Con borde | Controla si los botones de frase, el engranaje de gestión, el botón «收起», la píldora plegada y la vista previa de botones en esta página muestran contorno. «Sin borde» quita el contorno y usa el color de fondo como distinción; en el grupo de botones los segmentos se separan con una línea fina interior de 1px; el anillo de foco del teclado no se ve afectado. La opción es ortogonal a la forma de la fila: la fila completa, el grupo de botones y la píldora admiten con/sin borde de forma independiente, y «Ocultar por completo» no renderiza botones, así que allí no tiene efecto visible. |
 | Entrada de gestión | Botón de texto / Icono de engranaje / Ocultar entrada | Botón de texto | Aspecto del botón «Gestionar» al final de la fila, con tres valores. Los dos primeros hoy se ven igual: ambos dibujan el mismo engranaje, el nombre accesible siempre es «Gestionar», el comportamiento al hacer clic es idéntico y `text` es solo el valor por defecto heredado de versiones anteriores y una clase marcadora; la diferencia real está únicamente entre «mostrar el engranaje» y «Ocultar entrada»: al ocultarla no hay botón de gestión, pero la fila sigue funcionando y se puede entrar en esta página desde aquí. |
 | Cuando el cuadro de entrada tiene contenido | Plegar automáticamente / Mantener visible | Plegar automáticamente | Si la fila se reduce a la píldora cuando aparece un borrador o archivos adjuntos. «Plegar automáticamente» la despliega al vaciar el borrador; «Mantener visible» mantiene la fila completa. |
+| Densidad de botones | Estándar / Compacta / Cómoda | Estándar | Ajusta a la vez la altura, el relleno y el ancho máximo de todos los botones de frase; la fila de herramientas del cuadro de entrada baja un nivel automáticamente. También participa en la estimación de ancho, mientras que el descarte en pantallas estrechas sigue usando el ancho real. |
+| Contenido del botón | Solo texto / Icono primero / Icono + texto | Icono primero | «Icono primero» muestra solo el icono cuando la frase tiene uno y, si no lo tiene, muestra el nombre; «Icono + texto» muestra ambos en paralelo; «Solo texto» muestra siempre el nombre. |
+| Máximo visible | Todo / 3 / 5 / 8 / 12 | Todo | Limita cuántas frases aparecen en una fila; las demás siguen en la lista pero no se renderizan. Se combina con el modo de desbordamiento. |
+| Desbordamiento | Descartar / Ajustar / Desplazar | Descartar | Por defecto reduce botones desde el final según el ancho real; «Ajustar» conserva todas y las reparte en varias líneas; «Desplazar» conserva todas en una sola línea que se desplaza lateralmente. En la fila de herramientas, «Ajustar» permite crecer en alto y el desplazamiento mantiene una sola línea. |
+| Botón de plegado | Mostrar / Ocultar | Mostrar | Controla si el botón de plegar al final de la fila participa en el renderizado y en el ajuste de ancho; al ocultarlo, el plegado automático con contenido en el cuadro sigue funcionando. |
 
-**Lista de frases** (una tarjeta por frase):
+**Panel de frases** (una fila por frase, todo el bloque comparte un solo panel con separadores finos):
 
 - **Arrastrar para reordenar**: sujeta el tirador de la izquierda y arrastra hacia arriba o abajo; al soltar, la tarjeta queda en su nueva posición. También puedes moverla de a un paso con **↑ / ↓** a la derecha de la tarjeta. El orden de la lista es el orden de izquierda a derecha de los botones en la fila.
 - **Etiqueta**: la primera línea de la tarjeta es el texto del botón; haz clic para editarla directamente (p. ej. `提交`).
-- **Icono (se define por frase, no forma parte de los seis ajustes globales)**: junto a la etiqueta puedes elegir un icono — uno de los 12 integrados (rayo, marca, cohete, bicho, libro, código, terminal, Git, búsqueda, destello, llave inglesa, bandera) o cualquier emoji (se toma el primer carácter); vacío significa sin icono. Sustituye al texto solo en las formas «Grupo de botones» y «Plegar en una píldora»; el texto se conserva en la sugerencia y en el nombre accesible.
+- **Icono (se define por frase, no forma parte de los once ajustes globales)**: junto a la etiqueta puedes elegir un icono — uno de los 12 integrados (rayo, marca, cohete, bicho, libro, código, terminal, Git, búsqueda, destello, llave inglesa, bandera) o cualquier emoji (se toma el primer carácter); vacío significa sin icono. Que el icono sustituya al texto lo decide el ajuste global «Contenido del botón»; el texto se conserva siempre en la sugerencia y en el nombre accesible.
 - **Texto a enviar**: el cuadro grande de abajo, compatible con varias líneas.
 - **Vista previa del botón**: al pie de cada tarjeta se muestra en tiempo real cómo queda el botón y cuántos caracteres envía, para comprobar si la etiqueta es demasiado ancha.
 - **Ojo**: oculta o restaura esa frase. Al ocultarla, el botón desaparece de la fila y la tarjeta permanece en el administrador con una insignia «已隐藏».
 - **✕**: el primer clic solo cambia el botón a «Confirmar»; hay que hacer clic de nuevo en menos de cuatro segundos para borrar de verdad y evitar borrados accidentales.
-- **Añadir frase**: agrega una tarjeta vacía y coloca el cursor en la etiqueta; **Restaurar valores predeterminados** entra en estado de confirmación con un clic y restaura las cuatro frases integradas con el segundo.
+- **Añadir frase**: agrega una tarjeta vacía y coloca el cursor en la etiqueta. Hay tres acciones de mantenimiento: **Restaurar frases predeterminadas** (restaura las dos integradas), **Vaciar frases** (las elimina todas; el botón se atenúa cuando la lista está vacía) y **Restaurar todos los ajustes** (devuelve los once ajustes a Host Config / valores integrados sin tocar las frases). Las tres entran en estado de confirmación con un clic y se ejecutan con el segundo.
 
 Los cambios se guardan y aplican al instante, sin reiniciar. Las frases se guardan en el almacenamiento local del navegador (`localStorage`), con el aislamiento de almacenamiento web de DSH: al cambiar de equipo o borrar los datos del sitio se pierden. Cada estado corresponde a una clave:
 
@@ -111,9 +116,17 @@ dsh.quick-phrases.autohide.v1    opción de plegado automático
 dsh.quick-phrases.hidden.v1      estado de ocultación total
 dsh.quick-phrases.rowstyle.v1    forma de la fila (row / group, por defecto row)
 dsh.quick-phrases.manage.v1      estilo de la entrada de gestión (text / icon / hidden)
+dsh.quick-phrases.border.v1      borde (line / none)
+dsh.quick-phrases.density.v1     densidad de botones (standard / compact / comfortable)
+dsh.quick-phrases.content.v1     contenido del botón (text / icon / both)
+dsh.quick-phrases.maxcount.v1    máximo visible (all / 3 / 5 / 8 / 12)
+dsh.quick-phrases.overflow.v1    desbordamiento (shed / wrap / scroll)
+dsh.quick-phrases.collapseentry.v1 botón de plegado (show / hide)
 ```
 
 El desplegable «Mostrar fila de frases» no tiene una clave de valor propia: se compone de `hidden.v1`, `collapsed.v1` y `rowstyle.v1`, y las escribe en combinación.
+
+**Host Config como valor inicial**: el Host expone la configuración del gestor de plugins como JSON mediante `GET /plugins/dsh-quick-phrases/config`. El cliente la lee una vez en cada activación y solo se aplica a los ajustes que **nunca se han escrito en local** (surte efecto en memoria, sin escribir en `localStorage`). Así, los cambios posteriores en el gestor de plugins vuelven a aplicarse tras reiniciar; en cuanto eliges un valor en los ajustes, gana el valor local. La prioridad es ajustes locales > Host Config > valores integrados. «Restaurar todos los ajustes» borra estas claves locales y devuelve el control a Host Config / valores integrados.
 
 ## Abrirlo desde el cuadro de entrada
 
@@ -133,7 +146,7 @@ El color de primer plano del botón principal toma `--dsw-alias-label-primary-fo
 
 - Las frases son texto plano: no se interpretan variables ni se ejecutan comandos.
 - Solo aparecen junto al cuadro de entrada de la sesión; no afectan a las tareas en segundo plano ni a las tareas programadas.
-- El idioma sigue el idioma de la interfaz de DSH (chino / inglés); las cuatro frases predeterminadas también se generan localizadas según el idioma.
+- El idioma sigue el idioma de la interfaz de DSH (chino / inglés); las dos frases predeterminadas también se generan localizadas según el idioma.
 
 ## Más información
 

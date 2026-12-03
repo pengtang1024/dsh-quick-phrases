@@ -23,7 +23,7 @@ A posição da linha de frases pode ser alterada a qualquer momento na página d
 | --- | --- | --- |
 | Abaixo do campo de entrada (padrão) | `conversation.composer.dock` | Uma linha completa abaixo do cartão de entrada; é a mais espaçosa, ideal para muitas frases. |
 | Acima do campo de entrada | `conversation.input.dock` | Uma linha completa acima do cartão de entrada. Sua largura e centralização seguem a geometria do cartão dock do host (`--dsh-composer-card-max-width` / `--dsh-composer-side-clearance` / `--dsh-composer-dock-inset`), alinhando-se às bordas internas do cartão; ela também fica acima da fila e do painel de tarefas, para não separá-los do cartão. |
-| À direita da linha de ferramentas | `conversation.input.right` | Dentro da linha de ferramentas do campo de entrada (`+`, permissões, seletor de modelo), para manter os botões perto do cursor; o espaço é limitado, então a linha rola horizontalmente. |
+| À direita da linha de ferramentas | `conversation.input.right` | Dentro da linha de ferramentas do campo de entrada (`+`, permissões, seletor de modelo), para manter os botões perto do cursor; o espaço é limitado e a forma de tratar o excesso é definida por «Tratamento de excesso». |
 
 As três linhas são registradas, mas apenas a selecionada é renderizada — trocar é um redesenho, não um recarregamento da página.
 
@@ -54,7 +54,7 @@ O botão `收起 ▾` no fim da linha equivale a escolher «Recolher em pílula�
 
 Ao estreitar a janela, a linha descarta seus controles **um por um conforme a largura realmente disponível**:
 
-- sem configuração e sem um limite fixo em pixels;
+- o «Cortar» padrão não exige nenhuma configuração extra e não usa um limite fixo em pixels; mude «Tratamento de excesso» para «Quebrar linha» ou «Rolar» nas configurações para manter as frases de outra forma;
 - o cálculo usa a largura medida, então rótulos curtos e longos degradam corretamente.
 
 1. primeiro o botão **收起** (o menos importante);
@@ -74,11 +74,11 @@ Uma frase específica pode ser ocultada pelo interruptor de **olho** em seu cart
 
 ## Gerenciar frases
 
-Abra **Configurações → Frases rápidas**. A página tem duas partes: seis configurações de comportamento em cima, a lista de frases embaixo.
+Abra **Configurações → Frases rápidas**. A página tem duas partes: onze configurações de comportamento em cima (dois grupos: exibição e forma, capacidade e interação), um painel de frases unificado embaixo.
 
-> **Ajuste de design para telas pequenas**: em telas estreitas (≤560px) o gerenciador apenas refina o layout — o rótulo fica ao lado do menu suspenso, as explicações permanecem completas, os alvos de toque crescem, os botões da seção dividem uma linha, as margens são reduzidas e o texto longo quebra em qualquer ponto; **nenhum elemento é removido e nenhuma funcionalidade muda** (mecanismo diferente do descarte por largura da fila, descrito acima).
+> **Ajuste de design para telas pequenas**: em telas estreitas (≤560px) o gerenciador apenas refina o layout — o rótulo fica ao lado do menu suspenso, as explicações permanecem completas, os alvos de toque crescem (textarea de 44px), os botões da seção dividem uma linha, as margens são reduzidas e o texto longo quebra em qualquer ponto; **nenhum elemento é removido e nenhuma funcionalidade muda** (mecanismo diferente do descarte por largura da fila, descrito acima).
 
-**Configurações de comportamento** (aplicadas ao selecionar, sem reiniciar). Valores, valor padrão e efeito das seis:
+**Configurações de comportamento** (aplicadas ao selecionar, sem reiniciar). Valores, valor padrão e efeito das onze:
 
 | Opção | Valores | Padrão | Efeito |
 | --- | --- | --- | --- |
@@ -88,17 +88,22 @@ Abra **Configurações → Frases rápidas**. A página tem duas partes: seis co
 | Borda | Com borda / Sem borda | Com borda | Controla se os botões de frase, a engrenagem de gerenciamento, o botão «收起», a pílula recolhida e a prévia de botões nesta página exibem contorno. «Sem borda» remove o contorno e usa a cor de fundo como distinção; no grupo de botões, os segmentos são separados por uma linha fina interna de 1px; o anel de foco do teclado não é afetado. A opção é ortogonal à forma da linha: linha completa, grupo de botões e pílula suportam com/sem borda de forma independente, e «Ocultar completamente» não renderiza botões, então ali não há efeito visível. |
 | Entrada de gerenciamento | Botão de texto / Ícone de engrenagem / Ocultar entrada | Botão de texto | Aparência do botão «Gerenciar» no fim da linha, com três valores. Os dois primeiros hoje parecem iguais: ambos desenham a mesma engrenagem, o nome acessível é sempre «Gerenciar», o comportamento de clique é idêntico e `text` é apenas o valor padrão herdado de versões antigas mais uma classe marcadora; a diferença real está só entre «mostrar a engrenagem» e «Ocultar entrada» — oculto, não há mais botão de gerenciamento, mas a linha continua funcionando e esta página continua acessível por aqui. |
 | Quando o campo de entrada tem texto | Recolher automaticamente / Manter visível | Recolher automaticamente | Se a linha se reduz à pílula quando há rascunho ou anexos. «Recolher automaticamente» a expande quando o rascunho é esvaziado; «Manter visível» mantém a linha completa. |
+| Densidade dos botões | Padrão / Compacta / Confortável | Padrão | Ajusta juntos a altura, o preenchimento e a largura máxima de todos os botões de frase; a linha de ferramentas do campo de entrada desce um nível automaticamente. Também entra na estimativa de largura, enquanto o descarte em telas estreitas continua usando a largura real. |
+| Conteúdo do botão | Somente texto / Ícone primeiro / Ícone + texto | Ícone primeiro | «Ícone primeiro» mostra só o ícone quando a frase tem um e, sem ícone, mostra o nome; «Ícone + texto» mostra os dois lado a lado; «Somente texto» mostra sempre o nome. |
+| Número máximo visível | Todos / 3 / 5 / 8 / 12 | Todos | Limita quantas frases aparecem em uma linha; as demais continuam na lista, mas não são renderizadas. Combina-se com o modo de excesso. |
+| Tratamento de excesso | Cortar / Quebrar linha / Rolar | Cortar | Por padrão, remove botões do fim conforme a largura real; «Quebrar linha» mantém todas e as distribui em várias linhas; «Rolar» mantém todas em uma linha que rola lateralmente. Na linha de ferramentas, «Quebrar linha» pode aumentar a altura, enquanto rolar mantém uma linha. |
+| Botão de recolher | Mostrar / Ocultar | Mostrar | Controla se o botão de recolher no fim da linha participa da renderização e do ajuste de largura; uma vez oculto, o recolhimento automático com conteúdo no campo continua funcionando. |
 
-**Lista de frases** (um cartão por frase):
+**Painel de frases** (uma linha por frase, o bloco inteiro compartilha um único painel com divisórias finas):
 
 - **Arrastar para reordenar**: segure a alça à esquerda e arraste o cartão para cima ou para baixo; ao soltar, ele ocupa a nova posição. Também é possível movê-lo um passo por vez com **↑ / ↓** à direita do cartão. A ordem da lista é a ordem dos botões na linha, da esquerda para a direita.
 - **Rótulo**: a primeira linha do cartão é o texto do botão; clique para editar diretamente (por exemplo `提交`).
-- **Ícone (definido por frase, fora das seis configurações globais)**: ao lado do rótulo dá para escolher um ícone — um dos 12 embutidos (raio, visto, foguete, inseto, livro, código, terminal, Git, busca, brilho, chave inglesa, bandeira) ou qualquer emoji (vale o primeiro caractere); vazio significa sem ícone. Ele substitui o texto apenas nas formas «Grupo de botões» e «Recolher em pílula»; o texto permanece na dica e no nome acessível.
+- **Ícone (definido por frase, fora das onze configurações globais)**: ao lado do rótulo dá para escolher um ícone — um dos 12 embutidos (raio, visto, foguete, inseto, livro, código, terminal, Git, busca, brilho, chave inglesa, bandeira) ou qualquer emoji (vale o primeiro caractere); vazio significa sem ícone. Se o ícone substitui o texto é decidido pela configuração global «Conteúdo do botão»; o texto permanece sempre na dica e no nome acessível.
 - **Texto a enviar**: o campo grande abaixo, com suporte a várias linhas.
 - **Prévia do botão**: no rodapé de cada cartão, uma prévia em tempo real mostra como o botão fica e quantos caracteres ele envia, para perceber se o rótulo está largo demais.
 - **Olho**: oculta ou restaura a frase. Oculto, o botão desaparece da linha e o cartão permanece no gerenciador com o selo «已隐藏».
 - **✕**: o primeiro clique apenas transforma o botão em «Confirmar»; um segundo clique em até quatro segundos realmente exclui a frase, evitando exclusões acidentais.
-- **Adicionar frase** acrescenta um cartão vazio e coloca o cursor no rótulo; **Restaurar padrões** entra no estado de confirmação no primeiro clique e restaura as quatro frases integradas no segundo.
+- **Adicionar frase** acrescenta um cartão vazio e coloca o cursor no rótulo. Há três ações de manutenção: **Restaurar frases padrão** (restaura as duas integradas), **Limpar frases** (remove todas; o botão fica esmaecido quando a lista está vazia) e **Restaurar todas as configurações** (devolve as onze configurações a Host Config / padrões integrados sem tocar nas frases). Cada uma entra no estado de confirmação no primeiro clique e executa no segundo.
 
 As alterações são salvas e aplicadas imediatamente, sem reiniciar. As frases ficam no armazenamento local do navegador (`localStorage`), com o isolamento de armazenamento web do DSH — trocar de máquina ou limpar os dados do site faz com que se percam. Cada estado corresponde a uma chave:
 
@@ -111,9 +116,17 @@ dsh.quick-phrases.autohide.v1    opção de recolhimento automático
 dsh.quick-phrases.hidden.v1      estado de ocultação total
 dsh.quick-phrases.rowstyle.v1    forma da linha (row / group, padrão row)
 dsh.quick-phrases.manage.v1      estilo da entrada de gerenciamento (text / icon / hidden)
+dsh.quick-phrases.border.v1      borda (line / none)
+dsh.quick-phrases.density.v1     densidade dos botões (standard / compact / comfortable)
+dsh.quick-phrases.content.v1     conteúdo do botão (text / icon / both)
+dsh.quick-phrases.maxcount.v1    número máximo visível (all / 3 / 5 / 8 / 12)
+dsh.quick-phrases.overflow.v1    tratamento de excesso (shed / wrap / scroll)
+dsh.quick-phrases.collapseentry.v1 botão de recolher (show / hide)
 ```
 
 O menu «Exibição da linha de frases» não tem chave de valor própria: ele é composto por `hidden.v1`, `collapsed.v1` e `rowstyle.v1`, e as grava em combinação.
+
+**Host Config como valor inicial**: o Host expõe a configuração do gerenciador de plugins como JSON via `GET /plugins/dsh-quick-phrases/config`. O cliente a lê uma vez a cada ativação, e ela só se aplica às configurações que **nunca foram gravadas localmente** (vale em memória, sem gravar no `localStorage`). Assim, alterações posteriores no gerenciador de plugins voltam a valer após reiniciar; assim que você escolhe um valor nas configurações, o valor local prevalece. A prioridade é: configurações locais > Host Config > padrões integrados. «Restaurar todas as configurações» apaga essas chaves locais e devolve o controle ao Host Config / padrões integrados.
 
 ## Abrir diretamente pelo campo de entrada
 
@@ -133,7 +146,7 @@ A cor de primeiro plano do botão principal vem de `--dsw-alias-label-primary-fo
 
 - As frases são texto simples: variáveis não são interpretadas e comandos não são executados.
 - Elas aparecem apenas junto ao campo de entrada da sessão; tarefas em segundo plano e tarefas agendadas não são afetadas.
-- O idioma segue o da interface do DSH (chinês / inglês); as quatro frases padrão também são geradas localizadas conforme o idioma.
+- O idioma segue o da interface do DSH (chinês / inglês); as duas frases padrão também são geradas localizadas conforme o idioma.
 
 ## Mais informações
 

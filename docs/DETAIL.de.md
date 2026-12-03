@@ -23,7 +23,7 @@ Die Position der Phrasenzeile kann jederzeit auf der Einstellungsseite geändert
 | --- | --- | --- |
 | Unter dem Eingabefeld (Standard) | `conversation.composer.dock` | Eine vollständige Zeile unter der Eingabekarte; am geräumigsten, gut für viele Phrasen. |
 | Über dem Eingabefeld | `conversation.input.dock` | Eine vollständige Zeile über der Eingabekarte. Breite und Zentrierung folgen der Dock-Karten-Geometrie des Hosts (`--dsh-composer-card-max-width` / `--dsh-composer-side-clearance` / `--dsh-composer-dock-inset`) und fluchten mit den inneren Kanten der Karte; die Zeile steht außerdem über der Warteschlange und dem Aufgabenbereich, damit diese nicht von der Karte getrennt werden. |
-| Rechts neben der Werkzeugzeile | `conversation.input.right` | Innerhalb der Werkzeugzeile des Eingabefelds (`+`, Berechtigungen, Modellauswahl), damit die Schaltflächen nah am Cursor liegen; der Platz ist knapp, daher scrollt die Zeile horizontal. |
+| Rechts neben der Werkzeugzeile | `conversation.input.right` | Innerhalb der Werkzeugzeile des Eingabefelds (`+`, Berechtigungen, Modellauswahl), damit die Schaltflächen nah am Cursor liegen; der Platz ist knapp, und wie mit Überlauf umgegangen wird, entscheidet „Überlauf". |
 
 Alle drei Zeilen sind registriert, aber nur die ausgewählte wird gerendert — der Wechsel ist ein Neuzeichnen, kein Neuladen der Seite.
 
@@ -54,7 +54,7 @@ Die Schaltfläche `收起 ▾` am Zeilenende entspricht der Wahl von „Zur Pill
 
 Wird das Fenster schmaler, gibt die Zeile ihre Elemente **nacheinander entsprechend der tatsächlich verfügbaren Breite** auf:
 
-- ohne Einstellung und ohne festen Pixel-Schwellenwert;
+- der Standard „Abschneiden" braucht keine zusätzliche Einstellung und keinen festen Pixel-Schwellenwert; stelle „Überlauf" in den Einstellungen auf „Umbrechen" oder „Scrollen", um die Phrasen anders zu halten;
 - die Berechnung nutzt die gemessene Breite, sodass kurze und lange Beschriftungen gleichermaßen korrekt abgestuft werden.
 
 1. zuerst die Schaltfläche **收起** (am wenigsten wichtig);
@@ -74,11 +74,11 @@ Eine einzelne Phrase lässt sich im Verwaltungsbereich über den **Augen**-Schal
 
 ## Phrasen verwalten
 
-Öffne **Einstellungen → Schnellphrasen**. Die Seite hat zwei Ebenen: oben sechs Verhaltensoptionen, unten die Phrasenliste.
+Öffne **Einstellungen → Schnellphrasen**. Die Seite hat zwei Ebenen: oben elf Verhaltensoptionen (zwei Gruppen: Anzeige und Form, Kapazität und Interaktion), unten ein einheitliches Phrasenpanel.
 
-> **Optimierung für kleine Bildschirme**: Auf schmalen Bildschirmen (≤560px) wird im Verwalter nur das Layout angepasst — Beschriftung und Dropdown stehen in einer Zeile, Erklärungen bleiben vollständig, Touch-Ziele werden größer, Abschnittsbuttons teilen sich eine Zeile, Ränder werden enger und langer Text umbricht an beliebiger Stelle; **es wird kein Element entfernt und keine Funktion geändert** (ein anderer Mechanismus als das breitenbasierte Ausblenden der Zeile, siehe oben).
+> **Optimierung für kleine Bildschirme**: Auf schmalen Bildschirmen (≤560px) wird im Verwalter nur das Layout angepasst — Beschriftung und Dropdown stehen in einer Zeile, Erklärungen bleiben vollständig, Touch-Ziele werden größer (textarea 44px), Abschnittsbuttons teilen sich eine Zeile, Ränder werden enger und langer Text umbricht an beliebiger Stelle; **es wird kein Element entfernt und keine Funktion geändert** (ein anderer Mechanismus als das breitenbasierte Ausblenden der Zeile, siehe oben).
 
-**Verhaltensoptionen** (gelten sofort nach Auswahl, kein Neustart nötig). Werte, Standardwert und Wirkung der sechs Optionen:
+**Verhaltensoptionen** (gelten sofort nach Auswahl, kein Neustart nötig). Werte, Standardwert und Wirkung der elf Optionen:
 
 | Option | Werte | Standardwert | Wirkung |
 | --- | --- | --- | --- |
@@ -88,17 +88,22 @@ Eine einzelne Phrase lässt sich im Verwaltungsbereich über den **Augen**-Schal
 | Rahmen | Mit Rahmen / Ohne Rahmen | Mit Rahmen | Steuert, ob Phrasen-Schaltflächen, Zahnrad-Verwaltung, „收起"-Schaltfläche, eingeklappte Pille und die Schaltflächenvorschau auf dieser Seite einen Rand haben. „Ohne Rahmen" entfernt den Rand und nutzt die Hintergrundfarbe zur Abgrenzung; in der Schaltflächengruppe werden die Segmente durch eine 1px feine Innenlinie getrennt; der Tastatur-Fokusring bleibt unverändert. Die Option ist orthogonal zur Zeilenform: Ganze Zeile, Schaltflächengruppe und Pille unterstützen Rahmen/ohne Rahmen jeweils unabhängig, und bei „Vollständig verbergen" werden keine Schaltflächen gerendert, dort hat sie keine sichtbare Wirkung. |
 | Verwaltungszugang | Textschaltfläche / Zahnrad-Symbol / Zugang verbergen | Textschaltfläche | Darstellung der Schaltfläche „Verwalten" am Zeilenende, drei Werte. Die ersten beiden sehen derzeit gleich aus: Beide rendern dasselbe Zahnrad, der barrierefreie Name ist immer „Verwalten", das Klickverhalten identisch, und `text` ist nur der aus älteren Versionen stammende Standardwert samt Marker-Klasse; der wirkliche Unterschied besteht allein zwischen „Zahnrad zeigen" und „Zugang verbergen" — verborgen gibt es keine Verwaltungsschaltfläche mehr, die Phrasenzeile bleibt normal nutzbar und diese Seite von hier aus erreichbar. |
 | Wenn das Eingabefeld Text enthält | Automatisch einklappen / Sichtbar lassen | Automatisch einklappen | Ob die Zeile bei vorhandenem Entwurf oder Anhängen zur Pille schrumpft. „Automatisch einklappen" klappt nach dem Leeren des Entwurfs wieder aus; „Sichtbar lassen" hält die ganze Zeile dauerhaft. |
+| Button-Dichte | Standard / Kompakt / Komfortabel | Standard | Passt Höhe, Innenabstand und maximale Breite aller Phrasen-Schaltflächen gemeinsam an; die Werkzeugzeile des Eingabefelds geht automatisch eine Stufe zurück. Sie fließt auch in die Breitenschätzung ein, während das Ausblenden auf schmalen Bildschirmen weiterhin mit der tatsächlichen Breite rechnet. |
+| Button-Inhalt | Nur Text / Symbol zuerst / Symbol + Text | Symbol zuerst | „Symbol zuerst" zeigt nur das Symbol, wenn die Phrase eines hat, sonst den Namen; „Symbol + Text" zeigt beides nebeneinander; „Nur Text" zeigt immer den Namen. |
+| Maximale Sichtbarkeitsanzahl | Alle / 3 / 5 / 8 / 12 | Alle | Begrenzt, wie viele Phrasen in einer Zeile erscheinen; die übrigen bleiben in der Liste, werden aber nicht gerendert. Wirkt zusammen mit dem Überlaufverhalten. |
+| Überlauf | Abschneiden / Umbrechen / Scrollen | Abschneiden | Standardmäßig werden Schaltflächen nach tatsächlicher Breite vom Ende her reduziert; „Umbrechen" behält alle und verteilt sie auf mehrere Zeilen; „Scrollen" behält alle in einer Zeile, die seitlich scrollt. In der Werkzeugzeile darf „Umbrechen" die Höhe vergrößern, während Scrollen einzeilig bleibt. |
+| Einklapp-Schaltfläche | Anzeigen / Ausblenden | Anzeigen | Steuert, ob die Einklapp-Schaltfläche am Zeilenende am Rendern und an der Breitenanpassung teilnimmt; nach dem Ausblenden funktioniert das automatische Einklappen bei Inhalt im Feld weiterhin. |
 
-**Phrasenliste** (eine Karte pro Phrase):
+**Phrasenpanel** (eine Zeile pro Phrase, der ganze Block teilt sich ein einziges Panel mit feinen Trennlinien):
 
 - **Ziehen zum Sortieren**: Greife den Griff links und ziehe die Karte nach oben oder unten; beim Loslassen nimmt sie ihre neue Position ein. Mit **↑ / ↓** rechts an der Karte kannst du sie auch Schritt für Schritt verschieben. Die Listenreihenfolge entspricht der Reihenfolge der Schaltflächen in der Zeile von links nach rechts.
 - **Beschriftung**: Die erste Zeile der Karte ist der Schaltflächentext; klicke direkt darauf, um ihn zu ändern (z. B. `提交`).
-- **Symbol (pro Phrase gesetzt, nicht Teil der sechs globalen Optionen)**: Neben der Beschriftung lässt sich ein Symbol wählen — eines der 12 integrierten (Blitz, Haken, Rakete, Käfer, Buch, Code, Terminal, Git, Suche, Funkeln, Schraubenschlüssel, Flagge) oder ein beliebiges Emoji (es zählt das erste Zeichen); leer bedeutet kein Symbol. Es ersetzt den Text nur in den Formen „Schaltflächengruppe" und „Zur Pille einklappen"; der Text bleibt in Tooltip und barrierefreiem Namen erhalten.
+- **Symbol (pro Phrase gesetzt, nicht Teil der elf globalen Optionen)**: Neben der Beschriftung lässt sich ein Symbol wählen — eines der 12 integrierten (Blitz, Haken, Rakete, Käfer, Buch, Code, Terminal, Git, Suche, Funkeln, Schraubenschlüssel, Flagge) oder ein beliebiges Emoji (es zählt das erste Zeichen); leer bedeutet kein Symbol. Ob das Symbol den Text ersetzt, entscheidet die globale Option „Button-Inhalt"; der Text bleibt stets in Tooltip und barrierefreiem Namen erhalten.
 - **Sendetext**: Das große Feld darunter, mehrzeilig.
 - **Schaltflächenvorschau**: Am unteren Rand jeder Karte siehst du in Echtzeit, wie die Schaltfläche aussieht und wie viele Zeichen sie sendet — so erkennst du eine zu breite Beschriftung rechtzeitig.
 - **Auge**: Verbirgt oder stellt diese Phrase wieder her. Verborgen verschwindet die Schaltfläche aus der Zeile, während die Karte mit dem Abzeichen „已隐藏" im Verwaltungsbereich bleibt.
 - **✕**: Der erste Klick verwandelt die Schaltfläche nur in „Bestätigen"; erst ein zweiter Klick innerhalb von vier Sekunden löscht die Phrase wirklich und verhindert versehentliches Löschen.
-- **Phrase hinzufügen** fügt eine leere Karte an und setzt den Cursor auf die Beschriftung; **Standardwerte wiederherstellen** wechselt beim ersten Klick in den Bestätigungszustand und stellt beim zweiten die vier integrierten Phrasen wieder her.
+- **Phrase hinzufügen** fügt eine leere Karte an und setzt den Cursor auf die Beschriftung. Drei Wartungsaktionen: **Standardphrasen wiederherstellen** (stellt die zwei integrierten wieder her), **Phrasen leeren** (entfernt alle; bei leerer Liste ist die Schaltfläche ausgegraut) und **Alle Einstellungen zurücksetzen** (setzt die elf Optionen auf Host Config / integrierte Standardwerte zurück, ohne die Phrasen anzutasten). Jede wechselt beim ersten Klick in den Bestätigungszustand und führt beim zweiten aus.
 
 Änderungen werden sofort gespeichert und angewendet, ohne Neustart. Die Phrasen liegen im lokalen Browserspeicher (`localStorage`), entsprechend der Web-Speicher-Isolation von DSH — ein anderer Rechner oder gelöschte Websitedaten lassen sie verloren gehen. Jeder Zustand entspricht einem Schlüssel:
 
@@ -111,9 +116,17 @@ dsh.quick-phrases.autohide.v1    Option für automatisches Einklappen
 dsh.quick-phrases.hidden.v1      Zustand des vollständigen Verbergens
 dsh.quick-phrases.rowstyle.v1    Form der Phrasenzeile (row / group, Standard row)
 dsh.quick-phrases.manage.v1      Form des Verwaltungszugangs (text / icon / hidden)
+dsh.quick-phrases.border.v1      Rahmen (line / none)
+dsh.quick-phrases.density.v1     Button-Dichte (standard / compact / comfortable)
+dsh.quick-phrases.content.v1     Button-Inhalt (text / icon / both)
+dsh.quick-phrases.maxcount.v1    maximale Sichtbarkeitsanzahl (all / 3 / 5 / 8 / 12)
+dsh.quick-phrases.overflow.v1    Überlauf (shed / wrap / scroll)
+dsh.quick-phrases.collapseentry.v1 Einklapp-Schaltfläche (show / hide)
 ```
 
 Der Dropdown „Phrasenzeile anzeigen" hat keinen eigenen Wertschlüssel: Er wird aus `hidden.v1`, `collapsed.v1` und `rowstyle.v1` zusammengesetzt und schreibt diese in Kombination.
+
+**Host Config als Ausgangswert**: Der Host stellt die Konfiguration aus dem Plugin-Manager als JSON über `GET /plugins/dsh-quick-phrases/config` bereit. Der Client liest sie einmal pro Aktivierung, und sie gilt nur für Einstellungen, die **noch nie lokal geschrieben** wurden (wirkt im Speicher, ohne `localStorage` zu schreiben). Spätere Änderungen im Plugin-Manager greifen daher nach einem Neustart wieder; sobald du in den Einstellungen einen Wert wählst, gewinnt der lokale Wert. Die Priorität ist: lokale Einstellungen > Host Config > integrierte Standardwerte. „Alle Einstellungen zurücksetzen" löscht diese lokalen Schlüssel und übergibt wieder an Host Config / integrierte Standardwerte.
 
 ## Direkt aus dem Eingabefeld öffnen
 
@@ -133,7 +146,7 @@ Die Vordergrundfarbe der primären Schaltfläche nutzt `--dsw-alias-label-primar
 
 - Phrasen sind reiner Text: keine Variablenauswertung, keine Befehlsausführung.
 - Sie erscheinen nur rund um das Sitzungs-Eingabefeld; Hintergrundaufgaben und geplante Aufgaben bleiben unberührt.
-- Die Sprache folgt der DSH-Oberflächensprache (Chinesisch / Englisch); auch die vier Standardphrasen werden sprachabhängig lokalisiert erzeugt.
+- Die Sprache folgt der DSH-Oberflächensprache (Chinesisch / Englisch); auch die zwei Standardphrasen werden sprachabhängig lokalisiert erzeugt.
 
 ## Weitere Informationen
 

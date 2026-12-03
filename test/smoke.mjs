@@ -941,17 +941,39 @@ const groupPhraseBtns = walk(groupContainers[0]).filter(
   (n) => n.type === 'button' && n.props?.['data-dqp-phrase-id'],
 )
 assert.ok(groupPhraseBtns.length >= 2, 'group container contains phrase buttons with data-dqp-phrase-id')
-assert.equal(
-  byClass(groupDock, 'dqp-chip-collapse').length,
-  0,
-  'group mode does not render dqp-chip-collapse',
-)
+const groupCollapseBtns = byClass(groupDock, 'dqp-chip-collapse')
+assert.equal(groupCollapseBtns.length, 1, 'group mode renders dqp-chip-collapse inside the group')
+const groupManageBtns = byClass(groupDock, 'dqp-chip-manage')
+assert.equal(groupManageBtns.length, 1, 'group mode renders dqp-chip-manage inside the group')
+const groupChildren = (groupContainers[0].children || []).flat()
+const groupChildKinds = groupChildren.map((child) => {
+  const cn = String(child?.props?.className ?? '')
+  if (child?.props?.['data-dqp-phrase-id']) return 'phrase'
+  if (cn.includes('dqp-chip-collapse')) return 'collapse'
+  if (cn.includes('dqp-chip-manage')) return 'manage'
+  return 'other'
+})
+const firstCollapseIdx = groupChildKinds.indexOf('collapse')
+const lastPhraseIdx = groupChildKinds.lastIndexOf('phrase')
+const firstManageIdx = groupChildKinds.indexOf('manage')
+assert.ok(lastPhraseIdx >= 0, 'group contains phrase segments')
+assert.ok(firstCollapseIdx > lastPhraseIdx, 'group collapse comes after all phrase segments')
+assert.ok(firstManageIdx > lastPhraseIdx, 'group manage comes after all phrase segments')
 const groupWrittenBefore = written.length
 groupPhraseBtns[0].props.onClick()
 assert.ok(
   written.length > groupWrittenBefore,
   'clicking a phrase button in group mode writes draft text',
 )
+groupCollapseBtns[0].props.onClick()
+assert.equal(collapseStored(), '1', 'clicking collapse inside group writes collapsed.v1=1')
+assert.equal(
+  byClass(render('dock-group-collapsed', dockReg.component, dockProps), 'dqp-pill').length,
+  1,
+  'clicking collapse inside group collapses the whole row into the pill',
+)
+rowModeSelect().props.onChange({ target: { value: 'group' } })
+assert.equal(rowModeSelect().props.value, 'group', 'group mode restored after in-group collapse test')
 
 // Switching away from group resets rowstyle/collapsed/hidden as specified.
 rowModeSelect().props.onChange({ target: { value: 'full' } })
@@ -1029,6 +1051,64 @@ assert.equal(
   4,
   'the whole row is back',
 )
+
+/* ---------------- manager: the border option controls the chip outline ---------------- */
+
+const borderStored = () => localStorage.getItem('dsh.quick-phrases.border.v1')
+const borderSelect = () =>
+  selectById(render('manager', sectionReg.component, { t }), 'dqp-border')
+assert.ok(borderSelect(), 'the manager offers a border dropdown')
+assert.equal(borderSelect().props.value, 'line', 'border defaults to line')
+assert.deepEqual(
+  walk(borderSelect()).filter((n) => n.type === 'option').map((n) => n.props.value),
+  ['line', 'none'],
+  'border offers line and none in order',
+)
+const borderRowDefault = render('dock-border-default', dockReg.component, dockProps)
+const borderRowDefaultNodes = walk(borderRowDefault)
+assert.ok(
+  borderRowDefaultNodes.some((n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-dock') && !String(n.props?.className ?? '').split(/\s+/).includes('dqp-flat')),
+  'default border keeps dock row without dqp-flat',
+)
+const borderManagerDefault = render('manager-border-default', sectionReg.component, { t })
+const borderPreviewDefault = walk(borderManagerDefault).find(
+  (n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-preview'),
+)
+assert.ok(borderPreviewDefault, 'settings preview exists with default border')
+assert.ok(!String(borderPreviewDefault.props?.className ?? '').split(/\s+/).includes('dqp-flat'), 'default border keeps preview without dqp-flat')
+assert.ok(borderStored() === null || borderStored() === 'line', 'default border read tolerates null or line')
+
+// Switching to no border persists and adds dqp-flat on dock row and settings preview.
+borderSelect().props.onChange({ target: { value: 'none' } })
+assert.equal(borderStored(), 'none', 'choosing no border persists border.v1=none')
+assert.equal(borderSelect().props.value, 'none', 'border dropdown reflects none')
+const borderRowNone = render('dock-border-none', dockReg.component, dockProps)
+assert.ok(
+  walk(borderRowNone).some((n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-dock') && String(n.props?.className ?? '').split(/\s+/).includes('dqp-flat')),
+  'no border adds dqp-flat to the dock row container',
+)
+const borderManagerNone = render('manager-border-none', sectionReg.component, { t })
+const borderPreviewNone = walk(borderManagerNone).find(
+  (n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-preview'),
+)
+assert.ok(borderPreviewNone, 'settings preview exists with no border')
+assert.ok(String(borderPreviewNone.props?.className ?? '').split(/\s+/).includes('dqp-flat'), 'no border adds dqp-flat to settings preview')
+
+// Switching back to line removes dqp-flat.
+borderSelect().props.onChange({ target: { value: 'line' } })
+assert.equal(borderStored(), 'line', 'choosing line persists border.v1=line')
+assert.equal(borderSelect().props.value, 'line', 'border dropdown reflects line')
+const borderRowLine = render('dock-border-line', dockReg.component, dockProps)
+assert.ok(
+  walk(borderRowLine).some((n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-dock') && !String(n.props?.className ?? '').split(/\s+/).includes('dqp-flat')),
+  'line border removes dqp-flat from the dock row container',
+)
+const borderManagerLine = render('manager-border-line', sectionReg.component, { t })
+const borderPreviewLine = walk(borderManagerLine).find(
+  (n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-preview'),
+)
+assert.ok(borderPreviewLine, 'settings preview exists with line border')
+assert.ok(!String(borderPreviewLine.props?.className ?? '').split(/\s+/).includes('dqp-flat'), 'line border removes dqp-flat from settings preview')
 
 /* ---------------- manager: the manage entry can be text, icon or hidden ---------------- */
 
@@ -1566,8 +1646,14 @@ const classesOf = (node) => String(node.props?.className ?? '').split(/\s+/)
 const hasClass = (node, cls) => classesOf(node).includes(cls)
 
 const optionBlocks = nodes.filter((n) => hasClass(n, 'dqp-option'))
-assert.equal(optionBlocks.length, 5, 'all five option blocks render on a narrow screen')
-for (const id of ['dqp-placement', 'dqp-click', 'dqp-rowmode', 'dqp-manage', 'dqp-autohide']) {
+assert.equal(optionBlocks.length, 6, 'all six option blocks render on a narrow screen')
+const optionIds = ['dqp-placement', 'dqp-click', 'dqp-rowmode', 'dqp-border', 'dqp-manage', 'dqp-autohide']
+const optionIdOrder = optionBlocks.map((b) => {
+  const sel = walk(b).find((n) => n.type === 'select' && optionIds.includes(n.props.id))
+  return sel ? sel.props.id : null
+})
+assert.deepEqual(optionIdOrder, optionIds, 'option blocks render in placement/click/rowmode/border/manage/autohide order')
+for (const id of optionIds) {
   const select = nodes.find((n) => n.type === 'select' && n.props.id === id)
   assert.ok(select, 'dropdown #' + id + ' is present in the narrow render tree')
   const block = optionBlocks.find((b) => walk(b).includes(select))
@@ -1651,5 +1737,5 @@ assert.ok(
   'the star link is present on a narrow screen',
 )
 
-console.log('PASS — click-to-send, dock chips, width-fit shedding, folding, four-state row mode including group, phrase icons, complete hiding, manage entry modes, per-phrase hiding, manager CRUD, reorder, persistence, reset and settings jump behave')
+console.log('PASS — click-to-send, dock chips, width-fit shedding, folding, four-state row mode including group, phrase icons, complete hiding, manage entry modes, border option, per-phrase hiding, manager CRUD, reorder, persistence, reset and settings jump behave')
 console.log('PASS — narrow-screen manager keeps every dropdown, label, hint, phrase control, preview, count, footer and star link, with a matching @media (max-width:560px) rule set')

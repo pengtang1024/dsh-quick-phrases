@@ -829,7 +829,7 @@ assert.equal(placementStored(), null, 'nothing stored before the first switch')
 assert.ok(byClass(render('dock', dockReg.component, dockProps), 'dqp-chip').length === 4, 'default position is under the composer')
 assert.ok(
   walk(render('dock-default', dockReg.component, dockProps)).some(
-    (n) => String(n.props?.className ?? '') === 'dqp-dock dqp-dock-inset',
+    (n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-dock-inset'),
   ),
   'the below-composer row copies the host dock geometry so it lines up with the card',
 )
@@ -852,7 +852,7 @@ assert.equal(render('dock', dockReg.component, dockProps), null, 'the old row di
 const topTree = render('top', topReg.component, dockProps)
 assert.equal(byClass(topTree, 'dqp-chip').length, 4, 'the new row renders above the composer')
 assert.ok(
-  walk(topTree).some((n) => String(n.props?.className ?? '') === 'dqp-dock dqp-dock-inset'),
+  walk(topTree).some((n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-dock-inset')),
   'the above-composer row copies the host dock geometry so it lines up with the card',
 )
 
@@ -863,7 +863,7 @@ placementPicker.props.onChange({ target: { value: 'tool-right' } })
 assert.equal(placementStored(), 'tool-right', 'the tool-row position persists')
 const toolTree = render('tool', toolReg.component, dockProps)
 assert.ok(
-  walk(toolTree).some((n) => String(n.props?.className ?? '') === 'dqp-dock dqp-dock-tool'),
+  walk(toolTree).some((n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-dock-tool')),
   'the tool row uses the compact variant',
 )
 assert.equal(byClass(toolTree, 'dqp-chip').length, 4)
@@ -1545,11 +1545,18 @@ for (const [lang, text] of Object.entries(ALL_SEVEN)) {
 
 // Fresh VM per language: module-level phrase state starts empty, so seeding uses
 // exactly the language source under test (host t first, navigator.language second).
-function freshSeed({ language, tKeys }) {
+async function freshSeed({ language, tKeys, hostConfig }) {
   const box = { console, navigator: { language }, window: {
     localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     setTimeout: () => 1, clearTimeout() {}, addEventListener() {}, removeEventListener() {},
   }, require: (n) => n === 'react' ? React : (() => { throw new Error(n) })() }
+  let requested = null
+  if (hostConfig) {
+    box.fetch = (path) => {
+      requested = path
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ config: hostConfig }) })
+    }
+  }
   box.window.__ModuleLoader__ = { load(spec) { box._spec = spec } }
   vm.createContext(box); vm.runInContext(SOURCE, box, { filename: 'client.js' })
   const plug = box._spec.factory(box.require)
@@ -1557,18 +1564,46 @@ function freshSeed({ language, tKeys }) {
   plug.apply({ effect(fn) { fn(); return () => {} }, locale: {
     register(ns, dicts) { box._dicts = dicts; return () => {} }, bind() { return () => '' },
   }, slots: { entries: () => [], inject(k, i) { i() }, register(o, c) { regs.push({ o, c }); return () => {} } } })
+  // Let the Host Config promise (when stubbed) settle before rendering.
+  if (hostConfig) await new Promise((resolve) => setTimeout(resolve, 0))
   const reg = regs.find((r) => r.o.name === 'conversation.composer.dock')
   const t = tKeys ? ((key) => box._dicts[tKeys][key] ?? key) : undefined
   const props = { inputActions: { setDraft() {} }, openManager: () => false }
   if (t) props.t = t
-  const chips = byClass(render('fresh-' + language + '-' + tKeys, reg.c, props), 'dqp-chip')
-  return { labels: chips.slice(0, 2).map((c) => textOf(c)), dict: box._dicts[tKeys || language.split('-')[0]] }
+  const tree = render('fresh-' + language + '-' + tKeys, reg.c, props)
+  const chips = byClass(tree, 'dqp-chip')
+  return { labels: chips.slice(0, 2).map((c) => textOf(c)), dict: box._dicts[tKeys || language.split('-')[0]], tree, requested }
 }
-const deSeed = freshSeed({ language: 'de-DE' })
+const deSeed = await freshSeed({ language: 'de-DE' })
 assert.deepEqual(deSeed.labels, [deSeed.dict['default.continue.label'], deSeed.dict['default.release.label']], 'navigator de-DE seeds German defaults')
-const frSeed = freshSeed({ language: 'en-US', tKeys: 'fr' })
+const frSeed = await freshSeed({ language: 'en-US', tKeys: 'fr' })
 assert.deepEqual(frSeed.labels, [frSeed.dict['default.continue.label'], frSeed.dict['default.release.label']], 'host-bound French t wins over navigator en-US')
 assert.equal(frSeed.dict['default.release.text'], ALL_SEVEN.fr, 'French four-step text matches')
+
+// Host Config seeds only unset keys: density/content/overflow/row mode and the
+// collapse switch all reach the dock through the client bridge.
+const hostSeed = await freshSeed({
+  language: 'en-US',
+  tKeys: 'en',
+  hostConfig: {
+    density: 'compact',
+    content: 'both',
+    maxCount: '3',
+    overflow: 'wrap',
+    collapse: 'hide',
+    rowMode: 'group',
+  },
+})
+assert.equal(hostSeed.requested, '/plugins/dsh-quick-phrases/config', 'the client reads the Host Config route')
+const hostDock = walk(hostSeed.tree).find((n) => String(n.props?.className ?? '').includes('dqp-dock'))
+const hostDockClasses = String(hostDock.props?.className ?? '').split(/\s+/)
+assert.ok(hostDockClasses.includes('dqp-density-compact'), 'Host density seeds the dock')
+assert.ok(hostDockClasses.includes('dqp-overflow-wrap'), 'Host overflow seeds the dock')
+assert.ok(
+  walk(hostSeed.tree).some((n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-group')),
+  'Host row mode seeds the button group',
+)
+assert.equal(byClass(hostSeed.tree, 'dqp-chip-collapse').length, 0, 'Host collapse=hide removes the collapse chip')
 
 /* ---------------- openManager: settings jump ---------------- */
 
@@ -1595,6 +1630,121 @@ assert.ok(byClass(dockWithoutT, 'dqp-chip').length >= 3, 'dock renders without a
 const managerWithoutT = render('manager-without-t', sectionReg.component, {})
 assert.ok(rowsOf(managerWithoutT).length >= 1, 'manager renders without a t prop')
 
+/* ---------------- P0 display options: density, content, count, overflow, collapse ---------------- */
+
+{
+  const managerTree = () => render('p0-manager', sectionReg.component, { t })
+  const dockTree = () => render('p0-dock', dockReg.component, dockProps)
+  const managerSelect = (id) => selectById(managerTree(), id)
+  const classes = (node) => String(node.props?.className ?? '').split(/\s+/)
+  const has = (node, cls) => classes(node).includes(cls)
+
+  // Start from the composer dock and the full row so the assertions below are
+  // independent of the placement/row-mode tests above.
+  managerSelect('dqp-placement').props.onChange({ target: { value: 'composer-dock' } })
+  managerSelect('dqp-rowmode').props.onChange({ target: { value: 'full' } })
+  resetFrames()
+
+  const dockRow = () => walk(dockTree()).find((n) => has(n, 'dqp-dock'))
+  // Count phrase chips only: the trailing collapse/manage controls also use .dqp-chip.
+  const phraseChips = () => byClass(dockTree(), 'dqp-chip').filter((n) => n.props['data-dqp-phrase-id'])
+
+  // Density persists and reaches the dock row as a container class.
+  managerSelect('dqp-density').props.onChange({ target: { value: 'compact' } })
+  assert.equal(localStorage.getItem('dsh.quick-phrases.density.v1'), 'compact', 'density is persisted')
+  assert.ok(has(dockRow(), 'dqp-density-compact'), 'compact density reaches the dock row')
+
+  // Content: text / icon / both, including a phrase without an icon.
+  setPhrases([
+    { id: 'p0-a', label: '甲', text: 'alpha', icon: 'bolt', hidden: false },
+    { id: 'p0-b', label: '乙', text: 'beta', icon: '', hidden: false },
+  ])
+  managerSelect('dqp-content').props.onChange({ target: { value: 'both' } })
+  let chips = byClass(dockTree(), 'dqp-chip')
+  assert.ok(has(chips[0], 'dqp-chip-both'), 'both content renders icon + label')
+  assert.ok(textOf(chips[0]).includes('甲'), 'both content keeps the label')
+  assert.ok(!has(chips[1], 'dqp-chip-both'), 'a phrase without icon stays text-only in both mode')
+
+  managerSelect('dqp-content').props.onChange({ target: { value: 'text' } })
+  chips = byClass(dockTree(), 'dqp-chip')
+  assert.ok(!has(chips[0], 'dqp-chip-both'), 'text mode drops the icon')
+  assert.ok(textOf(chips[0]).includes('甲'), 'text mode shows the label')
+
+  managerSelect('dqp-content').props.onChange({ target: { value: 'icon' } })
+  chips = byClass(dockTree(), 'dqp-chip')
+  assert.equal(textOf(chips[0]).trim(), '', 'icon mode renders the icon instead of the label')
+  assert.ok(textOf(chips[1]).includes('乙'), 'icon mode falls back to the label without an icon')
+
+  // Maximum visible phrases, independent of the overflow mode.
+  setPhrases([
+    { id: 'p0-1', label: '一', text: 'one', icon: '', hidden: false },
+    { id: 'p0-2', label: '二', text: 'two', icon: '', hidden: false },
+    { id: 'p0-3', label: '三', text: 'three', icon: '', hidden: false },
+    { id: 'p0-4', label: '四', text: 'four', icon: '', hidden: false },
+    { id: 'p0-5', label: '五', text: 'five', icon: '', hidden: false },
+  ])
+  managerSelect('dqp-maxcount').props.onChange({ target: { value: '3' } })
+  assert.equal(localStorage.getItem('dsh.quick-phrases.maxcount.v1'), '3', 'the visible-count cap persists')
+  assert.equal(phraseChips().length, 3, 'the visible-count cap limits the row')
+  managerSelect('dqp-maxcount').props.onChange({ target: { value: 'all' } })
+  assert.equal(phraseChips().length, 5, 'all restores every phrase')
+
+  // Overflow: wrap and scroll bypass shedding and become container classes.
+  managerSelect('dqp-overflow').props.onChange({ target: { value: 'wrap' } })
+  assert.ok(has(dockRow(), 'dqp-overflow-wrap'), 'wrap reaches the dock row')
+  assert.equal(phraseChips().length, 5, 'wrap keeps every allowed phrase')
+  managerSelect('dqp-overflow').props.onChange({ target: { value: 'scroll' } })
+  assert.ok(has(dockRow(), 'dqp-overflow-scroll'), 'scroll reaches the dock row')
+  assert.equal(phraseChips().length, 5, 'scroll keeps every allowed phrase')
+
+  // Collapse entry switch removes the trailing collapse chip in the open row.
+  managerSelect('dqp-collapseentry').props.onChange({ target: { value: 'hide' } })
+  assert.equal(byClass(dockTree(), 'dqp-chip-collapse').length, 0, 'hiding the collapse entry removes the chip')
+  managerSelect('dqp-collapseentry').props.onChange({ target: { value: 'show' } })
+  assert.equal(byClass(dockTree(), 'dqp-chip-collapse').length, 1, 'showing it brings the chip back')
+
+  // Reset all settings: two-step, clears stored keys, returns to defaults.
+  managerSelect('dqp-density').props.onChange({ target: { value: 'comfortable' } })
+  const resetSettings = walk(managerTree()).find(
+    (n) => n.type === 'button' && textOf(n).trim() === t('manager.resetSettings'),
+  )
+  assert.ok(resetSettings, 'the manager offers “reset all settings”')
+  resetSettings.props.onClick()
+  const confirmReset = walk(managerTree()).find(
+    (n) => n.type === 'button' && textOf(n).trim() === t('manager.resetSettingsConfirm'),
+  )
+  assert.ok(confirmReset, 'the first click arms the reset')
+  confirmReset.props.onClick()
+  assert.equal(localStorage.getItem('dsh.quick-phrases.density.v1'), null, 'reset drops the stored density')
+  assert.equal(managerSelect('dqp-density').props.value, 'standard', 'reset returns density to its default')
+  assert.equal(localStorage.getItem('dsh.quick-phrases.content.v1'), null, 'reset drops the stored content mode')
+  assert.equal(localStorage.getItem('dsh.quick-phrases.maxcount.v1'), null, 'reset drops the stored count cap')
+  assert.equal(localStorage.getItem('dsh.quick-phrases.overflow.v1'), null, 'reset drops the stored overflow mode')
+  assert.equal(localStorage.getItem('dsh.quick-phrases.collapseentry.v1'), null, 'reset drops the stored collapse entry')
+
+  // Clear phrases: two-step, empties the store, leaves settings untouched.
+  const clearButton = walk(managerTree()).find(
+    (n) => n.type === 'button' && textOf(n).trim() === t('manager.clear'),
+  )
+  assert.ok(clearButton, 'the manager offers “clear phrases”')
+  clearButton.props.onClick()
+  const confirmClear = walk(managerTree()).find(
+    (n) => n.type === 'button' && textOf(n).trim() === t('manager.clearConfirm'),
+  )
+  assert.ok(confirmClear, 'the first click arms the clear action')
+  confirmClear.props.onClick()
+  assert.deepEqual(stored(), [], 'clearing removes every phrase')
+  assert.equal(phraseChips().length, 0, 'the dock renders no chips after clearing')
+
+  // Hand the shared state back for the sections that follow.
+  setPhrases([
+    { id: 'p0-restore-a', label: '继续', text: 'continue', icon: '', hidden: false },
+    { id: 'p0-restore-b', label: '发布', text: 'release', icon: '', hidden: false },
+  ])
+  managerSelect('dqp-rowmode').props.onChange({ target: { value: 'full' } })
+  resetFrames()
+}
+
 /* ---------------- narrow screens: nothing is shed from the manager ----------------
  * The fake React sandbox cannot apply CSS media queries, so completeness is
  * checked on the render tree (which is what the narrow CSS styles) and the
@@ -1615,19 +1765,20 @@ for (const [fragment, why] of [
   ['.dqp-page{padding:', 'the tightened page padding'],
   ['.dqp-head{flex-wrap:wrap', 'the wrapping masthead'],
   ['.dqp-desc{overflow-wrap:anywhere}', 'the wrapping description'],
-  ['.dqp-option{display:flex;flex-direction:row', 'the label + dropdown single row'],
-  ['.dqp-option-hint{flex:1 1 100%', 'the full explanation on its own line'],
+  ['.dqp-groups{grid-template-columns:minmax(0,1fr)', 'the single-column setting groups'],
+  ['.dqp-field-head{gap:8px}', 'the label + dropdown single row'],
+  ['.dqp-field-hint{line-height:14px}', 'the full explanation on its own line'],
   ['.dqp-select-wrap{flex:0 0 44%', 'the 44%-wide dropdown'],
   ['.dqp-select{width:100%;min-width:0;height:36px', 'the 36px dropdown'],
   ['.dqp-btn{height:auto;min-height:36px', 'the 36px section buttons'],
-  ['.dqp-section-title{flex:1 1 100%', 'the full-width section title'],
+  ['.dqp-section-label{flex:1 1 100%', 'the full-width section label'],
   ['.dqp-section-head .dqp-btn{flex:1 1 auto', 'the two buttons sharing a row'],
   ['.dqp-row-head{flex-wrap:wrap', 'the wrapping phrase card head'],
   ['.dqp-label-input{flex:1 1 100%', 'the full-width name input'],
   ['.dqp-row-actions{margin-left:auto', 'the action row'],
   ['.dqp-icon{width:36px;height:36px}', 'the 36px touch targets'],
   ['.dqp-icon-confirm{width:auto;min-width:36px', 'the 36px confirm target'],
-  ['.dqp-textarea{min-height:52px', 'the taller textarea'],
+  ['.dqp-textarea{min-height:44px', 'the taller-than-controls textarea'],
   ['.dqp-preview{display:block', 'the wrapping preview'],
   ['white-space:normal;overflow-wrap:anywhere}', 'the unwrapped preview text'],
   ['.dqp-foot,.dqp-star{line-height:17px;overflow-wrap:anywhere}', 'the wrapping footer and star line'],
@@ -1637,7 +1788,7 @@ for (const [fragment, why] of [
 }
 assert.ok(!/\bdisplay\s*:\s*none\b/.test(narrowCss), 'no element is hidden by the narrow CSS')
 
-// Small-screen render tree: every option keeps label + hint + select, every row
+// Small-screen render tree: every field keeps label + hint + select, every row
 // keeps its name input, four controls, textarea, preview and character count.
 // Render through a fresh store so this assertion does not depend on prior state.
 const narrowTree = render('narrow-manager', sectionReg.component, { t })
@@ -1645,25 +1796,26 @@ const nodes = walk(narrowTree)
 const classesOf = (node) => String(node.props?.className ?? '').split(/\s+/)
 const hasClass = (node, cls) => classesOf(node).includes(cls)
 
-const optionBlocks = nodes.filter((n) => hasClass(n, 'dqp-option'))
-assert.equal(optionBlocks.length, 6, 'all six option blocks render on a narrow screen')
-const optionIds = ['dqp-placement', 'dqp-click', 'dqp-rowmode', 'dqp-border', 'dqp-manage', 'dqp-autohide']
+const optionBlocks = nodes.filter((n) => hasClass(n, 'dqp-field'))
+assert.equal(optionBlocks.length, 11, 'all eleven setting fields render on a narrow screen')
+const optionIds = ['dqp-placement', 'dqp-rowmode', 'dqp-density', 'dqp-content', 'dqp-border',
+  'dqp-maxcount', 'dqp-overflow', 'dqp-collapseentry', 'dqp-click', 'dqp-autohide', 'dqp-manage']
 const optionIdOrder = optionBlocks.map((b) => {
   const sel = walk(b).find((n) => n.type === 'select' && optionIds.includes(n.props.id))
   return sel ? sel.props.id : null
 })
-assert.deepEqual(optionIdOrder, optionIds, 'option blocks render in placement/click/rowmode/border/manage/autohide order')
+assert.deepEqual(optionIdOrder, optionIds, 'setting fields render in display-then-behavior order')
 for (const id of optionIds) {
   const select = nodes.find((n) => n.type === 'select' && n.props.id === id)
   assert.ok(select, 'dropdown #' + id + ' is present in the narrow render tree')
   const block = optionBlocks.find((b) => walk(b).includes(select))
-  assert.ok(block, 'dropdown #' + id + ' sits inside an option block')
+  assert.ok(block, 'dropdown #' + id + ' sits inside a setting field')
   assert.ok(
-    walk(block).some((n) => hasClass(n, 'dqp-option-label') && n.props.htmlFor === id),
+    walk(block).some((n) => hasClass(n, 'dqp-field-label') && n.props.htmlFor === id),
     'dropdown #' + id + ' keeps its label',
   )
   assert.ok(
-    walk(block).some((n) => hasClass(n, 'dqp-option-hint') && textOf(n).length > 0),
+    walk(block).some((n) => hasClass(n, 'dqp-field-hint') && textOf(n).length > 0),
     'dropdown #' + id + ' keeps its full explanation text',
   )
   assert.ok(walk(block).some((n) => hasClass(n, 'dqp-select-wrap')), 'dropdown #' + id + ' keeps its control wrapper')

@@ -66,7 +66,7 @@ return {
 
 ## 数据层
 
-九个 store 都是模块级状态 + `localStorage`，不经过 Host：
+十四个 store 都是模块级状态 + `localStorage`，不经过 Host（Host Config 只作为内存初始值，见下文）：
 
 | store | 存储键 | 读写 |
 | --- | --- | --- |
@@ -79,16 +79,32 @@ return {
 | 管理入口 | `dsh.quick-phrases.manage.v1` | `'text'` / `'icon'` / `'hidden'`，缺省 `'text'`；`hidden` 时行尾不渲染管理按钮 |
 | 短语行形态 | `dsh.quick-phrases.rowstyle.v1` | `'row'` / `'group'`，缺省 `'row'`；记录下拉里「按钮组」这一显式选择 |
 | 边框 | `dsh.quick-phrases.border.v1` | `'line'` / `'none'`，缺省 `'line'`；`none` 时短语按钮、管理齿轮、收起按钮、胶囊与设置页按钮预览统一去掉描边、改用背景色 |
+| 按钮密度 | `dsh.quick-phrases.density.v1` | `'standard'` / `'compact'` / `'comfortable'`；同时决定 CSS 类与无测量时的宽度估算 |
+| 按钮内容 | `dsh.quick-phrases.content.v1` | `'text'` / `'icon'` / `'both'`，缺省 `'icon'`（有图标用图标，否则回退名称） |
+| 最多显示 | `dsh.quick-phrases.maxcount.v1` | `'all'` / `'3'` / `'5'` / `'8'` / `'12'`；先截断再交给溢出策略 |
+| 超出方式 | `dsh.quick-phrases.overflow.v1` | `'shed'` / `'wrap'` / `'scroll'`，缺省 `'shed'`；wrap/scroll 绕过宽度拟合 |
+| 收起按钮 | `dsh.quick-phrases.collapseentry.v1` | `'show'` / `'hide'`；`hide` 时收起 chip 不参与渲染与拟合 |
 
-整排收起 / 自动收起 / 整排彻底隐藏 / 管理入口 / 短语行形态 / 边框这六个都用同一个工厂 `makeEnumStore(key, values, fallback, label)` 造出来：读取时白名单外的值一律回落 fallback，写入前也做同样校验，所以旧版本留下的脏值或手改的 `localStorage` 不会让界面进入未定义状态。新增一个类似开关时优先复用它，不要再手写第三份 read/ensure/set/use（显示位置 / 点按行为两处仍是手写实现）。
+整排收起 / 自动收起 / 整排彻底隐藏 / 管理入口 / 短语行形态 / 边框 / 密度 / 内容 / 最多显示 / 超出方式 / 收起按钮这十一个都用同一个工厂 `makeEnumStore(key, values, fallback, label)` 造出来：读取时白名单外的值一律回落 fallback，写入前也做同样校验，所以旧版本留下的脏值或手改的 `localStorage` 不会让界面进入未定义状态。该工厂另有 `seed()`（只改内存、不写 localStorage，用于 Host Config 初始值）与 `reset()`（回到 Host 默认并删除本地键，用于「恢复全部设置」）。新增一个类似开关时优先复用它，不要再手写第三份 read/ensure/set/use（显示位置 / 点按行为两处仍是手写实现）。
 
 设置页的「短语行显示」下拉是四种形态拼出来的：`rowModeOf(hidden, collapsed, style)` 按 `hidden → 'hidden'`、`collapsed → 'pill'`、`style === 'group' → 'group'`、否则 `'full'` 推导当前值。`setRowMode(mode)` 组合写三个键：选 `group` 写 `rowstyle='group'` 并清掉 `hidden` / `collapsed`（否则折叠或隐藏会盖住它），选 `full` 清 `hidden` 并把 `rowstyle` 写回 `row`，选 `pill` 写 `collapsed='1'`、`hidden='0'`、`rowstyle='row'`，选 `hidden` 只写 `hidden='1'`。`hidden` / `collapsed` 仍是老版本、「收起」chip 与自动收起共用的真相来源，`rowstyle.v1` 只补上「按钮组」这一格，所以旧数据、多窗口和手改的 `localStorage` 都不会互相打架。
 
-`usePhrases()` / `usePlacement()` / `useClickMode()` / `useCollapsed()` / `useAutoHide()` / `useHidden()` / `useManageEntry()` / `useRowStyle()` 是 `useState` + `subscribe` 的小包装，同时监听 `storage` 事件，多窗口之间也能同步。首次使用时按当前界面语言写入四条默认短语。
+`usePhrases()` / `usePlacement()` / `useClickMode()` / `useCollapsed()` / `useAutoHide()` / `useHidden()` / `useManageEntry()` / `useRowStyle()` / `useChipBorder()` / `useChipDensity()` / `useChipContent()` / `useMaxCount()` / `useOverflowMode()` / `useCollapseEntry()` 是 `useState` + `subscribe` 的小包装，同时监听 `storage` 事件，多窗口之间也能同步。首次使用时按当前界面语言写入两条默认短语。
 
 短语条目里除了 `id` / `label` / `text` 还有一个 `hidden` 布尔值（`normalize()` 缺成 `false`）和一个 `icon` 字符串（`normalize()` 缺成 `''`，见下文「短语图标」）。短语行渲染前会滤掉 `hidden === true` 的条目，管理页则照常渲染并用 `dqp-row-muted` 变暗、加「已隐藏」徽标。
 
-可见性判断也在 `DockChips` 里，顺序固定：先把 hook 全部跑完（数量不随状态变化），再依次判断位置、彻底隐藏、折叠、宽度降级：
+可见性判断也在 `DockChips` 里，顺序固定：先把 hook 全部跑完（数量不随状态变化），再依次判断位置、彻底隐藏、折叠、最多显示条数、溢出策略与宽度降级；`shed` 走 `fitRowToWidth`，`wrap` / `scroll` 保留全部允许项交给容器 CSS。
+
+### Host Config 桥接
+
+`index.js` 的 `Config` 仍是插件管理器元数据，但 Host 半现在通过 `ctx.inject(['webServer'], …)` 注册精确路由 `/plugins/dsh-quick-phrases/config`，返回当前 row config 的 JSON（`cache-control: no-store`）。客户端插件激活时 `fetch` 一次，`applyHostDefaults()` 只对**从未写过本地键**的设置调用 `store.seed()`（内存生效、不落盘），因此：
+
+- 首次使用、或用户从未动过的项 → Host 值生效；
+- 在设置页手动选过的项 → 本地值优先；
+- 插件管理器改了配置 → 重启后对仍未本地覆盖的项生效；
+- 「恢复全部设置」→ 删除本地键并回到 Host 默认。
+
+没有 `webServer` 服务或请求失败时静默跳过，内置默认值与本地设置照常工作。
 
 ```js
 if (current !== spec.value) return null   // 只有选中位置的那一行渲染
@@ -144,9 +160,9 @@ plan     = fitRowToWidth(available, {...}) // 只在未折叠时按可用宽度�
 
 > 不要写死颜色，也不要用 `prefers-color-scheme` 判断主题——DSH 用 `data-ds-dark-theme` 切换，硬编码会两边都对不上。
 
-短语行的宽度拟合相关样式：`DOCK_CSS` 里 `.dqp-dock` 用 `display:flex; flex-wrap:wrap; gap:6px; min-width:0`，`.dqp-chip` 是 `flex:0 0 auto` 并带 `max-width`（普通行 200px / 工具行 130px）——胶囊不收缩、超出就换行，实测宽度才稳定可缓存；`CHIP_GAP = 6` 与 CSS 的 `gap:6px` 保持一致，拟合计算才和实际占用对得上；按钮组形态给同一个 `.dqp-dock` 加 `joined`，把 `gap` 改成 `0` 并用圆角拼成一个连续分段控件，短语、「收起」与齿轮管理入口都在同一段里、各自仍可点，拟合时按 0 间距累加且按「收起 → 管理 → 末尾短语」的顺序舍弃；「边框」选 `none` 时给容器加 `dqp-flat` 类，CSS 由它统一去掉各按钮描边、改用背景色，按钮组则改用 1px 内嵌细线分隔，键盘焦点环不受影响。工具行 `.dqp-dock-tool` 另有 `flex-wrap:nowrap; overflow-x:auto`，窄屏在滚动之上仍先按上述顺序舍弃控件。
+短语行的宽度拟合相关样式：`DOCK_CSS` 里 `.dqp-dock` 用 `display:flex; flex-wrap:wrap; gap:6px; min-width:0`，`.dqp-chip` 是 `flex:0 0 auto` 并带 `max-width`（普通行 200px / 工具行 130px）——胶囊不收缩、超出就换行，实测宽度才稳定可缓存；密度类 `.dqp-density-*` 会覆盖 gap、高度、内边距与 max-width，`DENSITY_SPECS` 里的数值与 CSS 保持一致，拟合计算才和实际占用对得上；按钮组形态给同一个 `.dqp-dock` 加 `joined`，把 `gap` 改成 `0` 并用圆角拼成一个连续分段控件，短语、「收起」与齿轮管理入口都在同一段里、各自仍可点，拟合时按 0 间距累加且按「收起 → 管理 → 末尾短语」的顺序舍弃（收起按钮可通过设置彻底关掉）；「边框」选 `none` 时给容器加 `dqp-flat` 类，CSS 由它统一去掉各按钮描边、改用背景色，按钮组则改用 1px 内嵌细线分隔，键盘焦点环不受影响。工具行 `.dqp-dock-tool` 另有 `flex-wrap:nowrap; overflow-x:auto`；溢出方式选 `wrap` / `scroll` 时给容器加 `dqp-overflow-*` 类，直接跳过 `fitRowToWidth`，保留全部允许显示的短语交给 CSS 布局。窄屏在默认 `shed` 下仍先按上述顺序舍弃控件。
 
-设置 / 管理页（`MANAGER_CSS`）另有一套小屏排版优化， `@media (max-width:560px)` 段：选项标签与下拉同行（长标签自然换行）、每项说明完整保留在控件下方、所有按钮与图标触控目标 ≥36px、textarea 最小高度 52px、预览改为 `white-space:normal` 可换行不再省略号截断、区块标题与两个按钮平分一行、`.dqp-page` 页边距收紧到 `12px`，所有长文本加 `overflow-wrap:anywhere` 防溢出。
+设置 / 管理页（`MANAGER_CSS`）另有一套小屏排版优化， `@media (max-width:560px)` 段：选项标签与下拉同行（长标签自然换行）、每项说明完整保留在控件下方、所有按钮与图标触控目标 ≥36px、textarea 最小高度 44px、预览改为 `white-space:normal` 可换行不再省略号截断、区块标题与按钮平分一行、`.dqp-page` 页边距收紧到 `10px`，所有长文本加 `overflow-wrap:anywhere` 防溢出。
 
 > **这套规则纯 CSS、只改排版，不删任何 DOM 元素、不改任何状态或功能。**
 

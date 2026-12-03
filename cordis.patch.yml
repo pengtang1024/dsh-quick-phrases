@@ -9,3 +9,8 @@
         rowMode: full
         manage: text
         autoHide: fold
+        density: standard
+        content: icon
+        maxCount: all
+        overflow: shed
+        collapse: show

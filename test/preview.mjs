@@ -481,7 +481,7 @@ ${managerHtml}
 </div></body></html>`
     const file = '/tmp/dqp-narrow-' + width + '-' + (dark ? 'dark' : 'light') + '.html'
     fs.writeFileSync(file, html)
-    assert.ok(html.includes('dqp-option-hint'), 'the narrow ' + width + 'px page keeps its option explanations')
+    assert.ok(html.includes('dqp-field-hint'), 'the narrow ' + width + 'px page keeps its option explanations')
     assert.ok(html.includes('dqp-icon-danger'), 'the narrow ' + width + 'px page keeps the delete controls')
     assert.ok(html.includes('dqp-star-link'), 'the narrow ' + width + 'px page keeps the star link')
     console.log('wrote', file, html.length + ' bytes')

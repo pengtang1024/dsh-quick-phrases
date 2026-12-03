@@ -40,7 +40,7 @@ Depois de expandir a pílula, clicar em uma frase funciona exatamente como com a
 O menu suspenso **Exibição da linha de frases** nas configurações resume a forma habitual em quatro opções:
 
 - **Mostrar a linha completa**: a linha permanece visível e o «收起» no fim ainda pode recolhê-la temporariamente;
-- **Grupo de botões**: as frases passam a formar um controle segmentado contínuo, sem espaço entre elas; cada uma continua clicável, o «收起» não é renderizado e a engrenagem de gerenciamento fica como botão separado no fim;
+- **Grupo de botões**: as frases passam a formar um controle segmentado contínuo, sem espaço entre elas; cada uma continua clicável. O botão «收起» e a engrenagem de gerenciamento também ficam no mesmo segmento, e o ajuste de largura decide se aparecem (primeiro descarta-se «收起», depois a entrada de gerenciamento); a entrada de gerenciamento ainda obedece ao valor `hidden` da opção «Entrada de gerenciamento»;
 - **Recolher em pílula**: resta apenas uma pequena pílula ao lado do campo de entrada; clique nela para expandir;
 - **Ocultar completamente**: a linha desaparece por inteiro da interface — **nem a pílula permanece**, nada é mostrado.
   - A única volta é em **Configurações → Frases rápidas**, trocando o menu para uma das duas primeiras opções (ao escolher «Ocultar completamente», a indicação «整排已隐藏» aparece ao lado).
@@ -74,17 +74,18 @@ Uma frase específica pode ser ocultada pelo interruptor de **olho** em seu cart
 
 ## Gerenciar frases
 
-Abra **Configurações → Frases rápidas**. A página tem duas partes: cinco configurações de comportamento em cima, a lista de frases embaixo.
+Abra **Configurações → Frases rápidas**. A página tem duas partes: seis configurações de comportamento em cima, a lista de frases embaixo.
 
 > **Ajuste de design para telas pequenas**: em telas estreitas (≤560px) o gerenciador apenas refina o layout — o rótulo fica ao lado do menu suspenso, as explicações permanecem completas, os alvos de toque crescem, os botões da seção dividem uma linha, as margens são reduzidas e o texto longo quebra em qualquer ponto; **nenhum elemento é removido e nenhuma funcionalidade muda** (mecanismo diferente do descarte por largura da fila, descrito acima).
 
-**Configurações de comportamento** (aplicadas ao selecionar, sem reiniciar). Valores, valor padrão e efeito das cinco:
+**Configurações de comportamento** (aplicadas ao selecionar, sem reiniciar). Valores, valor padrão e efeito das seis:
 
 | Opção | Valores | Padrão | Efeito |
 | --- | --- | --- | --- |
 | Posição de exibição | Abaixo do campo / Acima do campo / À direita da linha de ferramentas | Abaixo do campo | Determina em qual slot a linha aparece; ao trocar, ela se move imediatamente. Os detalhes de cada posição estão em «Onde fica a linha», acima. |
 | Ao clicar em uma frase | Enviar diretamente / Preencher o campo de entrada | Enviar diretamente | «Enviar diretamente» envia a frase com um clique quando o campo está vazio e não há anexos; «Preencher o campo de entrada» apenas escreve o texto no rascunho. Em ambos os modos, texto ou anexos existentes são preservados e a frase é inserida no cursor. |
-| Exibição da linha de frases | Mostrar a linha completa / Grupo de botões / Recolher em pílula / Ocultar completamente | Mostrar a linha completa | Controla a forma habitual: «Grupo de botões» une as frases em um controle segmentado contínuo sem espaço, cada uma continua clicável e o «收起» não é renderizado; «Recolher em pílula» deixa apenas uma pílula expansível; «Ocultar completamente» não renderiza nada, nem a pílula, e só pode ser revertido nesta página. «Mostrar a linha completa» e «Grupo de botões» limpam o estado recolhido, e «Grupo de botões» ainda desfaz a ocultação total. Veja «Recolher e ocultar», acima. |
+| Exibição da linha de frases | Mostrar a linha completa / Grupo de botões / Recolher em pílula / Ocultar completamente | Mostrar a linha completa | Controla a forma habitual: «Grupo de botões» une as frases em um controle segmentado contínuo sem espaço, cada uma continua clicável, e o «收起» junto com a engrenagem de gerenciamento ficam no mesmo segmento; o ajuste de largura decide se aparecem (primeiro descarta-se «收起», depois a entrada de gerenciamento) e a entrada de gerenciamento ainda obedece ao valor `hidden` de «Entrada de gerenciamento»; «Recolher em pílula» deixa apenas uma pílula expansível; «Ocultar completamente» não renderiza nada, nem a pílula, e só pode ser revertido nesta página. «Mostrar a linha completa» e «Grupo de botões» limpam o estado recolhido, e «Grupo de botões» ainda desfaz a ocultação total. Veja «Recolher e ocultar», acima. |
+| Borda | Com borda / Sem borda | Com borda | Controla se os botões de frase, a engrenagem de gerenciamento, o botão «收起», a pílula recolhida e a prévia de botões nesta página exibem contorno. «Sem borda» remove o contorno e usa a cor de fundo como distinção; no grupo de botões, os segmentos são separados por uma linha fina interna de 1px; o anel de foco do teclado não é afetado. A opção é ortogonal à forma da linha: linha completa, grupo de botões e pílula suportam com/sem borda de forma independente, e «Ocultar completamente» não renderiza botões, então ali não há efeito visível. |
 | Entrada de gerenciamento | Botão de texto / Ícone de engrenagem / Ocultar entrada | Botão de texto | Aparência do botão «Gerenciar» no fim da linha, com três valores. Os dois primeiros hoje parecem iguais: ambos desenham a mesma engrenagem, o nome acessível é sempre «Gerenciar», o comportamento de clique é idêntico e `text` é apenas o valor padrão herdado de versões antigas mais uma classe marcadora; a diferença real está só entre «mostrar a engrenagem» e «Ocultar entrada» — oculto, não há mais botão de gerenciamento, mas a linha continua funcionando e esta página continua acessível por aqui. |
 | Quando o campo de entrada tem texto | Recolher automaticamente / Manter visível | Recolher automaticamente | Se a linha se reduz à pílula quando há rascunho ou anexos. «Recolher automaticamente» a expande quando o rascunho é esvaziado; «Manter visível» mantém a linha completa. |
 
@@ -92,7 +93,7 @@ Abra **Configurações → Frases rápidas**. A página tem duas partes: cinco c
 
 - **Arrastar para reordenar**: segure a alça à esquerda e arraste o cartão para cima ou para baixo; ao soltar, ele ocupa a nova posição. Também é possível movê-lo um passo por vez com **↑ / ↓** à direita do cartão. A ordem da lista é a ordem dos botões na linha, da esquerda para a direita.
 - **Rótulo**: a primeira linha do cartão é o texto do botão; clique para editar diretamente (por exemplo `提交`).
-- **Ícone (definido por frase, fora das cinco configurações globais)**: ao lado do rótulo dá para escolher um ícone — um dos 12 embutidos (raio, visto, foguete, inseto, livro, código, terminal, Git, busca, brilho, chave inglesa, bandeira) ou qualquer emoji (vale o primeiro caractere); vazio significa sem ícone. Ele substitui o texto apenas nas formas «Grupo de botões» e «Recolher em pílula»; o texto permanece na dica e no nome acessível.
+- **Ícone (definido por frase, fora das seis configurações globais)**: ao lado do rótulo dá para escolher um ícone — um dos 12 embutidos (raio, visto, foguete, inseto, livro, código, terminal, Git, busca, brilho, chave inglesa, bandeira) ou qualquer emoji (vale o primeiro caractere); vazio significa sem ícone. Ele substitui o texto apenas nas formas «Grupo de botões» e «Recolher em pílula»; o texto permanece na dica e no nome acessível.
 - **Texto a enviar**: o campo grande abaixo, com suporte a várias linhas.
 - **Prévia do botão**: no rodapé de cada cartão, uma prévia em tempo real mostra como o botão fica e quantos caracteres ele envia, para perceber se o rótulo está largo demais.
 - **Olho**: oculta ou restaura a frase. Oculto, o botão desaparece da linha e o cartão permanece no gerenciador com o selo «已隐藏».

@@ -40,7 +40,7 @@ Clicking a phrase after expanding the pill behaves exactly as before: when the c
 The **Phrase row** dropdown in Settings turns the resting shape into a four-way choice:
 
 - **Show the full row**: the whole row stays, and the fold chip still folds it temporarily;
-- **Button group**: the phrases become one tight segmented control with no gaps between them, each still individually clickable; it saves space yet shows more than the pill, and no fold chip is rendered — the gear-shaped manage entry stays as a trailing button;
+- **Button group**: the phrases become one tight segmented control with no gaps between them, each still individually clickable; it saves space yet shows more than the pill. The fold chip and the gear-shaped manage entry sit in that same segment row, with width fitting deciding whether each appears (the fold chip is dropped first, then the manage entry), and the manage entry still obeys the `hidden` value of the Manage button option;
 - **Fold into a pill**: only the small pill remains next to the composer; click it to expand;
 - **Hide completely**: the row leaves the UI entirely — **not even the pill stays**, nothing at all is rendered.
   - The only way back is Settings → Quick phrases, where the dropdown is marked "Row hidden".
@@ -76,7 +76,7 @@ A single phrase can be hidden with the **eye** toggle on its card in the manager
 
 ## Managing phrases
 
-Open **Settings → Quick phrases**. The page has two layers: five behaviour options on top, the phrase list below.
+Open **Settings → Quick phrases**. The page has two layers: six behaviour options on top, the phrase list below.
 
 > **Small-screen design polish**: on narrow screens (≤560px) the manager only refines layout — labels sit beside their dropdowns, explanations stay complete, touch targets grow, section buttons share a row, margins tighten and long text wraps anywhere; **no element is removed and no behaviour changes** (a different mechanism from the row's width-based shedding above).
 
@@ -86,7 +86,8 @@ Open **Settings → Quick phrases**. The page has two layers: five behaviour opt
 | --- | --- | --- | --- |
 | Position | Below the composer / Above the composer / Composer tool row | Below the composer | Chooses which composer slot holds the row; the row moves immediately. See "Where the row lives" above for each slot. |
 | On click | Send right away / Fill the composer | Send right away | "Send right away" fires the phrase with one click while the composer is empty and has no attachments; "Fill the composer" only writes it into the draft. In both modes, existing text or attachments are preserved and the phrase is inserted at the caret. |
-| Phrase row | Show the full row / Button group / Fold into a pill / Hide completely | Show the full row | Controls the resting shape: "Button group" joins the phrases into one gapless segmented control that is still clickable per phrase and renders no fold chip; "Fold into a pill" leaves one expandable pill; "Hide completely" renders nothing, not even the pill, and only this page can bring it back. Picking "Show the full row" or "Button group" also clears the folded state, and "Button group" clears hiding too. See "Folding and hiding" above. |
+| Phrase row | Show the full row / Button group / Fold into a pill / Hide completely | Show the full row | Controls the resting shape: "Button group" joins the phrases into one gapless segmented control that is still clickable per phrase, and the fold chip plus the gear manage entry live in that same segment row, with width fitting deciding whether each appears (the fold chip is dropped first, then the manage entry) while the manage entry also obeys the `hidden` value of the Manage button option; "Fold into a pill" leaves one expandable pill; "Hide completely" renders nothing, not even the pill, and only this page can bring it back. Picking "Show the full row" or "Button group" also clears the folded state, and "Button group" clears hiding too. See "Folding and hiding" above. |
+| Border | Bordered / Borderless | Bordered | Whether the phrase chips, the manage gear, the fold chip, the collapsed pill and the settings-page chip preview carry a stroke. "Borderless" removes the stroke and falls back to the background colour; in the button-group shape the segments are then separated by a 1px inset thin divider; the keyboard focus ring is unaffected. The option is orthogonal to the row shape: the full row, button group and pill each support bordered and borderless independently, and "Hide completely" renders no buttons at all, so it has no visible effect there. |
 | Manage button | Text button / Gear icon / Hidden | Text button | The look of the "Manage" chip at the end of the row, one of three. The first two currently look identical: both render the same gear icon, the accessible name stays "Manage" and clicking behaves the same — `text` is only the legacy default and marker class. The real difference is "show the gear" versus "Hidden", which renders no manage button while the phrase row keeps working and this page stays reachable. |
 | When the composer has text | Fold automatically / Keep it visible | Fold automatically | Whether the row folds into the pill while a draft or attachments exist. Automatic folding expands again once the draft is cleared; "Keep it visible" keeps the full row. |
 
@@ -94,7 +95,7 @@ Open **Settings → Quick phrases**. The page has two layers: five behaviour opt
 
 - **Drag to reorder**: grab the handle on the left and drop the card where it belongs; the **↑ / ↓** buttons move it one step at a time. The list order is the left-to-right order in the row.
 - **Label**: the top line of the card is the button caption — edit it in place.
-- **Icon** (set per phrase, not one of the five global options): next to the label you can give the phrase an icon — one of 12 built-ins (bolt, check, rocket, bug, book, code, terminal, git, search, sparkle, wrench, flag) or a single emoji (its first character); leave it empty for no icon. It only replaces the caption in the button-group and pill shapes, while the caption stays in the tooltip and the accessible name.
+- **Icon** (set per phrase, not one of the six global options): next to the label you can give the phrase an icon — one of 12 built-ins (bolt, check, rocket, bug, book, code, terminal, git, search, sparkle, wrench, flag) or a single emoji (its first character); leave it empty for no icon. It only replaces the caption in the button-group and pill shapes, while the caption stays in the tooltip and the accessible name.
 - **Text**: the large field below, multi-line.
 - **Chip preview**: each card shows the resulting chip and its character count, so a too-wide label is obvious before you send anything.
 - **Eye**: hide or restore that phrase. A hidden phrase leaves the row while its card stays in the manager with a "Hidden" badge.

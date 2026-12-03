@@ -1,5 +1,11 @@
 # 变更记录
 
+## 0.10.4
+
+- **升级 GitHub Actions**：将 `checkout` 与 `setup-node` 统一升级到 v7（`.github/workflows/ci.yml`、`.github/workflows/release.yml`），CI 与发布流程保持兼容。
+- **补齐市场索引**：将 0.10.3 的市场索引更新纳入本版发布记录（`index.json`），市场元数据与实际发布版本对齐。
+- 功能、配置与存储键均不变，插件行为与 0.10.3 一致。
+
 ## 0.10.3
 
 - **修复 Host 端 schemastery 加载**：改用完整锚点顺序（profile / app.asar / 可执行文件 / 已知安装根 / 自身）定位 schemastery；`resolve` 后若命中 CJS 入口则换为其 ESM 文件，按顺序 `await import` 并配合顶层 `await`，避免 symlink 工作区 bundle 经 realpath 解析裸 import 导致的 `ERR_MODULE_NOT_FOUND`，以及 Node 24 下双格式包并发加载的 `ERR_REQUIRE_ESM_RACE_CONDITION`。五项 Host Config 声明与客户端行为完全不变。

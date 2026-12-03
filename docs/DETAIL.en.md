@@ -37,17 +37,20 @@ The row should never get in the way of typing, so it can fold on demand and its 
 
 Clicking a phrase after expanding the pill behaves exactly as before: when the composer already has content the text is inserted at the caret instead of replacing it.
 
-The **Phrase row** dropdown in Settings turns the resting shape into a three-way choice:
+The **Phrase row** dropdown in Settings turns the resting shape into a four-way choice:
 
 - **Show the full row**: the whole row stays, and the fold chip still folds it temporarily;
+- **Button group**: the phrases become one tight segmented control with no gaps between them, each still individually clickable; it saves space yet shows more than the pill, and no fold chip is rendered — the gear-shaped manage entry stays as a trailing button;
 - **Fold into a pill**: only the small pill remains next to the composer; click it to expand;
 - **Hide completely**: the row leaves the UI entirely — **not even the pill stays**, nothing at all is rendered.
   - The only way back is Settings → Quick phrases, where the dropdown is marked "Row hidden".
-  - Choosing "Show the full row" there also clears any leftover folded state and restores the full row.
+  - Choosing "Show the full row" or "Button group" there also clears any leftover folded state.
 
-The `收起 ▾` chip is equivalent to picking "Fold into a pill". This dropdown stores no state of its own: its value is derived from `dsh.quick-phrases.hidden.v1` (which wins) and `dsh.quick-phrases.collapsed.v1`, and switching composes writes to those two existing keys.
+The four shapes are derived in this order: **hide completely → fold into a pill → button group → show the full row** — as long as hiding or folding is on, it wins over the button group.
 
-> **Tip**: both keys already exist; switching the dropdown only rewrites them in combination — no new storage key is added.
+The `收起 ▾` chip is equivalent to picking "Fold into a pill". The extra shape has its own key, `dsh.quick-phrases.rowstyle.v1` (`row` / `group`, default `row`): picking "Button group" writes `group` and clears `dsh.quick-phrases.hidden.v1` and `dsh.quick-phrases.collapsed.v1`; the other three shapes write it back to `row` and keep using `hidden` / `collapsed` as before.
+
+> **Tip**: older versions only used the `hidden` and `collapsed` keys and they mean the same as before; `rowstyle.v1` is a new third key that only becomes `group` once you have picked "Button group".
 
 ### Automatic shedding on narrow screens
 
@@ -67,7 +70,7 @@ Even when the Fold chip is shed on a narrow screen, the row can still be folded:
 - a draft folds it into a pill under the default "Fold automatically";
 - or you can pick "Fold into a pill" from the "Phrase row" dropdown in Settings.
 
-When the Manage entry is shed, Settings → Quick phrases still opens the manager. The three-way dropdown, automatic folding and single-phrase hiding are all unchanged.
+When the Manage entry is shed, Settings → Quick phrases still opens the manager. The four-way dropdown, automatic folding and single-phrase hiding are all unchanged.
 
 A single phrase can be hidden with the **eye** toggle on its card in the manager: the chip disappears from the row while the card stays in the manager marked "Hidden"; click again to bring it back.
 
@@ -83,14 +86,15 @@ Open **Settings → Quick phrases**. The page has two layers: five behaviour opt
 | --- | --- | --- | --- |
 | Position | Below the composer / Above the composer / Composer tool row | Below the composer | Chooses which composer slot holds the row; the row moves immediately. See "Where the row lives" above for each slot. |
 | On click | Send right away / Fill the composer | Send right away | "Send right away" fires the phrase with one click while the composer is empty and has no attachments; "Fill the composer" only writes it into the draft. In both modes, existing text or attachments are preserved and the phrase is inserted at the caret. |
-| Phrase row | Show the full row / Fold into a pill / Hide completely | Show the full row | Controls the resting shape: "Fold into a pill" leaves one expandable pill; "Hide completely" renders nothing, not even the pill, and only this page can bring it back. Picking "Show the full row" also clears the folded state. See "Folding and hiding" above. |
-| Manage button | Text button / Gear icon / Hidden | Text button | The look of the "Manage" chip at the end of the row. The gear icon keeps the accessible name "Manage" and the same click behaviour; "Hidden" renders no manage button while the phrase row keeps working and this page stays reachable. |
+| Phrase row | Show the full row / Button group / Fold into a pill / Hide completely | Show the full row | Controls the resting shape: "Button group" joins the phrases into one gapless segmented control that is still clickable per phrase and renders no fold chip; "Fold into a pill" leaves one expandable pill; "Hide completely" renders nothing, not even the pill, and only this page can bring it back. Picking "Show the full row" or "Button group" also clears the folded state, and "Button group" clears hiding too. See "Folding and hiding" above. |
+| Manage button | Text button / Gear icon / Hidden | Text button | The look of the "Manage" chip at the end of the row, one of three. The first two currently look identical: both render the same gear icon, the accessible name stays "Manage" and clicking behaves the same — `text` is only the legacy default and marker class. The real difference is "show the gear" versus "Hidden", which renders no manage button while the phrase row keeps working and this page stays reachable. |
 | When the composer has text | Fold automatically / Keep it visible | Fold automatically | Whether the row folds into the pill while a draft or attachments exist. Automatic folding expands again once the draft is cleared; "Keep it visible" keeps the full row. |
 
 **Phrase list** (one card per phrase):
 
 - **Drag to reorder**: grab the handle on the left and drop the card where it belongs; the **↑ / ↓** buttons move it one step at a time. The list order is the left-to-right order in the row.
 - **Label**: the top line of the card is the button caption — edit it in place.
+- **Icon** (set per phrase, not one of the five global options): next to the label you can give the phrase an icon — one of 12 built-ins (bolt, check, rocket, bug, book, code, terminal, git, search, sparkle, wrench, flag) or a single emoji (its first character); leave it empty for no icon. It only replaces the caption in the button-group and pill shapes, while the caption stays in the tooltip and the accessible name.
 - **Text**: the large field below, multi-line.
 - **Chip preview**: each card shows the resulting chip and its character count, so a too-wide label is obvious before you send anything.
 - **Eye**: hide or restore that phrase. A hidden phrase leaves the row while its card stays in the manager with a "Hidden" badge.
@@ -100,16 +104,17 @@ Open **Settings → Quick phrases**. The page has two layers: five behaviour opt
 Changes save and apply immediately, no restart. The list lives in local browser storage (`localStorage`), scoped to the DSH Web origin — a different machine or cleared site data loses it. Each state maps to a key:
 
 ```text
-dsh.quick-phrases.v1             phrase list
+dsh.quick-phrases.v1             phrase list (id / label / text / hidden / icon)
 dsh.quick-phrases.placement.v1   position
 dsh.quick-phrases.click.v1       click behaviour
 dsh.quick-phrases.collapsed.v1   folded state
 dsh.quick-phrases.autohide.v1    auto-fold option
 dsh.quick-phrases.hidden.v1      complete-hide state
-dsh.quick-phrases.manage.v1      manage-entry style
+dsh.quick-phrases.rowstyle.v1    row shape (row / group, default row)
+dsh.quick-phrases.manage.v1      manage-entry style (text / icon / hidden)
 ```
 
-The "Phrase row" dropdown adds no key of its own: it reads and writes `hidden.v1` and `collapsed.v1`.
+The four "Phrase row" values map like this: **Hide completely** writes `hidden='1'`; **Fold into a pill** writes `hidden='0'`, `collapsed='1'`; **Button group** writes `rowstyle='group'` and clears `hidden` / `collapsed`; **Show the full row** writes all three back to their defaults.
 
 ## Opening it from the composer
 

@@ -37,17 +37,18 @@ La rangée ne doit pas gêner la saisie : elle peut être repliée à la demande
 
 Après avoir déplié la pastille, cliquer sur une phrase se comporte exactement comme avec la rangée ouverte : si le champ contient déjà du texte, celui-ci est inséré au curseur sans écraser le brouillon.
 
-Le menu déroulant **Affichage de la rangée** des paramètres réduit la forme habituelle à trois choix :
+Le menu déroulant **Affichage de la rangée** des paramètres réduit la forme habituelle à quatre choix :
 
 - **Afficher la rangée complète** : la rangée reste visible et le bouton «收起» à la fin permet toujours de la replier temporairement ;
+- **Groupe de boutons** : les phrases sont réunies dans un contrôle segmenté continu, sans espace entre elles ; chacune reste cliquable, le bouton «收起» n'est pas dessiné et l'engrenage de gestion reste un bouton à part en fin de rangée ;
 - **Replier en pastille** : il ne reste qu'une petite pastille à côté du champ ; cliquez dessus pour déplier ;
 - **Masquer entièrement** : la rangée disparaît complètement de l'interface, **sans laisser même la pastille** ; rien n'est affiché.
   - Pour la récupérer, retournez dans **Paramètres → Phrases rapides** et remettez le menu sur l'une des deux premières options (quand «Masquer entièrement» est choisi, la mention «整排已隐藏» s'affiche à côté).
   - Revenir à «Afficher la rangée complète» efface en même temps l'état replié et la rangée complète réapparaît directement.
 
-Le bouton `收起 ▾` à la fin équivaut à choisir «Replier en pastille». Ce menu déroulant ne stocke aucun état propre : sa valeur est dérivée de `dsh.quick-phrases.hidden.v1` (prioritaire) et de `dsh.quick-phrases.collapsed.v1` ; le changement écrit ces deux clés existantes.
+Le bouton `收起 ▾` à la fin équivaut à choisir «Replier en pastille». La valeur du menu se compose de quatre formes : `rowModeOf(hidden, collapsed, style)` la dérive avec `hidden → 'hidden'`, `collapsed → 'pill'`, `style === 'group' → 'group'` et sinon `'full'`. Le changement écrit trois clés : «Groupe de boutons» enregistre `rowstyle='group'` et efface `hidden` / `collapsed`, «Afficher la rangée complète» efface `hidden` et remet `rowstyle='row'`, «Replier en pastille» écrit `collapsed='1'`, `hidden='0'`, `rowstyle='row'`, et «Masquer entièrement» n'écrit que `hidden='1'`. `hidden` et `collapsed` restent la vérité commune pour les anciennes versions, le bouton «收起» et le repli automatique.
 
-> **Astuce** : ces deux clés existent déjà ; changer le menu ne fait que les réécrire en combinaison, sans ajouter de nouvelle clé.
+> **Astuce** : la clé `dsh.quick-phrases.rowstyle.v1` est nouvelle et ne stocke que le choix explicite «Groupe de boutons» ; les anciennes données, plusieurs fenêtres et une modification manuelle de `localStorage` n'entrent donc pas en conflit.
 
 ### Suppression automatique sur écran étroit
 
@@ -67,7 +68,7 @@ Même si le bouton Replier disparaît sur écran étroit, la rangée peut toujou
 - un brouillon la réduit en pastille avec «Replier automatiquement» ;
 - ou vous pouvez choisir «Replier en pastille» dans le menu «Affichage de la rangée».
 
-Si l'accès Gérer disparaît, **Paramètres → Phrases rapides** ouvre toujours le gestionnaire. Les trois états, le repli automatique et le masquage d'une phrase restent inchangés.
+Si l'accès Gérer disparaît, **Paramètres → Phrases rapides** ouvre toujours le gestionnaire. Les quatre états, le repli automatique et le masquage d'une phrase restent inchangés.
 
 Une phrase précise peut être masquée avec l'interrupteur **œil** sur sa carte dans le gestionnaire : son bouton disparaît de la rangée, mais la carte reste dans le gestionnaire marquée «已隐藏» ; recliquez pour la réafficher.
 
@@ -83,14 +84,15 @@ Ouvrez **Paramètres → Phrases rapides**. La page comporte deux parties : cinq
 | --- | --- | --- | --- |
 | Position d'affichage | Sous le champ / Au-dessus du champ / À droite de la barre d'outils | Sous le champ | Détermine dans quel emplacement la rangée apparaît ; le déplacement est immédiat. Le détail de chaque position figure dans «Où se trouve la rangée», plus haut. |
 | Lors d'un clic sur une phrase | Envoyer directement / Remplir le champ | Envoyer directement | «Envoyer directement» envoie la phrase en un clic quand le champ est vide et sans pièce jointe ; «Remplir le champ» écrit seulement le texte dans le brouillon. Dans les deux modes, un texte ou des pièces jointes existants sont préservés et la phrase est insérée au curseur. |
-| Affichage de la rangée | Afficher la rangée complète / Replier en pastille / Masquer entièrement | Afficher la rangée complète | Contrôle la forme habituelle : «Replier en pastille» ne laisse qu'une pastille dépliable ; «Masquer entièrement» n'affiche rien, pas même la pastille, et seule cette page peut la rétablir. Choisir «Afficher la rangée complète» efface aussi l'état replié. Voir «Replier et masquer», plus haut. |
-| Accès de gestion | Bouton texte / Icône engrenage / Masquer l'accès | Bouton texte | Apparence du bouton «Gérer» à la fin de la rangée. L'icône engrenage garde le nom accessible «Gérer» et le même comportement au clic ; «Masquer l'accès» supprime le bouton, mais la rangée continue de fonctionner et cette page reste accessible depuis ici. |
+| Affichage de la rangée | Afficher la rangée complète / Groupe de boutons / Replier en pastille / Masquer entièrement | Afficher la rangée complète | Contrôle la forme habituelle : «Groupe de boutons» réunit les phrases dans un contrôle segmenté continu sans espace, chacune reste cliquable et le bouton «收起» n'est pas dessiné ; «Replier en pastille» ne laisse qu'une pastille dépliable ; «Masquer entièrement» n'affiche rien, pas même la pastille, et seule cette page peut la rétablir. «Afficher la rangée complète» et «Groupe de boutons» effacent l'état replié, et «Groupe de boutons» lève en plus le masquage total. Voir «Replier et masquer», plus haut. |
+| Accès de gestion | Bouton texte / Icône engrenage / Masquer l'accès | Bouton texte | Apparence du bouton «Gérer» à la fin de la rangée, trois valeurs. Les deux premières se ressemblent aujourd'hui : toutes deux dessinent le même engrenage, le nom accessible est toujours «Gérer», le comportement au clic identique, et `text` n'est que la valeur par défaut héritée des anciennes versions plus une classe marqueur ; la vraie différence tient uniquement entre «afficher l'engrenage» et «Masquer l'accès» — masqué, il n'y a plus de bouton de gestion, mais la rangée continue de fonctionner et cette page reste accessible depuis ici. |
 | Quand le champ contient du texte | Replier automatiquement / Garder visible | Replier automatiquement | Si la rangée se réduit en pastille lorsqu'un brouillon ou des pièces jointes apparaissent. «Replier automatiquement» la déplie quand le brouillon est vidé ; «Garder visible» maintient la rangée complète. |
 
 **Liste des phrases** (une carte par phrase) :
 
 - **Glisser pour réordonner** : saisissez la poignée à gauche et déplacez la carte vers le haut ou le bas ; au relâchement, elle prend sa nouvelle position. Vous pouvez aussi la déplacer d'un cran avec **↑ / ↓** à droite de la carte. L'ordre de la liste correspond à l'ordre de gauche à droite des boutons dans la rangée.
 - **Libellé** : la première ligne de la carte est le texte du bouton ; cliquez dessus pour le modifier directement (par ex. `提交`).
+- **Icône (définie par phrase, hors des cinq réglages globaux)** : à côté du libellé, vous pouvez choisir une icône — l'une des 12 intégrées (éclair, coche, fusée, insecte, livre, code, terminal, Git, recherche, étincelle, clé à molette, drapeau) ou n'importe quel emoji (seul le premier caractère est pris) ; vide signifie aucune icône. Elle ne remplace le texte que dans les formes «Groupe de boutons» et «Replier en pastille» ; le texte reste dans l'infobulle et le nom accessible.
 - **Texte à envoyer** : le grand champ en dessous, capable de gérer plusieurs lignes.
 - **Aperçu du bouton** : en bas de chaque carte, un aperçu en temps réel montre à quoi ressemble le bouton et combien de caractères il envoie, pour repérer un libellé trop large.
 - **Œil** : masque ou restaure cette phrase. Masquée, elle quitte la rangée et sa carte reste dans le gestionnaire avec le badge «已隐藏».
@@ -100,22 +102,23 @@ Ouvrez **Paramètres → Phrases rapides**. La page comporte deux parties : cinq
 Les modifications sont enregistrées et appliquées immédiatement, sans redémarrage. Les phrases sont conservées dans le stockage local du navigateur (`localStorage`), avec l'isolation du stockage Web de DSH : changer de machine ou effacer les données du site les fait perdre. Chaque état correspond à une clé :
 
 ```text
-dsh.quick-phrases.v1             liste des phrases
+dsh.quick-phrases.v1             liste des phrases (id / label / text / hidden / icon)
 dsh.quick-phrases.placement.v1   position
 dsh.quick-phrases.click.v1       comportement au clic
 dsh.quick-phrases.collapsed.v1   état replié
 dsh.quick-phrases.autohide.v1    option de repli automatique
 dsh.quick-phrases.hidden.v1      état de masquage total
-dsh.quick-phrases.manage.v1      style de l'accès de gestion
+dsh.quick-phrases.rowstyle.v1    forme de la rangée (row / group, par défaut row)
+dsh.quick-phrases.manage.v1      style de l'accès de gestion (text / icon / hidden)
 ```
 
-Le menu «Affichage de la rangée» n'utilise aucune clé supplémentaire : il lit et écrit `hidden.v1` et `collapsed.v1`.
+Le menu «Affichage de la rangée» n'a pas de clé de valeur propre : il se compose de `hidden.v1`, `collapsed.v1` et `rowstyle.v1`, et les écrit en combinaison.
 
 ## Ouvrir depuis le champ de saisie
 
 Le bouton **Gérer** à la fin de la rangée mène à la même page de paramètres (si la rangée est repliée en pastille, dépliez-la d'abord).
 
-- L'accès de gestion peut être remplacé par une icône engrenage ou masqué dans les paramètres.
+- Dans les paramètres, l'accès de gestion peut être masqué ; «Bouton texte» et «Icône engrenage» se ressemblent aujourd'hui, tous deux dessinent un engrenage.
 - Une fois masqué, la rangée n'affiche plus de bouton de gestion et **Paramètres → Phrases rapides** est la voie d'accès.
 - Si l'entrée des paramètres n'est pas encore montée dans l'interface actuelle, le message «请在『设置 — 快捷短语』中管理» s'affiche à la place.
 

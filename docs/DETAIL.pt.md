@@ -37,17 +37,18 @@ A linha de frases não deve atrapalhar a digitação, então pode ser recolhida 
 
 Depois de expandir a pílula, clicar em uma frase funciona exatamente como com a linha aberta: se o campo já tiver conteúdo, o texto é inserido no cursor e o rascunho não é substituído.
 
-O menu suspenso **Exibição da linha de frases** nas configurações resume a forma habitual em três opções:
+O menu suspenso **Exibição da linha de frases** nas configurações resume a forma habitual em quatro opções:
 
 - **Mostrar a linha completa**: a linha permanece visível e o «收起» no fim ainda pode recolhê-la temporariamente;
+- **Grupo de botões**: as frases passam a formar um controle segmentado contínuo, sem espaço entre elas; cada uma continua clicável, o «收起» não é renderizado e a engrenagem de gerenciamento fica como botão separado no fim;
 - **Recolher em pílula**: resta apenas uma pequena pílula ao lado do campo de entrada; clique nela para expandir;
 - **Ocultar completamente**: a linha desaparece por inteiro da interface — **nem a pílula permanece**, nada é mostrado.
   - A única volta é em **Configurações → Frases rápidas**, trocando o menu para uma das duas primeiras opções (ao escolher «Ocultar completamente», a indicação «整排已隐藏» aparece ao lado).
   - Voltar para «Mostrar a linha completa» também limpa o estado recolhido e restaura a linha completa diretamente.
 
-O botão `收起 ▾` no fim da linha equivale a escolher «Recolher em pílula». Esse menu não armazena estado próprio: seu valor é derivado de `dsh.quick-phrases.hidden.v1` (que tem prioridade) e `dsh.quick-phrases.collapsed.v1`, e a troca grava ambas as chaves existentes.
+O botão `收起 ▾` no fim da linha equivale a escolher «Recolher em pílula». O valor do menu é derivado de quatro formas por `rowModeOf(hidden, collapsed, style)`, que o calcula assim: `hidden → 'hidden'`, `collapsed → 'pill'`, `style === 'group' → 'group'` e, no restante, `'full'`. A troca grava três chaves: «Grupo de botões» define `rowstyle='group'` e apaga `hidden` / `collapsed`, «Mostrar a linha completa» apaga `hidden` e volta `rowstyle='row'`, «Recolher em pílula» grava `collapsed='1'`, `hidden='0'`, `rowstyle='row'`, e «Ocultar completamente» grava apenas `hidden='1'`. `hidden` e `collapsed` continuam sendo a verdade comum para as versões antigas, o botão «收起» e o recolhimento automático.
 
-> **Dica**: ambas as chaves já existem; trocar o menu apenas as regrava em combinação — nenhuma chave nova é criada.
+> **Dica**: a chave `dsh.quick-phrases.rowstyle.v1` é nova e guarda apenas a escolha explícita «Grupo de botões»; assim dados antigos, várias janelas e edições manuais no `localStorage` não entram em conflito.
 
 ### Descarte automático em telas estreitas
 
@@ -67,7 +68,7 @@ Mesmo que o botão recolher desapareça em telas estreitas, a linha ainda pode s
 - um rascunho a reduz à pílula com «Recolher automaticamente»;
 - ou você escolhe «Recolher em pílula» no menu «Exibição da linha de frases».
 
-Se o acesso de gerenciamento desaparecer, **Configurações → Frases rápidas** continua abrindo o gerenciador. Os três estados, o recolhimento automático e a ocultação de frases não mudam.
+Se o acesso de gerenciamento desaparecer, **Configurações → Frases rápidas** continua abrindo o gerenciador. Os quatro estados, o recolhimento automático e a ocultação de frases não mudam.
 
 Uma frase específica pode ser ocultada pelo interruptor de **olho** em seu cartão no gerenciador: o botão desaparece da linha, mas o cartão permanece no gerenciador marcado como «已隐藏»; clique novamente para restaurá-la.
 
@@ -83,14 +84,15 @@ Abra **Configurações → Frases rápidas**. A página tem duas partes: cinco c
 | --- | --- | --- | --- |
 | Posição de exibição | Abaixo do campo / Acima do campo / À direita da linha de ferramentas | Abaixo do campo | Determina em qual slot a linha aparece; ao trocar, ela se move imediatamente. Os detalhes de cada posição estão em «Onde fica a linha», acima. |
 | Ao clicar em uma frase | Enviar diretamente / Preencher o campo de entrada | Enviar diretamente | «Enviar diretamente» envia a frase com um clique quando o campo está vazio e não há anexos; «Preencher o campo de entrada» apenas escreve o texto no rascunho. Em ambos os modos, texto ou anexos existentes são preservados e a frase é inserida no cursor. |
-| Exibição da linha de frases | Mostrar a linha completa / Recolher em pílula / Ocultar completamente | Mostrar a linha completa | Controla a forma habitual: «Recolher em pílula» deixa apenas uma pílula expansível; «Ocultar completamente» não renderiza nada, nem a pílula, e só pode ser revertido nesta página. Escolher «Mostrar a linha completa» também limpa o estado recolhido. Veja «Recolher e ocultar», acima. |
-| Entrada de gerenciamento | Botão de texto / Ícone de engrenagem / Ocultar entrada | Botão de texto | Aparência do botão «Gerenciar» no fim da linha. O ícone de engrenagem mantém o nome acessível «Gerenciar» e o mesmo comportamento de clique; «Ocultar entrada» não renderiza o botão, mas a linha continua funcionando e esta página continua acessível por aqui. |
+| Exibição da linha de frases | Mostrar a linha completa / Grupo de botões / Recolher em pílula / Ocultar completamente | Mostrar a linha completa | Controla a forma habitual: «Grupo de botões» une as frases em um controle segmentado contínuo sem espaço, cada uma continua clicável e o «收起» não é renderizado; «Recolher em pílula» deixa apenas uma pílula expansível; «Ocultar completamente» não renderiza nada, nem a pílula, e só pode ser revertido nesta página. «Mostrar a linha completa» e «Grupo de botões» limpam o estado recolhido, e «Grupo de botões» ainda desfaz a ocultação total. Veja «Recolher e ocultar», acima. |
+| Entrada de gerenciamento | Botão de texto / Ícone de engrenagem / Ocultar entrada | Botão de texto | Aparência do botão «Gerenciar» no fim da linha, com três valores. Os dois primeiros hoje parecem iguais: ambos desenham a mesma engrenagem, o nome acessível é sempre «Gerenciar», o comportamento de clique é idêntico e `text` é apenas o valor padrão herdado de versões antigas mais uma classe marcadora; a diferença real está só entre «mostrar a engrenagem» e «Ocultar entrada» — oculto, não há mais botão de gerenciamento, mas a linha continua funcionando e esta página continua acessível por aqui. |
 | Quando o campo de entrada tem texto | Recolher automaticamente / Manter visível | Recolher automaticamente | Se a linha se reduz à pílula quando há rascunho ou anexos. «Recolher automaticamente» a expande quando o rascunho é esvaziado; «Manter visível» mantém a linha completa. |
 
 **Lista de frases** (um cartão por frase):
 
 - **Arrastar para reordenar**: segure a alça à esquerda e arraste o cartão para cima ou para baixo; ao soltar, ele ocupa a nova posição. Também é possível movê-lo um passo por vez com **↑ / ↓** à direita do cartão. A ordem da lista é a ordem dos botões na linha, da esquerda para a direita.
 - **Rótulo**: a primeira linha do cartão é o texto do botão; clique para editar diretamente (por exemplo `提交`).
+- **Ícone (definido por frase, fora das cinco configurações globais)**: ao lado do rótulo dá para escolher um ícone — um dos 12 embutidos (raio, visto, foguete, inseto, livro, código, terminal, Git, busca, brilho, chave inglesa, bandeira) ou qualquer emoji (vale o primeiro caractere); vazio significa sem ícone. Ele substitui o texto apenas nas formas «Grupo de botões» e «Recolher em pílula»; o texto permanece na dica e no nome acessível.
 - **Texto a enviar**: o campo grande abaixo, com suporte a várias linhas.
 - **Prévia do botão**: no rodapé de cada cartão, uma prévia em tempo real mostra como o botão fica e quantos caracteres ele envia, para perceber se o rótulo está largo demais.
 - **Olho**: oculta ou restaura a frase. Oculto, o botão desaparece da linha e o cartão permanece no gerenciador com o selo «已隐藏».
@@ -100,22 +102,23 @@ Abra **Configurações → Frases rápidas**. A página tem duas partes: cinco c
 As alterações são salvas e aplicadas imediatamente, sem reiniciar. As frases ficam no armazenamento local do navegador (`localStorage`), com o isolamento de armazenamento web do DSH — trocar de máquina ou limpar os dados do site faz com que se percam. Cada estado corresponde a uma chave:
 
 ```text
-dsh.quick-phrases.v1             lista de frases
+dsh.quick-phrases.v1             lista de frases (id / label / text / hidden / icon)
 dsh.quick-phrases.placement.v1   posição
 dsh.quick-phrases.click.v1       comportamento de clique
 dsh.quick-phrases.collapsed.v1   estado recolhido
 dsh.quick-phrases.autohide.v1    opção de recolhimento automático
 dsh.quick-phrases.hidden.v1      estado de ocultação total
-dsh.quick-phrases.manage.v1      estilo da entrada de gerenciamento
+dsh.quick-phrases.rowstyle.v1    forma da linha (row / group, padrão row)
+dsh.quick-phrases.manage.v1      estilo da entrada de gerenciamento (text / icon / hidden)
 ```
 
-O menu «Exibição da linha de frases» não ocupa uma chave nova: ele lê e grava `hidden.v1` e `collapsed.v1`.
+O menu «Exibição da linha de frases» não tem chave de valor própria: ele é composto por `hidden.v1`, `collapsed.v1` e `rowstyle.v1`, e as grava em combinação.
 
 ## Abrir diretamente pelo campo de entrada
 
 O botão **Gerenciar** no fim da linha leva à mesma página de configurações (se a linha estiver recolhida na pílula, expanda-a primeiro).
 
-- A entrada de gerenciamento pode ser trocada por um ícone de engrenagem ou oculta nas configurações.
+- Nas configurações a entrada de gerenciamento pode ser ocultada; «Botão de texto» e «Ícone de engrenagem» hoje parecem iguais, ambos desenham uma engrenagem.
 - Uma vez oculta, a linha não mostra mais o botão e **Configurações → Frases rápidas** é a forma de entrar.
 - Se a entrada de configurações ainda não estiver montada na interface atual, a mensagem exibida é «请在『设置 — 快捷短语』中管理».
 

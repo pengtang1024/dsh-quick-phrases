@@ -1,5 +1,12 @@
 # 变更记录
 
+## 0.11.0
+
+- **短语行第四种形态「按钮组」**：`短语行显示` 下拉由三态扩到四态——显示整排 / 按钮组 / 收成胶囊 / 彻底隐藏。按钮组把短语连成一个连续分段控件（无间隙、每条仍可点），不画「收起 ▾」，管理齿轮作为独立按钮跟在末尾；选择按钮组会同时清掉彻底隐藏与折叠状态。新增存储键 `dsh.quick-phrases.rowstyle.v1`（`row` / `group`，默认 `row`），旧键 `hidden.v1` / `collapsed.v1` 语义不变；四态统一由 `rowModeOf(hidden, collapsed, style)` 派生，优先级为 `hidden > collapsed > rowstyle=group > full`。
+- **短语图标按条设置**：管理页每张短语卡片新增图标控件（12 个内置图标 + 可粘贴 emoji +「不显示图标」）。图标存在该条短语的 `icon` 字段（字符串，默认空），不新增存储键、没有全局默认值；按钮组与胶囊形态下用图标替代文字标签，整排形态仍显示文字，文字保留在 title / aria-label 供无障碍使用。
+- **管理入口三值口径修正**：`管理入口` 仍是文字按钮 / 齿轮图标 / 隐藏入口三项、默认文字按钮，但 `text` 与 `icon` 目前外观相同（都渲染同一个齿轮），真正的差别只有「显示齿轮」与「隐藏入口」；`text` 仅作为历史遗留的存储默认值与标记类保留，键保留以兼容既有 localStorage。
+- **文档同步**：`package.json` 版本号与描述、七语 `locale/*.json` 卡片描述、`README.md`、七语 `docs/DETAIL*.md`、`docs/ARCHITECTURE.md` 与本文同步到 0.11.0 的四态行形态、按条短语图标与三值管理入口。设置页全局行为选项仍为 5 项（显示位置 / 点按行为 / 短语行显示 / 管理入口 / 输入框有内容时），短语图标不在其中。
+
 ## 0.10.4
 
 - **升级 GitHub Actions**：将 `checkout` 与 `setup-node` 统一升级到 v7（`.github/workflows/ci.yml`、`.github/workflows/release.yml`），CI 与发布流程保持兼容。

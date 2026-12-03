@@ -37,17 +37,18 @@ La fila de frases no debe estorbar al escribir, así que se puede plegar tempora
 
 Desplegar la píldora y hacer clic en una frase se comporta igual que con la fila abierta: si el cuadro de entrada ya tiene contenido, el texto se inserta en el cursor y no sobrescribe el borrador.
 
-El desplegable **Mostrar fila de frases** de los ajustes unifica la forma habitual en tres opciones:
+El desplegable **Mostrar fila de frases** de los ajustes unifica la forma habitual en cuatro opciones:
 
 - **Mostrar la fila completa**: la fila permanece visible y el botón «收起» del final sigue plegándola temporalmente;
+- **Grupo de botones**: las frases se unen en un control segmentado continuo, sin separación entre ellas; cada una sigue siendo clicable, el botón «收起» no se dibuja y el engranaje de gestión queda como botón aparte al final;
 - **Plegar en una píldora**: solo queda una pequeña píldora junto al cuadro de entrada; haz clic en ella para desplegar;
 - **Ocultar por completo**: la fila desaparece por completo de la interfaz, **sin dejar siquiera la píldora**; no se muestra nada.
   - Para recuperarla hay que volver a **Ajustes → Frases rápidas** y cambiar el desplegable a una de las dos primeras opciones (al elegir «Ocultar por completo» se indica «整排已隐藏» junto al desplegable).
   - Al volver a «Mostrar la fila completa» se borra además el estado plegado y la fila completa reaparece directamente.
 
-El botón `收起 ▾` del final equivale a elegir «Plegar en una píldora». Este desplegable no guarda un estado propio: su valor se deriva de `dsh.quick-phrases.hidden.v1` (que tiene prioridad) y `dsh.quick-phrases.collapsed.v1`, y al cambiarlo se escriben ambas claves existentes.
+El botón `收起 ▾` del final equivale a elegir «Plegar en una píldora». El valor del desplegable se compone de cuatro formas: `rowModeOf(hidden, collapsed, style)` lo deriva con `hidden → 'hidden'`, `collapsed → 'pill'`, `style === 'group' → 'group'` y, en el resto, `'full'`. Al cambiarlo se escriben tres claves: «Grupo de botones» guarda `rowstyle='group'` y borra `hidden` / `collapsed`, «Mostrar la fila completa» borra `hidden` y devuelve `rowstyle='row'`, «Plegar en una píldora» escribe `collapsed='1'`, `hidden='0'`, `rowstyle='row'`, y «Ocultar por completo» escribe solo `hidden='1'`. `hidden` y `collapsed` siguen siendo la verdad común para las versiones antiguas, el botón «收起» y el plegado automático.
 
-> **Consejo**: ambas claves ya existen; cambiar el desplegable solo las reescribe en combinación, sin añadir ninguna clave nueva.
+> **Consejo**: la clave `dsh.quick-phrases.rowstyle.v1` es nueva y solo guarda la elección explícita «Grupo de botones»; así los datos antiguos, varias ventanas y la edición manual de `localStorage` no entran en conflicto.
 
 ### Descarte automático en pantallas estrechas
 
@@ -67,7 +68,7 @@ Aunque el botón de plegar desaparezca en pantallas estrechas, la fila aún se p
 - un borrador la reduce a la píldora con «Plegar automáticamente»;
 - o puedes elegir «Plegar en una píldora» en el desplegable «Mostrar fila de frases».
 
-Si el acceso de gestión desaparece, **Ajustes → Frases rápidas** sigue abriendo el administrador. Los tres estados, el plegado automático y la ocultación de frases no cambian.
+Si el acceso de gestión desaparece, **Ajustes → Frases rápidas** sigue abriendo el administrador. Los cuatro estados, el plegado automático y la ocultación de frases no cambian.
 
 Una frase concreta se puede ocultar con el interruptor del **ojo** en su tarjeta del administrador: al ocultarla, su botón deja de aparecer en la fila, pero la tarjeta sigue en el administrador marcada como «已隐藏»; vuelve a hacer clic para mostrarla de nuevo.
 
@@ -83,14 +84,15 @@ Abre **Ajustes → Frases rápidas**. La página tiene dos partes: arriba, cinco
 | --- | --- | --- | --- |
 | Posición de visualización | Debajo del cuadro de entrada / Encima del cuadro de entrada / A la derecha de la fila de herramientas | Debajo del cuadro de entrada | Determina en qué ranura aparece la fila; al cambiarla se mueve de inmediato. Los detalles de cada posición están en «Dónde se coloca», más arriba. |
 | Al hacer clic en una frase | Enviar directamente / Rellenar el cuadro de entrada | Enviar directamente | «Enviar directamente» envía la frase con un clic cuando el cuadro está vacío y no hay adjuntos; «Rellenar el cuadro de entrada» solo escribe el texto en el borrador. En ambos modos, si ya hay texto o adjuntos, se inserta en el cursor sin sobrescribir el borrador. |
-| Mostrar fila de frases | Mostrar la fila completa / Plegar en una píldora / Ocultar por completo | Mostrar la fila completa | Controla la forma habitual de la fila: «Plegar en una píldora» deja una pequeña píldora desplegable; «Ocultar por completo» no renderiza nada, ni siquiera la píldora, y solo se puede recuperar desde esta página. Elegir «Mostrar la fila completa» borra también el estado plegado. Ver «Plegar y ocultar», más arriba. |
-| Entrada de gestión | Botón de texto / Icono de engranaje / Ocultar entrada | Botón de texto | Aspecto del botón «Gestionar» al final de la fila. El icono de engranaje conserva el nombre accesible «Gestionar» y el mismo comportamiento al hacer clic; «Ocultar entrada» deja de mostrar el botón, pero la fila sigue funcionando y se puede entrar en esta página desde aquí. |
+| Mostrar fila de frases | Mostrar la fila completa / Grupo de botones / Plegar en una píldora / Ocultar por completo | Mostrar la fila completa | Controla la forma habitual de la fila: «Grupo de botones» une las frases en un control segmentado continuo sin separación, cada una sigue siendo clicable y el botón «收起» no se dibuja; «Plegar en una píldora» deja una pequeña píldora desplegable; «Ocultar por completo» no renderiza nada, ni siquiera la píldora, y solo se puede recuperar desde esta página. «Mostrar la fila completa» y «Grupo de botones» borran el estado plegado, y «Grupo de botones» levanta además la ocultación total. Ver «Plegar y ocultar», más arriba. |
+| Entrada de gestión | Botón de texto / Icono de engranaje / Ocultar entrada | Botón de texto | Aspecto del botón «Gestionar» al final de la fila, con tres valores. Los dos primeros hoy se ven igual: ambos dibujan el mismo engranaje, el nombre accesible siempre es «Gestionar», el comportamiento al hacer clic es idéntico y `text` es solo el valor por defecto heredado de versiones anteriores y una clase marcadora; la diferencia real está únicamente entre «mostrar el engranaje» y «Ocultar entrada»: al ocultarla no hay botón de gestión, pero la fila sigue funcionando y se puede entrar en esta página desde aquí. |
 | Cuando el cuadro de entrada tiene contenido | Plegar automáticamente / Mantener visible | Plegar automáticamente | Si la fila se reduce a la píldora cuando aparece un borrador o archivos adjuntos. «Plegar automáticamente» la despliega al vaciar el borrador; «Mantener visible» mantiene la fila completa. |
 
 **Lista de frases** (una tarjeta por frase):
 
 - **Arrastrar para reordenar**: sujeta el tirador de la izquierda y arrastra hacia arriba o abajo; al soltar, la tarjeta queda en su nueva posición. También puedes moverla de a un paso con **↑ / ↓** a la derecha de la tarjeta. El orden de la lista es el orden de izquierda a derecha de los botones en la fila.
 - **Etiqueta**: la primera línea de la tarjeta es el texto del botón; haz clic para editarla directamente (p. ej. `提交`).
+- **Icono (se define por frase, no forma parte de los cinco ajustes globales)**: junto a la etiqueta puedes elegir un icono — uno de los 12 integrados (rayo, marca, cohete, bicho, libro, código, terminal, Git, búsqueda, destello, llave inglesa, bandera) o cualquier emoji (se toma el primer carácter); vacío significa sin icono. Sustituye al texto solo en las formas «Grupo de botones» y «Plegar en una píldora»; el texto se conserva en la sugerencia y en el nombre accesible.
 - **Texto a enviar**: el cuadro grande de abajo, compatible con varias líneas.
 - **Vista previa del botón**: al pie de cada tarjeta se muestra en tiempo real cómo queda el botón y cuántos caracteres envía, para comprobar si la etiqueta es demasiado ancha.
 - **Ojo**: oculta o restaura esa frase. Al ocultarla, el botón desaparece de la fila y la tarjeta permanece en el administrador con una insignia «已隐藏».
@@ -100,22 +102,23 @@ Abre **Ajustes → Frases rápidas**. La página tiene dos partes: arriba, cinco
 Los cambios se guardan y aplican al instante, sin reiniciar. Las frases se guardan en el almacenamiento local del navegador (`localStorage`), con el aislamiento de almacenamiento web de DSH: al cambiar de equipo o borrar los datos del sitio se pierden. Cada estado corresponde a una clave:
 
 ```text
-dsh.quick-phrases.v1             lista de frases
+dsh.quick-phrases.v1             lista de frases (id / label / text / hidden / icon)
 dsh.quick-phrases.placement.v1   posición
 dsh.quick-phrases.click.v1       comportamiento al hacer clic
 dsh.quick-phrases.collapsed.v1   estado plegado
 dsh.quick-phrases.autohide.v1    opción de plegado automático
 dsh.quick-phrases.hidden.v1      estado de ocultación total
-dsh.quick-phrases.manage.v1      estilo de la entrada de gestión
+dsh.quick-phrases.rowstyle.v1    forma de la fila (row / group, por defecto row)
+dsh.quick-phrases.manage.v1      estilo de la entrada de gestión (text / icon / hidden)
 ```
 
-El desplegable «Mostrar fila de frases» no ocupa una clave nueva: lee y escribe `hidden.v1` y `collapsed.v1`.
+El desplegable «Mostrar fila de frases» no tiene una clave de valor propia: se compone de `hidden.v1`, `collapsed.v1` y `rowstyle.v1`, y las escribe en combinación.
 
 ## Abrirlo desde el cuadro de entrada
 
 El botón **Gestionar** al final de la fila lleva a la misma página de ajustes (si la fila está plegada en una píldora, despliégrala primero).
 
-- La entrada de gestión se puede cambiar a un icono de engranaje u ocultar en los ajustes.
+- En los ajustes se puede ocultar la entrada de gestión; «Botón de texto» e «Icono de engranaje» hoy se ven igual, ambos dibujan un engranaje.
 - Una vez oculta, la fila ya no muestra el botón y **Ajustes → Frases rápidas** es la forma de entrar.
 - Si la interfaz actual aún no ha montado la entrada de ajustes, se muestra «请在『设置 — 快捷短语』中管理».
 

@@ -77,16 +77,38 @@ window.__ModuleLoader__.load({
     var DEFAULT_MANAGE = 'text'
 
     /**
-     * The settings dropdown that exposes the row's two visibility toggles as one
-     * three-way choice. There is deliberately no storage key of its own: the
-     * value is derived from `hidden` (wins) and `collapsed`.
+     * How the surviving phrase chips are drawn. `row` is the classic list of
+     * standalone chips; `group` joins them into one contiguous segmented
+     * control so a narrow composer can hold more phrases. This is a real stored
+     * toggle (`ROW_STYLE_KEY`) because it is orthogonal to visibility: a full
+     * row and a folded pill can both own the segmented look.
      */
-    var ROW_MODES = ['full', 'pill', 'hidden']
+    var ROW_STYLE_KEY = 'dsh.quick-phrases.rowstyle.v1'
+    var ROW_STYLES = ['row', 'group']
+    var DEFAULT_ROW_STYLE = 'row'
+
+    /**
+     * The settings dropdown that exposes the row's visibility toggles plus the
+     * button-group style as one choice. `hidden` and `collapsed` still come from
+     * their own keys; only `group` needs the extra row-style key, so the old
+     * `['0','1']` semantics stay untouched.
+     */
+    var ROW_MODES = ['full', 'group', 'pill', 'hidden']
+
+    /**
+     * Chip outline toggle, orthogonal to row display mode: the full row, button
+     * group, and folded pill can each decide whether their chips draw a border.
+     * `line` is the historical default so existing users keep the same look
+     * after upgrading.
+     */
+    var BORDER_KEY = 'dsh.quick-phrases.border.v1'
+    var BORDER_MODES = ['line', 'none']
+    var DEFAULT_BORDER = 'line'
 
     var DICTS = {
       zh: {
         'section.title': '快捷短语',
-        'section.description': '在输入框附近放一排短语按钮。按钮上显示的是「显示名称」，发送内容单独编辑，两者可以完全不同。下面的设置决定它出现在哪里、点一下会发生什么，以及什么时候收起。',
+        'section.description': '在输入框附近放一排短语按钮。按钮上显示的是「显示名称」和图标，发送内容单独编辑，两者可以完全不同。下面的设置决定它出现在哪里、点一下会发生什么，以及用哪种形态显示。',
         'dock.manage': '管理',
         'dock.openFailed': '请在「设置 — 快捷短语」中管理',
         'dock.tooltip': '写入输入框',
@@ -121,14 +143,23 @@ window.__ModuleLoader__.load({
         'manager.rowModeFull': '显示整排',
         'manager.rowModePill': '收成胶囊',
         'manager.rowModeHidden': '彻底隐藏',
-        'manager.rowModeHint': '控制短语行出现的形态：「收成胶囊」只留一个可展开的小胶囊；「彻底隐藏」把整排从界面移除，连胶囊都不留。输入框有内容时是否自动收起由下面一项决定。',
-        'manager.rowModeHintOff': '整排已完全隐藏，界面里不再显示任何按钮或胶囊。把这一项改回「显示整排」或「收成胶囊」即可恢复，不必重启。',
+
+        'manager.border': '边框',
+
+        'manager.borderHint': '这一排按钮的描边可以去掉。选「无边框」后按钮只靠底色区分，按钮组之间用细分隔线分段，键盘焦点框不受影响。',
+
+        'manager.borderLine': '有边框',
+
+        'manager.borderNone': '无边框',
+        'manager.rowModeGroup': '按钮组',
+        'manager.rowModeHint': '控制短语行出现的形态：「按钮组」把短语连成一整段边框相接的按钮，边界更清楚、也更省横向空间；「收成胶囊」只留一个可展开的小胶囊；「彻底隐藏」把整排从界面移除，连胶囊都不留。输入框有内容时是否自动收起由下面一项决定。',
+        'manager.rowModeHintOff': '整排已完全隐藏，界面里不再显示任何按钮或胶囊。把这一项改回「显示整排」「按钮组」或「收成胶囊」即可恢复，不必重启。',
         'manager.rowHiddenBadge': '整排已隐藏',
         'manager.manageEntry': '管理入口',
         'manager.manageText': '文字按钮',
         'manager.manageIcon': '齿轮图标',
         'manager.manageHidden': '隐藏入口',
-        'manager.manageHint': '短语行末尾的「管理」可以保持文字、换成齿轮图标，或直接隐藏；隐藏后只能从「设置 → 快捷短语」进入管理。',
+        'manager.manageHint': '短语行末尾的「管理」入口可以显示或隐藏：选「文字按钮」或「齿轮图标」目前外观相同，都是同一个齿轮；隐藏后只能从「设置 → 快捷短语」进入管理。',
         'manager.autoHide': '输入框有内容时',
         'manager.autoHideFold': '自动收起',
         'manager.autoHideKeep': '保持显示',
@@ -140,6 +171,10 @@ window.__ModuleLoader__.load({
         'manager.text': '发送内容',
         'manager.labelPlaceholder': '按钮上显示的文字，例如：提交',
         'manager.textPlaceholder': '点按按钮后写入输入框的内容，例如：提交改动并推送到远端',
+        'manager.icon': '按钮图标',
+        'manager.iconNone': '不显示图标',
+        'manager.iconHint': '图标只影响按钮外观：内置图标随主题变色，也可以粘一个 emoji 进去。选了图标后，按钮上只显示图标，完整内容仍可在悬停提示里看到。',
+        'manager.iconEmojiPlaceholder': '粘贴一个 emoji',
         'manager.newPhrase': '新短语',
         'manager.empty': '列表是空的，先新增一条短语。',
         'manager.savedHint': '改动会自动保存并立即生效，无需重启。',
@@ -157,7 +192,7 @@ window.__ModuleLoader__.load({
       },
       en: {
         'section.title': 'Quick phrases',
-        'section.description': 'A row of phrase chips next to the composer. A chip shows its display name while the text it inserts is edited separately. The options below decide where it lives, what a click does, and when it folds away.',
+        'section.description': 'A row of phrase chips next to the composer. A chip shows its display name and icon while the text it inserts is edited separately. The options below decide where it lives, what a click does, and which shape it takes.',
         'dock.manage': 'Manage',
         'dock.openFailed': 'Manage them in Settings — Quick phrases',
         'dock.tooltip': 'Insert into the composer',
@@ -192,14 +227,23 @@ window.__ModuleLoader__.load({
         'manager.rowModeFull': 'Show the full row',
         'manager.rowModePill': 'Fold into a pill',
         'manager.rowModeHidden': 'Hide completely',
-        'manager.rowModeHint': 'Controls the shape of the row: “Fold into a pill” leaves one expandable pill, while “Hide completely” removes the whole row, pill included. The option below still decides whether a draft folds it automatically.',
-        'manager.rowModeHintOff': 'The whole row is completely hidden: no chips and no pill are rendered anywhere. Switch this back to “Show the full row” or “Fold into a pill” to restore it — no restart needed.',
+
+        'manager.border': 'Border',
+
+        'manager.borderHint': 'Strip the outline from the row. With "No border" the buttons are told apart by their fill, segments of a button group are split by a hairline, and the keyboard focus ring still shows.',
+
+        'manager.borderLine': 'Bordered',
+
+        'manager.borderNone': 'No border',
+        'manager.rowModeGroup': 'Button group',
+        'manager.rowModeHint': 'Controls the shape of the row: “Button group” joins the phrases into one strip of buttons sharing their borders, which reads cleaner and uses less horizontal space; “Fold into a pill” leaves one expandable pill, while “Hide completely” removes the whole row, pill included. The option below still decides whether a draft folds it automatically.',
+        'manager.rowModeHintOff': 'The whole row is completely hidden: no chips and no pill are rendered anywhere. Switch this back to “Show the full row”, “Button group” or “Fold into a pill” to restore it — no restart needed.',
         'manager.rowHiddenBadge': 'Row hidden',
         'manager.manageEntry': 'Manage button',
         'manager.manageText': 'Text button',
         'manager.manageIcon': 'Gear icon',
         'manager.manageHidden': 'Hidden',
-        'manager.manageHint': 'The “Manage” chip at the end of the row can stay text, become a gear icon, or be left out entirely; once hidden it can only be reached in Settings → Quick phrases.',
+        'manager.manageHint': 'The “Manage” entry at the end of the row can be shown or hidden: “Text button” and “Gear icon” currently look identical — both render the same gear; once hidden it can only be reached in Settings → Quick phrases.',
         'manager.autoHide': 'When the composer has text',
         'manager.autoHideFold': 'Fold automatically',
         'manager.autoHideKeep': 'Keep it visible',
@@ -211,6 +255,10 @@ window.__ModuleLoader__.load({
         'manager.text': 'Sent text',
         'manager.labelPlaceholder': 'Chip caption, e.g. Commit',
         'manager.textPlaceholder': 'What the chip inserts, e.g. Commit the changes and push to the remote',
+        'manager.icon': 'Chip icon',
+        'manager.iconNone': 'No icon',
+        'manager.iconHint': 'The icon only changes how the chip looks: built-in icons follow the theme, and a pasted emoji works too. With an icon the chip shows just the icon — the full text stays in the tooltip.',
+        'manager.iconEmojiPlaceholder': 'Paste one emoji',
         'manager.newPhrase': 'New phrase',
         'manager.empty': 'The list is empty. Add one phrase to start.',
         'manager.savedHint': 'Changes save automatically and apply immediately.',
@@ -228,7 +276,7 @@ window.__ModuleLoader__.load({
       },
       es: {
         'section.title': 'Frases rápidas',
-        'section.description': 'Una fila de botones con frases junto al campo de texto. El botón muestra el nombre visible, mientras que el texto que se envía se edita por separado. Las opciones de abajo deciden dónde aparece la fila, qué ocurre al pulsar y cuándo se pliega.',
+        'section.description': 'Una fila de botones con frases junto al campo de texto. El botón muestra el nombre visible y su icono, mientras que el texto que se envía se edita por separado. Las opciones de abajo deciden dónde aparece la fila, qué ocurre al pulsar y qué forma tiene.',
         'dock.manage': 'Gestionar',
         'dock.openFailed': 'Gestiona las frases en Ajustes → Frases rápidas',
         'dock.tooltip': 'Insertar en el campo de texto',
@@ -263,14 +311,23 @@ window.__ModuleLoader__.load({
         'manager.rowModeFull': 'Mostrar la fila completa',
         'manager.rowModePill': 'Plegar en una píldora',
         'manager.rowModeHidden': 'Ocultar por completo',
-        'manager.rowModeHint': 'Controla la forma de la fila: «Plegar en una píldora» deja una pequeña píldora que se puede desplegar, mientras que «Ocultar por completo» elimina toda la fila, incluida la píldora. La opción siguiente decide si un borrador la pliega automáticamente.',
-        'manager.rowModeHintOff': 'La fila está completamente oculta: no se muestra ningún botón ni píldora. Vuelve a «Mostrar la fila completa» o «Plegar en una píldora» para restaurarla, sin necesidad de reiniciar.',
+
+        'manager.border': 'Borde',
+
+        'manager.borderHint': 'Quita el contorno de la fila. Con «Sin borde» los botones se distinguen por su relleno, los segmentos de un grupo se separan con una línea fina y el anillo de foco del teclado sigue visible.',
+
+        'manager.borderLine': 'Con borde',
+
+        'manager.borderNone': 'Sin borde',
+        'manager.rowModeGroup': 'Grupo de botones',
+        'manager.rowModeHint': 'Controla la forma de la fila: «Grupo de botones» une las frases en una sola tira de botones que comparten los bordes, más ordenada y con menos espacio horizontal; «Plegar en una píldora» deja una pequeña píldora que se puede desplegar, mientras que «Ocultar por completo» elimina toda la fila, incluida la píldora. La opción siguiente decide si un borrador la pliega automáticamente.',
+        'manager.rowModeHintOff': 'La fila está completamente oculta: no se muestra ningún botón ni píldora. Vuelve a «Mostrar la fila completa», «Grupo de botones» o «Plegar en una píldora» para restaurarla, sin necesidad de reiniciar.',
         'manager.rowHiddenBadge': 'Fila oculta',
         'manager.manageEntry': 'Acceso de gestión',
         'manager.manageText': 'Botón de texto',
         'manager.manageIcon': 'Icono de engranaje',
         'manager.manageHidden': 'Sin acceso',
-        'manager.manageHint': 'El botón «Gestionar» al final de la fila puede seguir siendo texto, convertirse en un engranaje o no mostrarse; al ocultarlo, solo se puede acceder desde Ajustes → Frases rápidas.',
+        'manager.manageHint': 'El acceso «Gestionar» al final de la fila se puede mostrar u ocultar: «Botón de texto» y «Engranaje» hoy se ven igual — ambos dibujan el mismo engranaje; al ocultarlo solo se llega desde Ajustes → Frases rápidas.',
         'manager.autoHide': 'Cuando el campo tiene texto',
         'manager.autoHideFold': 'Plegar automáticamente',
         'manager.autoHideKeep': 'Mantener visible',
@@ -282,6 +339,10 @@ window.__ModuleLoader__.load({
         'manager.text': 'Texto enviado',
         'manager.labelPlaceholder': 'Texto del botón, p. ej. Confirmar',
         'manager.textPlaceholder': 'Lo que inserta el botón, p. ej. Confirmar los cambios y enviarlos al remoto',
+        'manager.icon': 'Icono del botón',
+        'manager.iconNone': 'Sin icono',
+        'manager.iconHint': 'El icono solo cambia el aspecto del botón: los iconos integrados siguen el tema y también puedes pegar un emoji. Con icono, el botón muestra solo el icono; el texto completo sigue en la información emergente.',
+        'manager.iconEmojiPlaceholder': 'Pega un emoji',
         'manager.newPhrase': 'Nueva frase',
         'manager.empty': 'La lista está vacía. Añade una frase para empezar.',
         'manager.savedHint': 'Los cambios se guardan automáticamente y se aplican al instante.',
@@ -299,7 +360,7 @@ window.__ModuleLoader__.load({
       },
       fr: {
         'section.title': 'Phrases rapides',
-        'section.description': 'Une rangée de boutons de phrases à côté du champ de saisie. Le bouton affiche le nom choisi, tandis que le texte envoyé se modifie séparément. Les options ci-dessous déterminent où se trouve la rangée, ce que fait un clic et quand elle se replie.',
+        'section.description': 'Une rangée de boutons de phrases à côté du champ de saisie. Le bouton affiche le nom choisi et son icône, tandis que le texte envoyé se modifie séparément. Les options ci-dessous déterminent où se trouve la rangée, ce que fait un clic et quelle forme elle prend.',
         'dock.manage': 'Gérer',
         'dock.openFailed': 'Gérez-les dans Paramètres → Phrases rapides',
         'dock.tooltip': 'Insérer dans le champ de saisie',
@@ -334,14 +395,23 @@ window.__ModuleLoader__.load({
         'manager.rowModeFull': 'Afficher toute la rangée',
         'manager.rowModePill': 'Replier en pastille',
         'manager.rowModeHidden': 'Masquer complètement',
-        'manager.rowModeHint': 'Contrôle l’apparence de la rangée : « Replier en pastille » ne laisse qu’une petite pastille dépliable, tandis que « Masquer complètement » supprime toute la rangée, pastille comprise. L’option ci-dessous décide si un brouillon la replie automatiquement.',
-        'manager.rowModeHintOff': 'La rangée est complètement masquée : aucun bouton ni pastille ne s’affiche. Revenez à « Afficher toute la rangée » ou « Replier en pastille » pour la rétablir, sans redémarrer.',
+
+        'manager.border': 'Bordure',
+
+        'manager.borderHint': 'Retire le contour de la rangée. Avec « Sans bordure », les boutons se distinguent par leur fond, les segments d’un groupe sont séparés par un filet fin, et l’anneau de focus clavier reste visible.',
+
+        'manager.borderLine': 'Avec bordure',
+
+        'manager.borderNone': 'Sans bordure',
+        'manager.rowModeGroup': 'Groupe de boutons',
+        'manager.rowModeHint': 'Contrôle l’apparence de la rangée : « Groupe de boutons » réunit les phrases en une seule bande de boutons aux bordures partagées, plus lisible et plus économe en largeur ; « Replier en pastille » ne laisse qu’une petite pastille dépliable, tandis que « Masquer complètement » supprime toute la rangée, pastille comprise. L’option ci-dessous décide si un brouillon la replie automatiquement.',
+        'manager.rowModeHintOff': 'La rangée est complètement masquée : aucun bouton ni pastille ne s’affiche. Revenez à « Afficher toute la rangée », « Groupe de boutons » ou « Replier en pastille » pour la rétablir, sans redémarrer.',
         'manager.rowHiddenBadge': 'Rangée masquée',
         'manager.manageEntry': 'Accès à la gestion',
         'manager.manageText': 'Bouton texte',
         'manager.manageIcon': 'Icône engrenage',
         'manager.manageHidden': 'Masqué',
-        'manager.manageHint': 'Le bouton « Gérer » en fin de rangée peut rester du texte, devenir un engrenage ou disparaître ; une fois masqué, il n’est accessible que via Paramètres → Phrases rapides.',
+        'manager.manageHint': 'L’entrée « Gérer » en fin de rangée peut être affichée ou masquée : « Bouton texte » et « Engrenage » se ressemblent aujourd’hui — les deux affichent le même engrenage ; une fois masquée, elle n’est accessible que via Paramètres → Phrases rapides.',
         'manager.autoHide': 'Quand le champ contient du texte',
         'manager.autoHideFold': 'Replier automatiquement',
         'manager.autoHideKeep': 'Garder visible',
@@ -353,6 +423,10 @@ window.__ModuleLoader__.load({
         'manager.text': 'Texte envoyé',
         'manager.labelPlaceholder': 'Texte du bouton, ex. : Valider',
         'manager.textPlaceholder': 'Ce que le bouton insère, ex. : Valider les modifications et pousser vers le dépôt distant',
+        'manager.icon': 'Icône du bouton',
+        'manager.iconNone': 'Aucune icône',
+        'manager.iconHint': 'L’icône ne change que l’apparence du bouton : les icônes intégrées suivent le thème et un emoji collé fonctionne aussi. Avec une icône, le bouton n’affiche que l’icône ; le texte complet reste dans l’infobulle.',
+        'manager.iconEmojiPlaceholder': 'Coller un emoji',
         'manager.newPhrase': 'Nouvelle phrase',
         'manager.empty': 'La liste est vide. Ajoutez une phrase pour commencer.',
         'manager.savedHint': 'Les modifications sont enregistrées et appliquées immédiatement.',
@@ -370,7 +444,7 @@ window.__ModuleLoader__.load({
       },
       de: {
         'section.title': 'Schnellphrasen',
-        'section.description': 'Eine Reihe von Phrasen-Schaltflächen neben dem Eingabefeld. Die Schaltfläche zeigt den Anzeigenamen, der gesendete Text wird getrennt bearbeitet. Die Optionen unten legen fest, wo die Reihe sitzt, was ein Klick bewirkt und wann sie sich einklappt.',
+        'section.description': 'Eine Reihe von Phrasen-Schaltflächen neben dem Eingabefeld. Die Schaltfläche zeigt den Anzeigenamen und ihr Symbol, der gesendete Text wird getrennt bearbeitet. Die Optionen unten legen fest, wo die Reihe sitzt, was ein Klick bewirkt und welche Form sie hat.',
         'dock.manage': 'Verwalten',
         'dock.openFailed': 'In Einstellungen → Schnellphrasen verwalten',
         'dock.tooltip': 'In das Eingabefeld einfügen',
@@ -405,14 +479,23 @@ window.__ModuleLoader__.load({
         'manager.rowModeFull': 'Ganze Reihe anzeigen',
         'manager.rowModePill': 'Zu einer Pille einklappen',
         'manager.rowModeHidden': 'Vollständig ausblenden',
-        'manager.rowModeHint': 'Steuert die Form der Reihe: „Zu einer Pille einklappen“ lässt nur eine kleine ausklappbare Pille übrig, „Vollständig ausblenden“ entfernt die ganze Reihe samt Pille. Die Option darunter bestimmt, ob ein Entwurf sie automatisch einklappt.',
-        'manager.rowModeHintOff': 'Die Reihe ist vollständig ausgeblendet: Es wird weder eine Schaltfläche noch eine Pille angezeigt. Wechseln Sie zurück zu „Ganze Reihe anzeigen“ oder „Zu einer Pille einklappen“, ohne neu zu starten.',
+
+        'manager.border': 'Rahmen',
+
+        'manager.borderHint': 'Entfernt den Rahmen der Zeile. Mit „Ohne Rahmen“ unterscheiden sich die Schaltflächen durch ihre Füllung, Segmente einer Gruppe werden durch eine feine Linie getrennt, und der Tastatur-Fokusrahmen bleibt sichtbar.',
+
+        'manager.borderLine': 'Mit Rahmen',
+
+        'manager.borderNone': 'Ohne Rahmen',
+        'manager.rowModeGroup': 'Schaltflächengruppe',
+        'manager.rowModeHint': 'Steuert die Form der Reihe: „Schaltflächengruppe“ verbindet die Phrasen zu einem durchgehenden Streifen mit gemeinsamen Rändern – übersichtlicher und sparsamer in der Breite; „Zu einer Pille einklappen“ lässt nur eine kleine ausklappbare Pille übrig, „Vollständig ausblenden“ entfernt die ganze Reihe samt Pille. Die Option darunter bestimmt, ob ein Entwurf sie automatisch einklappt.',
+        'manager.rowModeHintOff': 'Die Reihe ist vollständig ausgeblendet: Es wird weder eine Schaltfläche noch eine Pille angezeigt. Wechseln Sie zurück zu „Ganze Reihe anzeigen“, „Schaltflächengruppe“ oder „Zu einer Pille einklappen“, ohne neu zu starten.',
         'manager.rowHiddenBadge': 'Reihe ausgeblendet',
         'manager.manageEntry': 'Verwaltungszugang',
         'manager.manageText': 'Textschaltfläche',
         'manager.manageIcon': 'Zahnrad-Symbol',
         'manager.manageHidden': 'Ausgeblendet',
-        'manager.manageHint': 'Die Schaltfläche „Verwalten“ am Ende der Reihe kann als Text bleiben, zu einem Zahnrad werden oder ganz entfallen; ausgeblendet ist sie nur noch unter Einstellungen → Schnellphrasen erreichbar.',
+        'manager.manageHint': 'Der Zugang „Verwalten“ am Ende der Reihe lässt sich anzeigen oder ausblenden: „Textschaltfläche“ und „Zahnrad-Symbol“ sehen derzeit gleich aus – beide zeigen dasselbe Zahnrad; ausgeblendet ist er nur unter Einstellungen → Schnellphrasen erreichbar.',
         'manager.autoHide': 'Wenn das Eingabefeld Text enthält',
         'manager.autoHideFold': 'Automatisch einklappen',
         'manager.autoHideKeep': 'Sichtbar lassen',
@@ -424,6 +507,10 @@ window.__ModuleLoader__.load({
         'manager.text': 'Gesendeter Text',
         'manager.labelPlaceholder': 'Beschriftung der Schaltfläche, z. B. Absenden',
         'manager.textPlaceholder': 'Was die Schaltfläche einfügt, z. B. Änderungen committen und zum Remote pushen',
+        'manager.icon': 'Symbol der Schaltfläche',
+        'manager.iconNone': 'Kein Symbol',
+        'manager.iconHint': 'Das Symbol ändert nur das Aussehen: Eingebaute Symbole folgen dem Theme, ein eingefügtes Emoji funktioniert ebenfalls. Mit Symbol zeigt die Schaltfläche nur das Symbol – der volle Text bleibt im Tooltip.',
+        'manager.iconEmojiPlaceholder': 'Emoji einfügen',
         'manager.newPhrase': 'Neue Phrase',
         'manager.empty': 'Die Liste ist leer. Fügen Sie eine Phrase hinzu.',
         'manager.savedHint': 'Änderungen werden automatisch gespeichert und sofort übernommen.',
@@ -441,7 +528,7 @@ window.__ModuleLoader__.load({
       },
       ru: {
         'section.title': 'Быстрые фразы',
-        'section.description': 'Ряд кнопок с фразами рядом с полем ввода. На кнопке показан её заголовок, а отправляемый текст редактируется отдельно. Настройки ниже определяют, где находится ряд, что происходит по нажатию и когда он сворачивается.',
+        'section.description': 'Ряд кнопок с фразами рядом с полем ввода. На кнопке показаны её заголовок и значок, а отправляемый текст редактируется отдельно. Настройки ниже определяют, где находится ряд, что происходит по нажатию и какой вид он принимает.',
         'dock.manage': 'Управление',
         'dock.openFailed': 'Управляйте фразами в «Настройки → Быстрые фразы»',
         'dock.tooltip': 'Вставить в поле ввода',
@@ -476,14 +563,23 @@ window.__ModuleLoader__.load({
         'manager.rowModeFull': 'Показывать весь ряд',
         'manager.rowModePill': 'Свернуть в пилюлю',
         'manager.rowModeHidden': 'Скрыть полностью',
-        'manager.rowModeHint': 'Задаёт вид ряда: «Свернуть в пилюлю» оставляет одну небольшую раскрывающуюся пилюлю, а «Скрыть полностью» убирает весь ряд вместе с ней. Настройка ниже решает, сворачивать ли ряд автоматически при наличии черновика.',
-        'manager.rowModeHintOff': 'Ряд полностью скрыт: кнопки и пилюля не отображаются. Верните «Показывать весь ряд» или «Свернуть в пилюлю», чтобы восстановить его без перезапуска.',
+
+        'manager.border': 'Рамка',
+
+        'manager.borderHint': 'Убирает обводку у ряда. При выборе «Без рамки» кнопки различаются по фону, сегменты группы разделяются тонкой линией, а кольцо фокуса клавиатуры остаётся видимым.',
+
+        'manager.borderLine': 'С рамкой',
+
+        'manager.borderNone': 'Без рамки',
+        'manager.rowModeGroup': 'Группа кнопок',
+        'manager.rowModeHint': 'Задаёт вид ряда: «Группа кнопок» соединяет фразы в одну полосу кнопок с общими границами — читается чище и занимает меньше ширины; «Свернуть в пилюлю» оставляет одну небольшую раскрывающуюся пилюлю, а «Скрыть полностью» убирает весь ряд вместе с ней. Настройка ниже решает, сворачивать ли ряд автоматически при наличии черновика.',
+        'manager.rowModeHintOff': 'Ряд полностью скрыт: кнопки и пилюля не отображаются. Верните «Показывать весь ряд», «Группа кнопок» или «Свернуть в пилюлю», чтобы восстановить его без перезапуска.',
         'manager.rowHiddenBadge': 'Ряд скрыт',
         'manager.manageEntry': 'Доступ к управлению',
         'manager.manageText': 'Текстовая кнопка',
         'manager.manageIcon': 'Значок шестерни',
         'manager.manageHidden': 'Скрыт',
-        'manager.manageHint': 'Кнопка «Управление» в конце ряда может остаться текстом, стать значком шестерни или исчезнуть; если её скрыть, попасть в управление можно только через «Настройки → Быстрые фразы».',
+        'manager.manageHint': 'Кнопку «Управление» в конце ряда можно показывать или скрывать: «Текстовая кнопка» и «Значок шестерни» сейчас выглядят одинаково — обе рисуют одну шестерню; если скрыть, попасть в управление можно только через «Настройки → Быстрые фразы».',
         'manager.autoHide': 'Когда в поле есть текст',
         'manager.autoHideFold': 'Сворачивать автоматически',
         'manager.autoHideKeep': 'Оставлять видимым',
@@ -495,6 +591,10 @@ window.__ModuleLoader__.load({
         'manager.text': 'Отправляемый текст',
         'manager.labelPlaceholder': 'Текст на кнопке, например: Отправить',
         'manager.textPlaceholder': 'Что вставляет кнопка, например: Закоммитить изменения и запушить в удалённый репозиторий',
+        'manager.icon': 'Значок кнопки',
+        'manager.iconNone': 'Без значка',
+        'manager.iconHint': 'Значок влияет только на внешний вид: встроенные значки следуют теме, а вставленный эмодзи тоже работает. Со значком кнопка показывает только его — полный текст остаётся в подсказке.',
+        'manager.iconEmojiPlaceholder': 'Вставьте один эмодзи',
         'manager.newPhrase': 'Новая фраза',
         'manager.empty': 'Список пуст. Добавьте фразу, чтобы начать.',
         'manager.savedHint': 'Изменения сохраняются автоматически и применяются сразу.',
@@ -512,7 +612,7 @@ window.__ModuleLoader__.load({
       },
       pt: {
         'section.title': 'Frases rápidas',
-        'section.description': 'Uma linha de botões de frases junto ao campo de texto. O botão mostra o nome de exibição, enquanto o texto enviado é editado separadamente. As opções abaixo decidem onde a linha aparece, o que acontece ao clicar e quando ela recolhe.',
+        'section.description': 'Uma linha de botões de frases junto ao campo de texto. O botão mostra o nome de exibição e o ícone, enquanto o texto enviado é editado separadamente. As opções abaixo decidem onde a linha aparece, o que acontece ao clicar e qual forma ela tem.',
         'dock.manage': 'Gerenciar',
         'dock.openFailed': 'Gerencie em Configurações → Frases rápidas',
         'dock.tooltip': 'Inserir no campo de texto',
@@ -547,14 +647,23 @@ window.__ModuleLoader__.load({
         'manager.rowModeFull': 'Mostrar a linha completa',
         'manager.rowModePill': 'Recolher em pílula',
         'manager.rowModeHidden': 'Ocultar completamente',
-        'manager.rowModeHint': 'Controla a forma da linha: «Recolher em pílula» deixa apenas uma pequena pílula expansível, enquanto «Ocultar completamente» remove toda a linha, inclusive a pílula. A opção abaixo decide se um rascunho a recolhe automaticamente.',
-        'manager.rowModeHintOff': 'A linha está completamente oculta: nenhum botão ou pílula aparece. Volte para «Mostrar a linha completa» ou «Recolher em pílula» para restaurá-la, sem reiniciar.',
+
+        'manager.border': 'Borda',
+
+        'manager.borderHint': 'Remove o contorno da linha. Com «Sem borda», os botões se distinguem pelo preenchimento, os segmentos de um grupo são separados por uma linha fina e o anel de foco do teclado continua visível.',
+
+        'manager.borderLine': 'Com borda',
+
+        'manager.borderNone': 'Sem borda',
+        'manager.rowModeGroup': 'Grupo de botões',
+        'manager.rowModeHint': 'Controla a forma da linha: «Grupo de botões» une as frases numa única faixa de botões com bordas compartilhadas, mais limpa e com menos largura; «Recolher em pílula» deixa apenas uma pequena pílula expansível, enquanto «Ocultar completamente» remove toda a linha, inclusive a pílula. A opção abaixo decide se um rascunho a recolhe automaticamente.',
+        'manager.rowModeHintOff': 'A linha está completamente oculta: nenhum botão ou pílula aparece. Volte para «Mostrar a linha completa», «Grupo de botões» ou «Recolher em pílula» para restaurá-la, sem reiniciar.',
         'manager.rowHiddenBadge': 'Linha oculta',
         'manager.manageEntry': 'Acesso à gestão',
         'manager.manageText': 'Botão de texto',
         'manager.manageIcon': 'Ícone de engrenagem',
         'manager.manageHidden': 'Oculto',
-        'manager.manageHint': 'O botão «Gerenciar» no fim da linha pode continuar como texto, virar uma engrenagem ou ser omitido; uma vez oculto, só é acessível em Configurações → Frases rápidas.',
+        'manager.manageHint': 'O acesso «Gerenciar» no fim da linha pode ser exibido ou ocultado: «Botão de texto» e «Engrenagem» hoje têm a mesma aparência — ambos desenham a mesma engrenagem; uma vez oculto, só é acessível em Configurações → Frases rápidas.',
         'manager.autoHide': 'Quando o campo tem texto',
         'manager.autoHideFold': 'Recolher automaticamente',
         'manager.autoHideKeep': 'Manter visível',
@@ -566,6 +675,10 @@ window.__ModuleLoader__.load({
         'manager.text': 'Texto enviado',
         'manager.labelPlaceholder': 'Texto do botão, ex.: Enviar',
         'manager.textPlaceholder': 'O que o botão insere, ex.: Fazer commit das alterações e enviar ao remoto',
+        'manager.icon': 'Ícone do botão',
+        'manager.iconNone': 'Sem ícone',
+        'manager.iconHint': 'O ícone só muda a aparência do botão: os ícones integrados seguem o tema e um emoji colado também funciona. Com ícone, o botão mostra apenas o ícone; o texto completo continua na dica.',
+        'manager.iconEmojiPlaceholder': 'Cole um emoji',
         'manager.newPhrase': 'Nova frase',
         'manager.empty': 'A lista está vazia. Adicione uma frase para começar.',
         'manager.savedHint': 'As alterações são salvas automaticamente e entram em vigor na hora.',
@@ -607,7 +720,15 @@ window.__ModuleLoader__.load({
       var text = typeof item.text === 'string' ? item.text : ''
       if (label === '' && text === '') return null
       var id = typeof item.id === 'string' && item.id !== '' ? item.id : 'p' + index
-      return { id: id, label: label, text: text, hidden: item.hidden === true }
+      // `icon` is a built-in icon name or one emoji/pictograph; old records
+      // predate it and simply carry an empty string (text-only chip).
+      return {
+        id: id,
+        label: label,
+        text: text,
+        icon: typeof item.icon === 'string' ? item.icon : '',
+        hidden: item.hidden === true,
+      }
     }
 
     function readStorage() {
@@ -648,7 +769,7 @@ window.__ModuleLoader__.load({
 
     function seededPhrases(t) {
       return DEFAULT_SPECS.map(function (spec) {
-        return { id: spec.id, label: t(spec.label), text: t(spec.text), hidden: false }
+        return { id: spec.id, label: t(spec.label), text: t(spec.text), icon: '', hidden: false }
       })
     }
 
@@ -676,6 +797,9 @@ window.__ModuleLoader__.load({
         id: current.id,
         label: typeof patch.label === 'string' ? patch.label : current.label,
         text: typeof patch.text === 'string' ? patch.text : current.text,
+        // Rebuilt field by field, so the icon must be carried explicitly or a
+        // rename would silently drop it.
+        icon: typeof patch.icon === 'string' ? patch.icon : current.icon,
         hidden: typeof patch.hidden === 'boolean' ? patch.hidden : current.hidden === true,
       }
       replacePhrases(next)
@@ -684,7 +808,7 @@ window.__ModuleLoader__.load({
     function insertPhrase() {
       if (state === null) return null
       var id = uniqueId()
-      replacePhrases(state.concat([{ id: id, label: '', text: '', hidden: false }]))
+      replacePhrases(state.concat([{ id: id, label: '', text: '', icon: '', hidden: false }]))
       return id
     }
 
@@ -938,6 +1062,8 @@ window.__ModuleLoader__.load({
     var autoHideStore = makeEnumStore(AUTOHIDE_KEY, AUTO_HIDE_MODES, DEFAULT_AUTO_HIDE, 'auto-hide mode')
     var hiddenStore = makeEnumStore(HIDDEN_KEY, ['0', '1'], '0', 'row hidden state')
     var manageStore = makeEnumStore(MANAGE_KEY, MANAGE_MODES, DEFAULT_MANAGE, 'manage entry mode')
+    var rowStyleStore = makeEnumStore(ROW_STYLE_KEY, ROW_STYLES, DEFAULT_ROW_STYLE, 'row style')
+    var borderStore = makeEnumStore(BORDER_KEY, BORDER_MODES, DEFAULT_BORDER, 'chip border style')
 
     function useCollapsed() {
       return collapseStore.use() === '1'
@@ -973,17 +1099,42 @@ window.__ModuleLoader__.load({
       manageStore.set(value)
     }
 
-    /** Derives the settings dropdown value: hidden wins over a leftover fold. */
-    function rowModeOf(hidden, collapsed) {
+    /** `row` | `group`, default `row`. */
+    function useRowStyle() {
+      return rowStyleStore.use()
+    }
+
+    function setRowStyle(value) {
+      rowStyleStore.set(value)
+    }
+
+    /** `line` | `none`, default `line`. */
+    function useChipBorder() {
+      return borderStore.use()
+    }
+
+    function setChipBorder(value) {
+      borderStore.set(value)
+    }
+
+    /**
+     * Derives the settings dropdown value. Hidden wins over a leftover fold, a
+     * fold wins over the button-group style, and `group` only shows when the row
+     * is actually visible — otherwise the same dropdown would claim two states.
+     */
+    function rowModeOf(hidden, collapsed, style) {
       if (hidden) return 'hidden'
       if (collapsed) return 'pill'
+      if (style === 'group') return 'group'
       return 'full'
     }
 
     /**
-     * Writes the two existing keys instead of adding a third. `full` and `pill`
-     * clear the hidden flag first; `hidden` leaves the collapsed value alone so
-     * a folded row cannot reappear as a pill while it is hidden.
+     * Writes the stored toggles instead of adding a mode key. `full`, `group`
+     * and `pill` clear the hidden flag first; `group` and `full` also unfold,
+     * while every non-group mode resets the row style so the classic list comes
+     * back. `hidden` leaves the other values alone so a folded row cannot
+     * reappear as a pill while it is hidden.
      */
     function setRowMode(mode) {
       if (mode === 'hidden') {
@@ -993,11 +1144,19 @@ window.__ModuleLoader__.load({
       if (mode === 'pill') {
         setHidden(false)
         setCollapsed(true)
+        setRowStyle('row')
+        return
+      }
+      if (mode === 'group') {
+        setHidden(false)
+        setCollapsed(false)
+        setRowStyle('group')
         return
       }
       if (mode !== 'full') return
       setHidden(false)
       setCollapsed(false)
+      setRowStyle('row')
     }
 
     /* ------------------------------------------------------------------ *
@@ -1023,7 +1182,7 @@ window.__ModuleLoader__.load({
      * end. The first usable phrase chip is never dropped; with no phrase at
      * all both trailing controls stay reachable.
      *
-     * options: { phraseWidths, collapseWidth, manageWidth, manage, gap }
+     * options: { phraseWidths, collapseWidth, manageWidth, collapse, manage, gap, joined }
      * returns: { phraseCount, collapse, manage }
      */
     function fitRowToWidth(available, options) {
@@ -1031,10 +1190,16 @@ window.__ModuleLoader__.load({
       var widths = Array.isArray(opts.phraseWidths) ? opts.phraseWidths : []
       var gap = widthOf(opts.gap)
       if (gap === 0) gap = CHIP_GAP
+      // A joined (button-group) row has no internal gap between the phrase
+      // segments; they share borders instead. The trailing controls stay
+      // separate, so exactly one gap remains between the group and them.
+      var joined = opts.joined === true
       var collapseWidth = widthOf(opts.collapseWidth)
       var manageWidth = widthOf(opts.manageWidth)
+      // A segmented row has no collapse chip at all, so it must not reserve one.
+      var collapse = opts.collapse !== false
       var manage = opts.manage !== false
-      var plan = { phraseCount: widths.length, collapse: true, manage: manage }
+      var plan = { phraseCount: widths.length, collapse: collapse, manage: manage }
       var px = finitePx(available)
 
       if (px === null || px <= 0 || widths.length === 0) return plan
@@ -1048,7 +1213,12 @@ window.__ModuleLoader__.load({
         }
         if (candidate.collapse) { total += collapseWidth; count += 1 }
         if (candidate.manage) { total += manageWidth; count += 1 }
-        if (count > 1) total += gap * (count - 1)
+        if (count > 1) {
+          // Joined phrases are one flex child, so only the boundaries around
+          // the group survive; a plain row keeps a gap between every chip.
+          var boxes = joined && candidate.phraseCount > 0 ? count - candidate.phraseCount + 1 : count
+          total += gap * (boxes - 1)
+        }
         return total
       }
 
@@ -1147,6 +1317,29 @@ window.__ModuleLoader__.load({
       '.dqp-chip-icon:active svg{transform:scale(.9)}' +
       '.dqp-dock-tool .dqp-chip-icon,.dqp-dock-tool .dqp-chip-manage-icon{width:22px;height:22px}' +
       '.dqp-chip-icon svg,.dqp-dock-tool .dqp-chip-icon svg{transition:transform .12s ease}' +
+      // Segmented (button-group) row: one contiguous control. The group is a
+      // single flex child so the row keeps exactly one gap before the trailing
+      // controls; segments cancel the gap with a -.5px overlap, which also
+      // collapses the doubled hairline between neighbours into one border.
+      '.dqp-group{display:inline-flex;align-items:stretch;gap:0;flex:0 0 auto;min-width:0}' +
+      '.dqp-group .dqp-chip{border-radius:0;margin-left:-.5px}' +
+      '.dqp-group .dqp-chip:first-child{margin-left:0;border-top-left-radius:999px;border-bottom-left-radius:999px}' +
+      '.dqp-group .dqp-chip:last-child{border-top-right-radius:999px;border-bottom-right-radius:999px}' +
+      '.dqp-group .dqp-chip:only-child{border-radius:999px}' +
+      '.dqp-group .dqp-chip:hover,.dqp-group .dqp-chip:focus-visible{position:relative;z-index:1}' +
+      '.dqp-group .dqp-seg-icon{justify-content:center;width:26px;padding:0;gap:0}' +
+      '.dqp-dock-tool .dqp-group .dqp-seg-icon{width:22px}' +
+      '.dqp-group .dqp-chip-collapse,.dqp-group .dqp-chip-manage{border-style:solid;background:transparent;width:26px;padding:0;gap:0;justify-content:center}' +
+      '.dqp-dock-tool .dqp-group .dqp-chip-collapse,.dqp-dock-tool .dqp-group .dqp-chip-manage{width:22px}' +
+      // Flat (no-border) look: driven by a container class so every visible mode
+      // (full row, button group, folded pill) can opt out of outlines while keeping
+      // the keyboard focus ring intact for :focus-visible.
+      '.dqp-flat .dqp-chip{border-color:transparent}' +
+      '.dqp-flat .dqp-chip-manage,.dqp-flat .dqp-chip-collapse,.dqp-flat .dqp-pill{border-color:transparent;background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.06))}' +
+      '.dqp-flat .dqp-group .dqp-chip-manage,.dqp-flat .dqp-group .dqp-chip-collapse{background:transparent}' +
+      '.dqp-flat .dqp-group .dqp-chip{margin-left:0}' +
+      '.dqp-flat .dqp-group .dqp-chip:not(:last-child){box-shadow:inset -1px 0 0 var(--dsw-alias-border-l2,#494949)}' +
+      '.dqp-emoji{display:block;font-size:13px;line-height:1;font-family:var(--dsw-font-family-emoji,inherit)}' +
       '.dqp-hint{color:var(--dsw-alias-state-warn-primary,#e0a33a);white-space:nowrap}'
 
     var MANAGER_CSS =
@@ -1282,7 +1475,50 @@ window.__ModuleLoader__.load({
       'background:var(--dsw-alias-bg-layer-1,rgba(255,255,255,.04));color:var(--dsw-alias-label-secondary,#b9b9b9);' +
       'overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
       '.dqp-preview-empty{opacity:.55}' +
+      '.dqp-flat.dqp-preview{border-color:transparent}' +
       '.dqp-meta-grow{flex:1 1 auto}' +
+      /* Icon slot and picker. The slot wears the chip's own face so the row
+         previews what the dock will actually show; the picker is a quiet inset
+         panel: a grid of built-in glyphs above one free-text emoji field. */
+      '.dqp-preview-mark{gap:5px}' +
+      '.dqp-preview-mark svg,.dqp-slot svg{display:block;flex:0 0 auto}' +
+      /* The slot deliberately does not wear .dqp-icon: it opens a picker instead
+         of acting on the phrase, so it keeps its own, quieter frame. */
+      '.dqp-slot{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;' +
+      'width:28px;height:28px;padding:0;border:.5px solid var(--dsw-alias-border-l2,#494949);' +
+      'border-radius:var(--dsw-radius-sm,8px);background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.03));' +
+      'color:var(--dsw-alias-label-secondary,#b9b9b9);font:inherit;font-size:12px;line-height:1;cursor:pointer;' +
+      'transition:background-color .14s ease,color .14s ease,border-color .14s ease}' +
+      '.dqp-slot:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.08));' +
+      'color:var(--dsw-alias-label-primary,#eee)}' +
+      '.dqp-slot:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-brand-primary,#4c6fff));outline-offset:1px}' +
+      '.dqp-slot-empty{font-size:15px;line-height:1;color:var(--dsw-alias-label-caption,#7d7d7d)}' +
+      '.dqp-slot-open{border-color:var(--dsw-alias-brand-primary,#4c6fff);' +
+      'color:var(--dsw-alias-brand-text,var(--dsw-alias-brand-primary,#4c6fff))}' +
+      '.dqp-icon-pop{display:flex;flex-direction:column;gap:8px;padding:9px 10px;min-width:0;' +
+      'border:.5px solid var(--dsw-alias-border-l2,#494949);border-radius:var(--dsw-radius-sm,8px);' +
+      'background:var(--dsw-alias-bg-layer-1,rgba(255,255,255,.02))}' +
+      '.dqp-icon-grid{display:flex;flex-wrap:wrap;gap:4px}' +
+      '.dqp-icon-choice{display:inline-flex;align-items:center;justify-content:center;' +
+      'flex:0 0 auto;width:28px;height:28px;padding:0;border:.5px solid transparent;border-radius:5px;' +
+      'background:transparent;color:var(--dsw-alias-label-secondary,#b9b9b9);font:inherit;cursor:pointer;' +
+      'transition:background-color .14s ease,color .14s ease,border-color .14s ease}' +
+      '.dqp-icon-choice:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.08));' +
+      'color:var(--dsw-alias-label-primary,#eee)}' +
+      '.dqp-icon-choice:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-brand-primary,#4c6fff));outline-offset:1px}' +
+      '.dqp-icon-choice-on{border-color:var(--dsw-alias-brand-primary,#4c6fff);' +
+      'color:var(--dsw-alias-brand-text,var(--dsw-alias-brand-primary,#4c6fff))}' +
+      '.dqp-icon-pop-foot{display:flex;align-items:center;gap:8px;min-width:0}' +
+      '.dqp-icon-emoji{flex:1 1 auto;min-width:0;font-size:14px;line-height:22px}' +
+      '.dqp-icon-clear{flex:0 0 auto;padding:6px 10px;border:.5px solid var(--dsw-alias-border-l2,#494949);' +
+      'border-radius:5px;background:transparent;color:var(--dsw-alias-label-secondary,#b9b9b9);' +
+      'font:inherit;font-size:11px;line-height:1;cursor:pointer;' +
+      'transition:background-color .14s ease,color .14s ease}' +
+      '.dqp-icon-clear:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.08));' +
+      'color:var(--dsw-alias-label-primary,#eee)}' +
+      '.dqp-icon-clear:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-brand-primary,#4c6fff));outline-offset:1px}' +
+      '.dqp-icon-hint{margin:0;font-size:10px;line-height:15px;' +
+      'color:var(--dsw-alias-label-caption,#7d7d7d);overflow-wrap:anywhere}' +
       /* Empty state: a quiet inset panel with a measured, centred message. */
       '.dqp-empty{padding:40px 20px;text-align:center;font-size:12px;line-height:20px;' +
       'color:var(--dsw-alias-label-tertiary,#9a9a9a);border:.5px dashed var(--dsw-alias-border-l2,#494949);' +
@@ -1352,6 +1588,12 @@ window.__ModuleLoader__.load({
       'white-space:normal;overflow-wrap:anywhere}' +
       '.dqp-meta-grow{flex:1 1 4px;min-width:4px}' +
       '.dqp-row-meta>span:last-child{flex:0 0 auto;white-space:nowrap}' +
+      '.dqp-preview-mark{gap:6px;align-items:center}' +
+      '.dqp-slot{width:36px;height:36px}' +
+      '.dqp-icon-pop{padding:10px}' +
+      '.dqp-icon-choice{width:36px;height:36px}' +
+      '.dqp-icon-pop-foot{flex-wrap:wrap;gap:6px}' +
+      '.dqp-icon-clear{min-height:36px;padding:0 12px;font-size:12px}' +
       '.dqp-foot,.dqp-star{line-height:17px;overflow-wrap:anywhere}' +
       '.dqp-star-link{min-height:36px;padding:6px 10px}' +
       '}'
@@ -1406,6 +1648,52 @@ window.__ModuleLoader__.load({
         name === 'manage' ? h('circle', { cx: 12, cy: 12, r: 3, stroke: 'currentColor', strokeWidth: 1.6 }) : null)
     }
 
+    /**
+     * Built-in phrase glyphs. Same 24px grid, same hairline stroke as dockIcon,
+     * so a phrase icon and a dock control never look like two families. `id` is
+     * the value a phrase stores in its `icon` field; a hand-typed emoji is
+     * stored as the character itself and never collides with these ASCII ids.
+     */
+    var PHRASE_ICONS = [
+      { id: 'bolt', d: 'M13 2 5 13h5l-1 9 8-11h-5l1-9Z' },
+      { id: 'check', d: 'm4 12.5 5.2 5.2L20 6.8' },
+      { id: 'rocket', d: 'M9.4 14.6 5 19m4.4-4.4 3.1 3.1c3.6-1.4 7.1-4.2 9.5-7.6-.7-2.8-2.4-5.2-5-6.4-3.5 3.9-6.2 7.4-7.6 10.9Zm4.4-4.4a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4Z' },
+      { id: 'bug', d: 'M8.5 8h7v5.5a3.5 3.5 0 0 1-7 0V8Z M8.5 10.5H5 M15.5 10.5H19 M9 14l-2.5 2 M15 14l2.5 2 M12 8V4.5 M9.6 5.5 8 4 M14.4 5.5 16 4' },
+      { id: 'book', d: 'M4 5.5h5.5A2.5 2.5 0 0 1 12 8v11a2.5 2.5 0 0 0-2.5-2.5H4v-11Zm16 0h-5.5A2.5 2.5 0 0 0 12 8v11a2.5 2.5 0 0 1 2.5-2.5H20v-11Z' },
+      { id: 'code', d: 'm9 8-4 4 4 4 M15 8l4 4-4 4' },
+      { id: 'terminal', d: 'M4 5h16v14H4V5Z m3.5 5 2.5 2.5L7 15 m4.5.5h5' },
+      { id: 'git', d: 'M7 2.6a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM7 6.6v8.2M7 18.6a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM17 6.4a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM17 10.4v2a3 3 0 0 1-3 3H7' },
+      { id: 'search', d: 'M10.8 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm5 12 4.7 4.7' },
+      { id: 'sparkle', d: 'M12 3.5 13.8 9l5.5 1.8-5.5 1.8L12 18l-1.8-5.4L4.7 10.8 10.2 9 12 3.5Z' },
+      { id: 'wrench', d: 'M20.4 5.3a5 5 0 0 1-6.5 6.5L6 19.7 4.3 18l7.9-7.9a5 5 0 0 1 6.5-6.5l-2.8 2.8 1.7 1.7 2.8-2.8Z' },
+      { id: 'flag', d: 'M6 21V3.5h10.4l-1.9 4.2 1.9 4.3H6' }
+    ]
+
+    /** Built-in glyph by id; null for an emoji (or anything outside the set). */
+    function phraseIcon(name) {
+      for (var i = 0; i < PHRASE_ICONS.length; i += 1) {
+        if (PHRASE_ICONS[i].id !== name) continue
+        return h('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true },
+          h('path', {
+            d: PHRASE_ICONS[i].d,
+            stroke: 'currentColor',
+            strokeWidth: 1.6,
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+          }))
+      }
+      return null
+    }
+
+    /** Whatever a phrase stores in `icon`: a built-in glyph, else one typed char. */
+    function phraseMark(phrase) {
+      var icon = phrase !== null && phrase !== undefined && typeof phrase.icon === 'string' ? phrase.icon : ''
+      if (icon === '') return null
+      var svg = phraseIcon(icon)
+      if (svg !== null) return svg
+      return h('span', { className: 'dqp-emoji', 'aria-hidden': true }, icon)
+    }
+
     /** Narrow selectors so the row only re-renders when these two change. */
     function draftOf(state) {
       return state === null || state === undefined || typeof state.draft !== 'string' ? '' : state.draft
@@ -1436,6 +1724,7 @@ window.__ModuleLoader__.load({
         var collapsed = useCollapsed()
         var autoHide = useAutoHide()
         var hidden = useHidden()
+        var rowStyle = useRowStyle()
         var manageEntry = useManageEntry()
         var peekState = React.useState(false)
         var peeked = peekState[0]
@@ -1451,6 +1740,9 @@ window.__ModuleLoader__.load({
         var metricsRef = React.useRef({ available: null, phrases: {} })
         var hasDraft = draft.trim() !== '' || attachments > 0
         var folded = collapsed || (autoHide === 'fold' && hasDraft && !peeked)
+        // Group look only exists on an open row: a folded row is a single pill,
+        // so the style is preserved but not applied until it expands again.
+        var groupMode = rowStyle === 'group' && !folded
         var usable = phrases.filter(function (phrase) {
           return phrase.text.trim() !== '' && phrase.hidden !== true
         })
@@ -1492,8 +1784,21 @@ window.__ModuleLoader__.load({
             }
             var collapseWidth = metricsRef.current.collapseWidth
             var manageWidth = metricsRef.current.manageWidth
-            for (var i = 0; i < node.children.length; i += 1) {
-              var child = node.children[i]
+            // Group mode nests the segments in a `.dqp-group` flex box, so the
+            // measurement pass flattens one level: each segment still reports
+            // its own width, keyed by phrase id like a standalone chip.
+            var cells = []
+            for (var pass = 0; pass < node.children.length; pass += 1) {
+              var candidate = node.children[pass]
+              if (candidate === null || candidate === undefined || typeof candidate.className !== 'string') continue
+              if (candidate.className.indexOf('dqp-group') >= 0 && candidate.children) {
+                for (var inner = 0; inner < candidate.children.length; inner += 1) cells.push(candidate.children[inner])
+                continue
+              }
+              cells.push(candidate)
+            }
+            for (var i = 0; i < cells.length; i += 1) {
+              var child = cells[i]
               if (child === null || child === undefined || typeof child.className !== 'string') continue
               var value = finitePx(child.getBoundingClientRect ? child.getBoundingClientRect().width : child.offsetWidth)
               if (value === null) continue
@@ -1624,9 +1929,11 @@ window.__ModuleLoader__.load({
           }
         }
 
+        var border = useChipBorder()
         var rowClass = 'dqp-dock'
         if (spec.compact) rowClass += ' dqp-dock-tool'
         if (spec.inset) rowClass += ' dqp-dock-inset'
+        if (border === 'none') rowClass += ' dqp-flat'
 
         // Available width comes from the real DOM measurement. The test probe is
         // only consulted when a test has explicitly enabled it, so a stale
@@ -1643,6 +1950,8 @@ window.__ModuleLoader__.load({
           if (measured !== null && finitePx(measured[index]) !== null) return widthOf(measured[index])
           var fromDom = finitePx(metricsRef.current.phrases[phrase.id])
           if (fromDom !== null) return widthOf(fromDom)
+          // A group segment that shows an icon is a fixed square, not a label.
+          if (groupMode && phraseMark(phrase) !== null) return spec.compact ? 22 : 26
           var caption = phraseCaption(phrase)
           var units = 0
           for (var ci = 0; ci < caption.length; ci += 1) {
@@ -1660,8 +1969,13 @@ window.__ModuleLoader__.load({
           phraseWidths: phraseWidths,
           collapseWidth: collapseWidth,
           manageWidth: manageWidth,
+          // Collapse participates in width fitting like every other mode: when the
+          // row is too narrow, the fitter drops it first rather than hiding it by
+          // policy.
+          collapse: true,
           manage: manageEntry !== 'hidden',
           gap: CHIP_GAP,
+          joined: groupMode,
         })
         var visiblePhrases = usable.slice(0, plan.phraseCount)
 
@@ -1684,39 +1998,52 @@ window.__ModuleLoader__.load({
             }, dockIcon('expand')),
           ))
         } else {
-          children.push(h('div', { key: 'row', ref: rowRef, className: rowClass },
-            visiblePhrases.map(function (phrase, index) {
-              return h('button', {
-                key: phrase.id + ':' + index,
-                type: 'button',
-                className: 'dqp-chip',
-                'data-dqp-phrase-id': phrase.id,
-                title: phrase.text,
-                'aria-label': phraseCaption(phrase) + ' — ' + t('dock.tooltip'),
-                onClick: function () { activate(phrase) },
-              }, phraseCaption(phrase))
-            }),
-            plan.collapse ? h('button', {
-              key: 'collapse',
+          var lastSegment = visiblePhrases.length - 1
+          var segments = visiblePhrases.map(function (phrase, index) {
+            var mark = phraseMark(phrase)
+            var segmentClass = 'dqp-chip'
+            // Segments share borders and only the two ends are rounded; the
+            // standalone row keeps the pill shape it always had.
+            if (groupMode) {
+              segmentClass += ' dqp-seg'
+              if (mark !== null) segmentClass += ' dqp-seg-icon'
+              if (index === 0) segmentClass += ' dqp-seg-first'
+              if (index === lastSegment) segmentClass += ' dqp-seg-last'
+            }
+            return h('button', {
+              key: phrase.id + ':' + index,
               type: 'button',
-              className: 'dqp-chip dqp-chip-icon dqp-chip-collapse',
-              title: t('dock.collapseHint'),
-              'aria-label': t('dock.collapseHint'),
-              'aria-expanded': true,
-              onClick: function () {
-                setPeeked(false)
-                setCollapsed(true)
-              },
-            }, dockIcon('collapse')) : null,
-            plan.manage && manageEntry !== 'hidden' ? h('button', {
-              key: 'manage',
-              type: 'button',
-              className: 'dqp-chip dqp-chip-manage dqp-chip-icon' + (manageEntry === 'text' ? ' dqp-chip-manage-icon' : ''),
-              title: t('dock.manage'),
-              'aria-label': t('dock.manage'),
-              onClick: handleManage,
-            }, dockIcon('manage')) : null,
-          ))
+              className: segmentClass,
+              'data-dqp-phrase-id': phrase.id,
+              title: phrase.text,
+              'aria-label': phraseCaption(phrase) + ' — ' + t('dock.tooltip'),
+              onClick: function () { activate(phrase) },
+            }, mark !== null && groupMode ? mark : phraseCaption(phrase))
+          })
+          var collapseNode = plan.collapse ? h('button', {
+            key: 'collapse',
+            type: 'button',
+            className: 'dqp-chip dqp-chip-icon dqp-chip-collapse',
+            title: t('dock.collapseHint'),
+            'aria-label': t('dock.collapseHint'),
+            'aria-expanded': true,
+            onClick: function () {
+              setPeeked(false)
+              setCollapsed(true)
+            },
+          }, dockIcon('collapse')) : null
+          var manageNode = plan.manage && manageEntry !== 'hidden' ? h('button', {
+            key: 'manage',
+            type: 'button',
+            className: 'dqp-chip dqp-chip-manage dqp-chip-icon' + (manageEntry === 'text' ? ' dqp-chip-manage-icon' : ''),
+            title: t('dock.manage'),
+            'aria-label': t('dock.manage'),
+            onClick: handleManage,
+          }, dockIcon('manage')) : null
+          var rowChildren = groupMode
+            ? [h('div', { key: 'group', className: 'dqp-group' }, segments.concat(collapseNode ? [collapseNode] : []).concat(manageNode ? [manageNode] : []))]
+            : segments.concat(collapseNode ? [collapseNode] : []).concat(manageNode ? [manageNode] : [])
+          children.push(h('div', { key: 'row', ref: rowRef, className: rowClass }, rowChildren))
         }
         if (showHint[0]) {
           children.push(h('div', { key: 'hint', className: 'dqp-hint' }, t('dock.openFailed')))
@@ -1736,8 +2063,10 @@ window.__ModuleLoader__.load({
       var clickNow = useClickMode()
       var rowHidden = useHidden()
       var rowFolded = useCollapsed()
-      var rowMode = rowModeOf(rowHidden, rowFolded)
+      var rowStyleNow = useRowStyle()
+      var rowMode = rowModeOf(rowHidden, rowFolded, rowStyleNow)
       var manageNow = useManageEntry()
+      var borderNow = useChipBorder()
       var autoHideNow = useAutoHide()
 
       var resetState = React.useState(false)
@@ -1757,6 +2086,10 @@ window.__ModuleLoader__.load({
       var focusState = React.useState(null)
       var focusId = focusState[0]
       var setFocusId = focusState[1]
+      // Only one icon picker is open at a time; the id is enough to find the row.
+      var iconPickState = React.useState(null)
+      var iconPick = iconPickState[0]
+      var setIconPick = iconPickState[1]
 
       // A pending delete forgets itself so a stray click cannot remove a phrase later.
       React.useEffect(function () {
@@ -1800,6 +2133,10 @@ window.__ModuleLoader__.load({
         var isDragging = dragFrom === index
         var isDropTarget = dragOver === index && dragFrom !== null && dragFrom !== index
         var isHidden = phrase.hidden === true
+        var mark = phraseMark(phrase)
+        // An emoji stays in the text field so it can be edited by hand again.
+        var emojiValue = phrase.icon !== '' && phraseIcon(phrase.icon) === null ? phrase.icon : ''
+        var picking = iconPick === phrase.id
         // Rough height hint: one row per line, plus one per ~72 characters.
         var textRows = phrase.text === ''
           ? 2
@@ -1841,6 +2178,15 @@ window.__ModuleLoader__.load({
 
           h('div', { className: 'dqp-body' },
             h('div', { className: 'dqp-row-head' },
+              h('button', {
+                type: 'button',
+                className: 'dqp-slot' + (mark === null ? ' dqp-slot-empty' : '') +
+                  (picking ? ' dqp-slot-open' : ''),
+                title: t('manager.icon'),
+                'aria-label': t('manager.icon'),
+                'aria-expanded': picking,
+                onClick: function () { setIconPick(picking ? null : phrase.id) },
+              }, mark === null ? '+' : mark),
               h('input', {
                 type: 'text',
                 className: 'dqp-label-input',
@@ -1917,12 +2263,53 @@ window.__ModuleLoader__.load({
             h('div', { className: 'dqp-row-meta' },
               h('span', null, t('manager.preview')),
               h('span', {
-                className: 'dqp-preview' + (phraseCaption(phrase) === '' ? ' dqp-preview-empty' : ''),
+                className: 'dqp-preview' + (mark !== null ? ' dqp-preview-mark' : '') +
+                  (phraseCaption(phrase) === '' ? ' dqp-preview-empty' : '') +
+                  (borderNow === 'none' ? ' dqp-flat' : ''),
                 title: phrase.text,
-              }, phraseCaption(phrase) || t('manager.untitled')),
+              }, mark, phraseCaption(phrase) || t('manager.untitled')),
               h('span', { className: 'dqp-meta-grow' }),
               h('span', null, t('manager.chars').replace('{n}', String(phrase.text.length))),
             ),
+
+            picking
+              ? h('div', { className: 'dqp-icon-pop' },
+                  h('div', { className: 'dqp-icon-grid' },
+                    PHRASE_ICONS.map(function (item) {
+                      var chosen = phrase.icon === item.id
+                      return h('button', {
+                        key: item.id,
+                        type: 'button',
+                        className: 'dqp-icon-choice' + (chosen ? ' dqp-icon-choice-on' : ''),
+                        title: item.id,
+                        'aria-label': item.id,
+                        'aria-pressed': chosen,
+                        onClick: function () { updatePhrase(index, { icon: item.id }) },
+                      }, phraseIcon(item.id))
+                    }),
+                  ),
+                  h('div', { className: 'dqp-icon-pop-foot' },
+                    h('input', {
+                      type: 'text',
+                      className: 'dqp-input dqp-icon-emoji',
+                      defaultValue: emojiValue,
+                      placeholder: t('manager.iconEmojiPlaceholder'),
+                      'aria-label': t('manager.iconEmojiPlaceholder'),
+                      spellCheck: false,
+                      // Emoji are several code units long: keep just the first glyph.
+                      onChange: function (event) {
+                        updatePhrase(index, { icon: Array.from(event.target.value)[0] || '' })
+                      },
+                    }),
+                    h('button', {
+                      type: 'button',
+                      className: 'dqp-icon-clear',
+                      onClick: function () { updatePhrase(index, { icon: '' }) },
+                    }, t('manager.iconNone')),
+                  ),
+                  h('p', { className: 'dqp-icon-hint' }, t('manager.iconHint')),
+                )
+              : null,
           ),
         )
       })
@@ -1986,7 +2373,29 @@ window.__ModuleLoader__.load({
           },
           ROW_MODES.map(function (value) {
             return h('option', { key: value, value: value },
-              t(value === 'full' ? 'manager.rowModeFull' : value === 'pill' ? 'manager.rowModePill' : 'manager.rowModeHidden'))
+              t(value === 'full' ? 'manager.rowModeFull'
+                : value === 'group' ? 'manager.rowModeGroup'
+                  : value === 'pill' ? 'manager.rowModePill' : 'manager.rowModeHidden'))
+          }),
+          ),
+        ),
+      )
+
+      var borderOption = h('div', { className: 'dqp-option' },
+        h('div', { className: 'dqp-option-text' },
+          h('label', { className: 'dqp-option-label', htmlFor: 'dqp-border' }, t('manager.border')),
+          h('span', { className: 'dqp-option-hint' }, t('manager.borderHint')),
+        ),
+        h('div', { className: 'dqp-select-wrap' },
+          h('select', {
+            id: 'dqp-border',
+            className: 'dqp-select',
+            value: useChipBorder(),
+            onChange: function (event) { setChipBorder(event.target.value) },
+          },
+          BORDER_MODES.map(function (value) {
+            return h('option', { key: value, value: value },
+              t(value === 'line' ? 'manager.borderLine' : 'manager.borderNone'))
           }),
           ),
         ),
@@ -2041,7 +2450,7 @@ window.__ModuleLoader__.load({
             ),
             h('span', { className: 'dqp-badge' }, t('manager.count').replace('{n}', String(phrases.length))),
           ),
-          h('div', { className: 'dqp-options' }, placementOption, clickOption, rowModeOption, manageOption, autoHideOption),
+          h('div', { className: 'dqp-options' }, placementOption, clickOption, rowModeOption, borderOption, manageOption, autoHideOption),
           h('div', { className: 'dqp-section' },
             h('div', { className: 'dqp-section-head' },
               h('h3', { className: 'dqp-section-title' }, t('manager.phrases')),

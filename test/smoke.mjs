@@ -307,7 +307,7 @@ function walk(node, out = []) {
     return out
   }
   out.push(node)
-  node.children.forEach((child) => walk(child, out))
+  ;(node.children || []).forEach((child) => walk(child, out))
   return out
 }
 
@@ -316,7 +316,7 @@ const textOf = (node) =>
 
 function byClass(tree, className) {
   return walk(tree).filter(
-    (n) => n.type === 'button' && String(n.props.className ?? '').includes(className),
+    (n) => n.type === 'button' && String(n?.props?.className ?? '').includes(className),
   )
 }
 
@@ -333,7 +333,7 @@ const buttonByText = (tree, text) => {
 
 const rowsOf = (tree) =>
   walk(tree).filter(
-    (n) => n.type === 'div' && String(n.props.className ?? '').split(' ').includes('dqp-row'),
+    (n) => n.type === 'div' && String(n?.props?.className ?? '').split(' ').includes('dqp-row'),
   )
 
 /* ---------------- dock: chips write the draft ---------------- */
@@ -874,7 +874,7 @@ placementPicker.props.onChange({ target: { value: 'composer-dock' } })
 assert.equal(placementStored(), 'composer-dock', 'the position can be switched back')
 assert.equal(byClass(render('dock', dockReg.component, dockProps), 'dqp-chip').length, 4)
 
-/* ---------------- manager: the three-state row mode and per-phrase hiding ---------------- */
+/* ---------------- manager: the four-state row mode and per-phrase hiding ---------------- */
 
 const stored = () => JSON.parse(localStorage.getItem('dsh.quick-phrases.v1'))
 
@@ -882,16 +882,18 @@ let managerTree = render('manager', sectionReg.component, { t })
 assert.equal(rowsOf(managerTree).length, 2, 'two default rows')
 
 const hiddenStored = () => localStorage.getItem('dsh.quick-phrases.hidden.v1')
+const rowstyleStored = () => localStorage.getItem('dsh.quick-phrases.rowstyle.v1')
 assert.equal(hiddenStored(), null, 'the row is not hidden by default')
+assert.equal(rowstyleStored(), null, 'rowstyle is not stored before the first mode change')
 
 const rowModeSelect = () =>
   selectById(render('manager', sectionReg.component, { t }), 'dqp-rowmode')
-assert.ok(rowModeSelect(), 'the manager offers a three-state row-mode dropdown')
+assert.ok(rowModeSelect(), 'the manager offers a row-mode dropdown')
 assert.equal(rowModeSelect().props.value, 'full', 'the row starts as the full row')
 assert.deepEqual(
   walk(rowModeSelect()).filter((n) => n.type === 'option').map((n) => n.props.value),
-  ['full', 'pill', 'hidden'],
-  'three row modes are offered',
+  ['full', 'group', 'pill', 'hidden'],
+  'four row modes are offered in order: full, group, pill, hidden',
 )
 assert.equal(
   byClass(render('dock-default-row', dockReg.component, dockProps), 'dqp-chip').length,
@@ -903,13 +905,20 @@ assert.equal(
 byClass(render('dock', dockReg.component, dockProps), 'dqp-chip-collapse')[0].props.onClick()
 assert.equal(collapseStored(), '1', 'the 收起 chip still folds the row into a pill')
 assert.equal(hiddenStored(), null, 'folding does not write the hidden state')
+assert.equal(rowstyleStored(), null, 'folding does not write rowstyle')
 assert.equal(byClass(render('dock-pill-again', dockReg.component, dockProps), 'dqp-chip').length, 1)
 assert.equal(rowModeSelect().props.value, 'pill', 'the dropdown derives pill from the folded state')
 
-// The dropdown writes both underlying keys; full clears any leftover state.
+// The dropdown writes the underlying keys; full clears any leftover state. The
+// row-style store elides its default, so choosing full from a merely folded row
+// leaves no stored key at all — which still reads as the default row style.
 rowModeSelect().props.onChange({ target: { value: 'full' } })
 assert.equal(hiddenStored(), null, 'choosing full from a merely folded row leaves no hidden value')
 assert.equal(collapseStored(), '0', 'choosing full clears the folded key')
+assert.ok(
+  rowstyleStored() === null || rowstyleStored() === 'row',
+  'choosing full leaves the row style at its default, row',
+)
 assert.equal(rowModeSelect().props.value, 'full', 'the dropdown reflects the stored state')
 assert.equal(
   byClass(render('dock-full-again', dockReg.component, dockProps), 'dqp-chip').length,
@@ -917,10 +926,85 @@ assert.equal(
   'choosing full brings the whole row back',
 )
 
+// Group: compact segmented row, phrases still clickable, no collapse chip.
+rowModeSelect().props.onChange({ target: { value: 'group' } })
+assert.equal(rowstyleStored(), 'group', 'choosing group persists rowstyle=group')
+assert.equal(collapseStored(), '0', 'choosing group clears collapsed state')
+assert.equal(hiddenStored(), null, 'choosing group does not write hidden')
+assert.equal(rowModeSelect().props.value, 'group', 'the dropdown reflects group mode')
+const groupDock = render('dock-group', dockReg.component, dockProps)
+const groupContainers = walk(groupDock).filter(
+  (n) => n.type === 'div' && String(n.props?.className ?? '').split(/\s+/).includes('dqp-group'),
+)
+assert.equal(groupContainers.length, 1, 'group mode renders a dqp-group container')
+const groupPhraseBtns = walk(groupContainers[0]).filter(
+  (n) => n.type === 'button' && n.props?.['data-dqp-phrase-id'],
+)
+assert.ok(groupPhraseBtns.length >= 2, 'group container contains phrase buttons with data-dqp-phrase-id')
+const groupCollapseBtns = byClass(groupDock, 'dqp-chip-collapse')
+assert.equal(groupCollapseBtns.length, 1, 'group mode renders dqp-chip-collapse inside the group')
+const groupManageBtns = byClass(groupDock, 'dqp-chip-manage')
+assert.equal(groupManageBtns.length, 1, 'group mode renders dqp-chip-manage inside the group')
+const groupChildren = (groupContainers[0].children || []).flat()
+const groupChildKinds = groupChildren.map((child) => {
+  const cn = String(child?.props?.className ?? '')
+  if (child?.props?.['data-dqp-phrase-id']) return 'phrase'
+  if (cn.includes('dqp-chip-collapse')) return 'collapse'
+  if (cn.includes('dqp-chip-manage')) return 'manage'
+  return 'other'
+})
+const firstCollapseIdx = groupChildKinds.indexOf('collapse')
+const lastPhraseIdx = groupChildKinds.lastIndexOf('phrase')
+const firstManageIdx = groupChildKinds.indexOf('manage')
+assert.ok(lastPhraseIdx >= 0, 'group contains phrase segments')
+assert.ok(firstCollapseIdx > lastPhraseIdx, 'group collapse comes after all phrase segments')
+assert.ok(firstManageIdx > lastPhraseIdx, 'group manage comes after all phrase segments')
+const groupWrittenBefore = written.length
+groupPhraseBtns[0].props.onClick()
+assert.ok(
+  written.length > groupWrittenBefore,
+  'clicking a phrase button in group mode writes draft text',
+)
+groupCollapseBtns[0].props.onClick()
+assert.equal(collapseStored(), '1', 'clicking collapse inside group writes collapsed.v1=1')
+assert.equal(
+  byClass(render('dock-group-collapsed', dockReg.component, dockProps), 'dqp-pill').length,
+  1,
+  'clicking collapse inside group collapses the whole row into the pill',
+)
+rowModeSelect().props.onChange({ target: { value: 'group' } })
+assert.equal(rowModeSelect().props.value, 'group', 'group mode restored after in-group collapse test')
+
+// Switching away from group resets rowstyle/collapsed/hidden as specified.
+rowModeSelect().props.onChange({ target: { value: 'full' } })
+assert.equal(rowstyleStored(), 'row', 'switching from group to full resets rowstyle=row')
+assert.equal(collapseStored(), '0', 'switching from group to full clears collapsed')
+assert.notEqual(hiddenStored(), '1', 'switching from group to full does not hide row')
+
+rowModeSelect().props.onChange({ target: { value: 'group' } })
+assert.equal(rowstyleStored(), 'group', 're-entering group sets rowstyle=group')
+rowModeSelect().props.onChange({ target: { value: 'pill' } })
+assert.equal(collapseStored(), '1', 'switching from group to pill sets collapsed.v1=1')
+assert.equal(rowstyleStored(), 'row', 'switching from group to pill resets rowstyle=row')
+assert.notEqual(hiddenStored(), '1', 'switching from group to pill does not hide row')
+const pillFromGroup = byClass(render('dock-pill-from-group', dockReg.component, dockProps), 'dqp-chip')
+assert.equal(pillFromGroup.length, 1, 'pill from group renders a single chip')
+assert.ok(pillFromGroup[0].props.className.includes('dqp-pill'), 'pill from group renders the pill chip')
+
+rowModeSelect().props.onChange({ target: { value: 'group' } })
+rowModeSelect().props.onChange({ target: { value: 'hidden' } })
+assert.equal(hiddenStored(), '1', 'switching from group to hidden sets hidden.v1=1')
+assert.equal(
+  render('dock-hidden-from-group', dockReg.component, dockProps),
+  null,
+  'switching from group to hidden renders dock as null',
+)
+
 // Pill is the 收起 state, persisted in the existing collapsed key.
 rowModeSelect().props.onChange({ target: { value: 'pill' } })
 assert.equal(collapseStored(), '1', 'choosing pill folds the row')
 assert.notEqual(hiddenStored(), '1', 'choosing pill never hides the row')
+assert.equal(rowstyleStored(), 'row', 'choosing pill resets rowstyle=row')
 const pillModeDock = byClass(render('dock-pill-mode', dockReg.component, dockProps), 'dqp-chip')
 assert.equal(pillModeDock.length, 1, 'pill mode renders a single chip')
 assert.ok(pillModeDock[0].props.className.includes('dqp-pill'), 'that chip is the pill')
@@ -950,6 +1034,7 @@ assert.ok(
 rowModeSelect().props.onChange({ target: { value: 'pill' } })
 assert.equal(hiddenStored(), '0', 'pill clears the hidden key')
 assert.equal(collapseStored(), '1', 'pill folds the row even when it was hidden')
+assert.equal(rowstyleStored(), 'row', 'pill from hidden resets rowstyle=row')
 assert.equal(
   byClass(render('dock-pill-from-hidden', dockReg.component, dockProps), 'dqp-chip').length,
   1,
@@ -960,11 +1045,70 @@ assert.equal(
 rowModeSelect().props.onChange({ target: { value: 'full' } })
 assert.equal(hiddenStored(), '0', 'the dropdown brings the row back')
 assert.equal(collapseStored(), '0', 'bringing the row back clears a folded state')
+assert.equal(rowstyleStored(), 'row', 'bringing the row back resets rowstyle=row')
 assert.equal(
   byClass(render('dock-switch', dockReg.component, dockProps), 'dqp-chip').length,
   4,
   'the whole row is back',
 )
+
+/* ---------------- manager: the border option controls the chip outline ---------------- */
+
+const borderStored = () => localStorage.getItem('dsh.quick-phrases.border.v1')
+const borderSelect = () =>
+  selectById(render('manager', sectionReg.component, { t }), 'dqp-border')
+assert.ok(borderSelect(), 'the manager offers a border dropdown')
+assert.equal(borderSelect().props.value, 'line', 'border defaults to line')
+assert.deepEqual(
+  walk(borderSelect()).filter((n) => n.type === 'option').map((n) => n.props.value),
+  ['line', 'none'],
+  'border offers line and none in order',
+)
+const borderRowDefault = render('dock-border-default', dockReg.component, dockProps)
+const borderRowDefaultNodes = walk(borderRowDefault)
+assert.ok(
+  borderRowDefaultNodes.some((n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-dock') && !String(n.props?.className ?? '').split(/\s+/).includes('dqp-flat')),
+  'default border keeps dock row without dqp-flat',
+)
+const borderManagerDefault = render('manager-border-default', sectionReg.component, { t })
+const borderPreviewDefault = walk(borderManagerDefault).find(
+  (n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-preview'),
+)
+assert.ok(borderPreviewDefault, 'settings preview exists with default border')
+assert.ok(!String(borderPreviewDefault.props?.className ?? '').split(/\s+/).includes('dqp-flat'), 'default border keeps preview without dqp-flat')
+assert.ok(borderStored() === null || borderStored() === 'line', 'default border read tolerates null or line')
+
+// Switching to no border persists and adds dqp-flat on dock row and settings preview.
+borderSelect().props.onChange({ target: { value: 'none' } })
+assert.equal(borderStored(), 'none', 'choosing no border persists border.v1=none')
+assert.equal(borderSelect().props.value, 'none', 'border dropdown reflects none')
+const borderRowNone = render('dock-border-none', dockReg.component, dockProps)
+assert.ok(
+  walk(borderRowNone).some((n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-dock') && String(n.props?.className ?? '').split(/\s+/).includes('dqp-flat')),
+  'no border adds dqp-flat to the dock row container',
+)
+const borderManagerNone = render('manager-border-none', sectionReg.component, { t })
+const borderPreviewNone = walk(borderManagerNone).find(
+  (n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-preview'),
+)
+assert.ok(borderPreviewNone, 'settings preview exists with no border')
+assert.ok(String(borderPreviewNone.props?.className ?? '').split(/\s+/).includes('dqp-flat'), 'no border adds dqp-flat to settings preview')
+
+// Switching back to line removes dqp-flat.
+borderSelect().props.onChange({ target: { value: 'line' } })
+assert.equal(borderStored(), 'line', 'choosing line persists border.v1=line')
+assert.equal(borderSelect().props.value, 'line', 'border dropdown reflects line')
+const borderRowLine = render('dock-border-line', dockReg.component, dockProps)
+assert.ok(
+  walk(borderRowLine).some((n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-dock') && !String(n.props?.className ?? '').split(/\s+/).includes('dqp-flat')),
+  'line border removes dqp-flat from the dock row container',
+)
+const borderManagerLine = render('manager-border-line', sectionReg.component, { t })
+const borderPreviewLine = walk(borderManagerLine).find(
+  (n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-preview'),
+)
+assert.ok(borderPreviewLine, 'settings preview exists with line border')
+assert.ok(!String(borderPreviewLine.props?.className ?? '').split(/\s+/).includes('dqp-flat'), 'line border removes dqp-flat from settings preview')
 
 /* ---------------- manager: the manage entry can be text, icon or hidden ---------------- */
 
@@ -1027,7 +1171,7 @@ assert.equal(byClass(render('dock-hidden', dockReg.component, dockProps), 'dqp-c
 assert.equal(rowsOf(render('manager', sectionReg.component, { t })).length, 2, 'the hidden row stays in the manager')
 assert.ok(
   walk(render('manager', sectionReg.component, { t })).some(
-    (n) => n.type === 'div' && String(n.props.className ?? '').includes('dqp-row-muted'),
+    (n) => n.type === 'div' && String(n?.props?.className ?? '').includes('dqp-row-muted'),
   ),
   'the hidden row is dimmed',
 )
@@ -1132,6 +1276,257 @@ assert.equal(
   '提交，推送，发布新版本，更新到本地',
   'reset restores the release four-step text',
 )
+
+/* ---------------- phrase icons: built-in svg, emoji, and persistence ----------------
+ * Per the contract the icon replaces the caption in the compact group/pill forms,
+ * while the full row keeps the words. The rendering assertions therefore run in
+ * group mode; the label-edit regression reads the manager's own name input. */
+
+rowModeSelect().props.onChange({ target: { value: 'group' } })
+assert.equal(rowstyleStored(), 'group', 'the icon assertions run with group mode active')
+
+setPhrases([
+  { id: 'continue', label: '继续', text: '继续，按原计划推进', icon: 'bolt', hidden: false },
+  { id: 'release', label: '发版', text: '提交，推送，发布新版本，更新到本地', icon: '', hidden: false },
+])
+resetFrames()
+const iconDock = render('dock-icon-bolt', dockReg.component, dockProps)
+const iconButtons = walk(iconDock).filter(
+  (n) => n.type === 'button' && n.props?.['data-dqp-phrase-id'],
+)
+const boltButton = iconButtons.find((n) => n.props['data-dqp-phrase-id'] === 'continue')
+assert.ok(boltButton, 'the icon phrase still renders its button in group mode')
+assert.ok(
+  walk(boltButton).some((n) => n.type === 'svg'),
+  'a phrase with icon=bolt renders an svg glyph',
+)
+assert.equal(
+  boltButton.props.title,
+  '继续，按原计划推进',
+  'the icon button keeps the phrase text as its title',
+)
+
+// No icon: the button must not grow an svg child.
+setPhrases([
+  { id: 'continue', label: '继续', text: '继续，按原计划推进', icon: '', hidden: false },
+  { id: 'release', label: '发版', text: '提交，推送，发布新版本，更新到本地', icon: '', hidden: false },
+])
+resetFrames()
+const plainDock = render('dock-icon-none', dockReg.component, dockProps)
+const plainButtons = walk(plainDock).filter(
+  (n) => n.type === 'button' && n.props?.['data-dqp-phrase-id'],
+)
+const plainButton = plainButtons.find((n) => n.props['data-dqp-phrase-id'] === 'continue')
+assert.ok(plainButton, 'the icon-less phrase still renders its button')
+assert.equal(
+  walk(plainButton).filter((n) => n.type === 'svg').length,
+  0,
+  'a phrase without an icon renders no svg glyph',
+)
+
+// An emoji icon is text, not an svg: it must surface in the button's text content.
+setPhrases([
+  { id: 'continue', label: '继续', text: '继续，按原计划推进', icon: '🚀', hidden: false },
+])
+resetFrames()
+const emojiDock = render('dock-icon-emoji', dockReg.component, dockProps)
+const emojiButtons = walk(emojiDock).filter(
+  (n) => n.type === 'button' && n.props?.['data-dqp-phrase-id'],
+)
+const emojiButton = emojiButtons.find((n) => n.props['data-dqp-phrase-id'] === 'continue')
+assert.ok(emojiButton, 'the emoji phrase renders its button')
+assert.ok(
+  textOf(emojiButton).includes('🚀'),
+  'an emoji icon is rendered as the button text',
+)
+
+// Editing the label must keep the icon: updatePhrase rebuilds the record field by
+// field, so this is the regression point for a silently dropped icon.
+setPhrases([
+  { id: 'continue', label: '继续', text: '继续，按原计划推进', icon: 'bolt', hidden: false },
+])
+resetFrames()
+const iconManager = render('manager-icon', sectionReg.component, { t })
+const iconRows = rowsOf(iconManager)
+assert.equal(iconRows.length, 1, 'the manager shows the single seeded icon phrase')
+const iconLabelInput = walk(iconRows[0]).filter(
+  (n) => n.type === 'input' && String(n?.props?.className ?? '').includes('dqp-label-input'),
+)[0]
+assert.ok(iconLabelInput, 'the icon phrase row exposes its name input')
+iconLabelInput.props.onChange({ target: { value: '继续推进' } })
+assert.equal(stored()[0].label, '继续推进', 'the label edit is persisted')
+assert.equal(stored()[0].icon, 'bolt', 'editing the label keeps the icon field')
+
+// Hand the shared state back the way the reset left it.
+setPhrases(originalList)
+rowModeSelect().props.onChange({ target: { value: 'full' } })
+resetFrames()
+
+/* ---------------- manager icon picker: slot, popover, choices, emoji, clear, preview ---------------- */
+
+{
+  const iconPanelOriginal = stored().map((p) => ({ ...p }))
+  setPhrases([
+    { id: 'ip-a', label: 'A', text: 'alpha', icon: '', hidden: false },
+    { id: 'ip-b', label: 'B', text: 'beta', icon: 'bolt', hidden: false },
+  ])
+  rowModeSelect().props.onChange({ target: { value: 'full' } })
+  resetFrames()
+
+  let _ipN = 0
+  const renderIconManager = () => render('icon-panel', sectionReg.component, { t })
+  let ipTree = renderIconManager()
+  let ipRows = rowsOf(ipTree)
+  assert.equal(ipRows.length, 2, 'icon panel setup renders two manager rows')
+
+  // 1) 每张卡片有一个图标位按钮（class 含 dqp-slot）；没有图标时显示空态符号 +
+  const slotButtons = (tree) => walk(tree).filter(
+    (n) => n.type === 'button' && String(n?.props?.className ?? '').includes('dqp-slot'),
+  )
+  let slots = slotButtons(ipTree)
+  assert.equal(slots.length, 2, 'each manager card renders one icon slot button')
+  assert.ok(
+    String(slots[0].props.className ?? '').includes('dqp-slot-empty'),
+    'the slot for a phrase without icon has the empty class',
+  )
+  assert.equal(textOf(slots[0]).trim(), '+', 'the empty icon slot shows the + placeholder')
+  assert.ok(
+    !String(slots[1].props.className ?? '').includes('dqp-slot-empty'),
+    'the slot for a phrase with an icon does not have the empty class',
+  )
+
+  // 2) 点该按钮后展开面板（dqp-icon-pop），面板里恰好有 12 个 dqp-icon-choice
+  slots[0].props.onClick()
+  ipTree = renderIconManager()
+  const pops = walk(ipTree).filter(
+    (n) => n && n.props && String(n?.props?.className ?? '').split(/\s+/).includes('dqp-icon-pop'),
+  )
+  assert.equal(pops.length, 1, 'clicking an icon slot expands exactly one icon popover')
+  const choices = walk(pops[0]).filter(
+    (n) => n.type === 'button' && String(n?.props?.className ?? '').includes('dqp-icon-choice'),
+  )
+  assert.equal(choices.length, 12, 'the icon popover contains exactly 12 built-in icon choices')
+
+  // 3) 点其中一个 dqp-icon-choice 后：持久化的该条 icon 变成对应的内置 id，且不抛错 / activeElement 不炸
+  const boltChoice = choices.find((n) => n.props['aria-label'] === 'bolt')
+  assert.ok(boltChoice, 'the icon popover includes the bolt choice')
+  assert.doesNotThrow(() => {
+    boltChoice.props.onClick()
+  }, 'clicking an icon choice does not throw')
+  assert.doesNotThrow(() => {
+    void globalThis.document?.activeElement
+  }, 'reading document.activeElement after icon choice click does not throw')
+  ipTree = renderIconManager()
+  assert.equal(stored()[0].icon, 'bolt', 'clicking the bolt icon choice persists icon "bolt"')
+
+  // Re-open the popover for the first phrase (it may close on re-render depending on state; ensure open).
+  let ipSlotsAfterBolt = slotButtons(ipTree)
+  const firstSlotAfterBolt = ipSlotsAfterBolt[0]
+  const popOpenAfterBolt = walk(ipTree).some(
+    (n) => String(n?.props?.className ?? '').split(/\s+/).includes('dqp-icon-pop'),
+  )
+  if (!popOpenAfterBolt) {
+    firstSlotAfterBolt.props.onClick()
+    ipTree = renderIconManager()
+  }
+
+  // 4) dqp-icon-emoji 输入框只取第一个字形：输入 '🚀🚀' 时持久化的 icon 必须正好是 '🚀'
+  const emojiInput = walk(ipTree).find(
+    (n) => n.type === 'input' && String(n?.props?.className ?? '').includes('dqp-icon-emoji'),
+  )
+  assert.ok(emojiInput, 'the icon popover exposes the emoji input')
+  emojiInput.props.onChange({ target: { value: '🚀🚀' } })
+  ipTree = renderIconManager()
+  assert.equal(stored()[0].icon, '🚀', 'the emoji input persists only the first grapheme')
+
+  // Ensure popover is open for clear action.
+  let popOpenForClear = walk(ipTree).some(
+    (n) => String(n?.props?.className ?? '').split(/\s+/).includes('dqp-icon-pop'),
+  )
+  if (!popOpenForClear) {
+    slotButtons(ipTree)[0].props.onClick()
+    ipTree = renderIconManager()
+  }
+
+  // 5) dqp-icon-clear（「不显示图标」）点击后持久化的 icon 必须回到空字符串 ''
+  const clearBtn = walk(ipTree).find(
+    (n) => n.type === 'button' && String(n?.props?.className ?? '').includes('dqp-icon-clear'),
+  )
+  assert.ok(clearBtn, 'the icon popover exposes the clear icon button')
+  assert.equal(textOf(clearBtn).trim(), t('manager.iconNone'), 'the clear icon button uses the localized label')
+  clearBtn.props.onClick()
+  ipTree = renderIconManager()
+  assert.equal(stored()[0].icon, '', 'clicking the clear icon button persists an empty icon')
+
+  // 6) 选了图标之后，管理页该卡的预览位（dqp-preview 前的 mark / dqp-preview-mark）出现图标；清掉之后消失
+  // Re-open popover on first row, pick an icon, verify preview mark, then clear and verify gone.
+  let popOpenForPreview = walk(ipTree).some(
+    (n) => String(n?.props?.className ?? '').split(/\s+/).includes('dqp-icon-pop'),
+  )
+  if (!popOpenForPreview) {
+    slotButtons(ipTree)[0].props.onClick()
+    ipTree = renderIconManager()
+  }
+  const previewPop = walk(ipTree).find(
+    (n) => String(n?.props?.className ?? '').split(/\s+/).includes('dqp-icon-pop'),
+  )
+  assert.ok(previewPop, 'icon popover is open before preview-mark assertion')
+  const previewChoice = walk(previewPop).find(
+    (n) => n.type === 'button' && n.props['aria-label'] === 'rocket',
+  )
+  assert.ok(previewChoice, 'the icon popover includes the rocket choice for preview assertion')
+  previewChoice.props.onClick()
+  ipTree = renderIconManager()
+  const row0AfterPick = rowsOf(ipTree)[0]
+  const previewWithIcon = walk(row0AfterPick).find(
+    (n) => String(n?.props?.className ?? '').split(/\s+/).includes('dqp-preview'),
+  )
+  assert.ok(previewWithIcon, 'the first row keeps its preview element after icon selection')
+  assert.ok(
+    String(previewWithIcon.props.className ?? '').split(/\s+/).includes('dqp-preview-mark'),
+    'the preview element has dqp-preview-mark class when an icon is selected',
+  )
+
+  // Clear icon and verify preview mark disappears.
+  let popOpenForPreviewClear = walk(ipTree).some(
+    (n) => String(n?.props?.className ?? '').split(/\s+/).includes('dqp-icon-pop'),
+  )
+  if (!popOpenForPreviewClear) {
+    slotButtons(ipTree)[0].props.onClick()
+    ipTree = renderIconManager()
+  }
+  const clearBtn2 = walk(ipTree).find(
+    (n) => n.type === 'button' && String(n?.props?.className ?? '').includes('dqp-icon-clear'),
+  )
+  assert.ok(clearBtn2, 'clear button is available for preview-mark removal assertion')
+  clearBtn2.props.onClick()
+  ipTree = renderIconManager()
+  const row0AfterClear = rowsOf(ipTree)[0]
+  const previewWithoutIcon = walk(row0AfterClear).find(
+    (n) => String(n?.props?.className ?? '').split(/\s+/).includes('dqp-preview'),
+  )
+  assert.ok(previewWithoutIcon, 'the first row keeps its preview element after clearing icon')
+  assert.ok(
+    !String(previewWithoutIcon.props.className ?? '').split(/\s+/).includes('dqp-preview-mark'),
+    'the preview element loses dqp-preview-mark class after icon is cleared',
+  )
+
+  // Cleanup: close panel, restore phrases and row mode to full.
+  let popStillOpen = walk(ipTree).some(
+    (n) => String(n?.props?.className ?? '').split(/\s+/).includes('dqp-icon-pop'),
+  )
+  if (popStillOpen) {
+    slotButtons(ipTree)[0].props.onClick()
+    ipTree = renderIconManager()
+  }
+  assert.ok(
+    !walk(ipTree).some((n) => String(n?.props?.className ?? '').split(/\s+/).includes('dqp-icon-pop')),
+    'icon panel cleanup closes the icon popover',
+  )
+  setPhrases(originalList.length ? originalList : iconPanelOriginal)
+  rowModeSelect().props.onChange({ target: { value: 'full' } })
+  resetFrames()
+}
 
 /* ---------------- language follows the host seat, with navigator fallback ---------------- */
 
@@ -1251,8 +1646,14 @@ const classesOf = (node) => String(node.props?.className ?? '').split(/\s+/)
 const hasClass = (node, cls) => classesOf(node).includes(cls)
 
 const optionBlocks = nodes.filter((n) => hasClass(n, 'dqp-option'))
-assert.equal(optionBlocks.length, 5, 'all five option blocks render on a narrow screen')
-for (const id of ['dqp-placement', 'dqp-click', 'dqp-rowmode', 'dqp-manage', 'dqp-autohide']) {
+assert.equal(optionBlocks.length, 6, 'all six option blocks render on a narrow screen')
+const optionIds = ['dqp-placement', 'dqp-click', 'dqp-rowmode', 'dqp-border', 'dqp-manage', 'dqp-autohide']
+const optionIdOrder = optionBlocks.map((b) => {
+  const sel = walk(b).find((n) => n.type === 'select' && optionIds.includes(n.props.id))
+  return sel ? sel.props.id : null
+})
+assert.deepEqual(optionIdOrder, optionIds, 'option blocks render in placement/click/rowmode/border/manage/autohide order')
+for (const id of optionIds) {
   const select = nodes.find((n) => n.type === 'select' && n.props.id === id)
   assert.ok(select, 'dropdown #' + id + ' is present in the narrow render tree')
   const block = optionBlocks.find((b) => walk(b).includes(select))
@@ -1336,5 +1737,5 @@ assert.ok(
   'the star link is present on a narrow screen',
 )
 
-console.log('PASS — click-to-send, dock chips, width-fit shedding, folding, three-state row mode, complete hiding, manage entry modes, per-phrase hiding, manager CRUD, reorder, persistence, reset and settings jump behave')
+console.log('PASS — click-to-send, dock chips, width-fit shedding, folding, four-state row mode including group, phrase icons, complete hiding, manage entry modes, border option, per-phrase hiding, manager CRUD, reorder, persistence, reset and settings jump behave')
 console.log('PASS — narrow-screen manager keeps every dropdown, label, hint, phrase control, preview, count, footer and star link, with a matching @media (max-width:560px) rule set')

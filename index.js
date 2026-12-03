@@ -162,7 +162,7 @@ export const Config = z.object({
     .description('What a chip click does'),
   // Phrase row display; mirrors the client.js row-mode dropdown.
   rowMode: z
-    .union([z.const('full'), z.const('pill'), z.const('hidden')])
+    .union([z.const('full'), z.const('group'), z.const('pill'), z.const('hidden')])
     .default('full')
     .description('Phrase row display mode'),
   // Manager entry at the end of the row; mirrors client.js MANAGE_MODES.

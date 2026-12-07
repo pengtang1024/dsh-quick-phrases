@@ -1395,7 +1395,7 @@ resetFrames()
     'the slot for a phrase with an icon does not have the empty class',
   )
 
-  // 2) 点该按钮后展开面板（dqp-icon-pop），面板里恰好有 12 个 dqp-icon-choice
+  // 2) 点该按钮后展开面板（dqp-icon-pop），面板里恰好有 28 个 dqp-icon-choice
   slots[0].props.onClick()
   ipTree = renderIconManager()
   const pops = walk(ipTree).filter(
@@ -1405,7 +1405,14 @@ resetFrames()
   const choices = walk(pops[0]).filter(
     (n) => n.type === 'button' && String(n?.props?.className ?? '').includes('dqp-icon-choice'),
   )
-  assert.equal(choices.length, 12, 'the icon popover contains exactly 12 built-in icon choices')
+  assert.equal(choices.length, 28, 'the icon popover contains exactly 28 built-in icon choices')
+  // 代码相关图标是新扩的一批：抽查几个 id 确实在面板里。
+  for (const id of ['branch', 'commit', 'database', 'server', 'chip', 'file-code', 'braces', 'flask']) {
+    assert.ok(
+      choices.some((n) => n.props['aria-label'] === id),
+      `the icon popover includes the code icon "${id}"`,
+    )
+  }
 
   // 3) 点其中一个 dqp-icon-choice 后：持久化的该条 icon 变成对应的内置 id，且不抛错 / activeElement 不炸
   const boltChoice = choices.find((n) => n.props['aria-label'] === 'bolt')

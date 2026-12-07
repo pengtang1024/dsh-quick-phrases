@@ -1,10 +1,11 @@
 # 变更记录
 
-## 0.12.3
+## 0.13.0
 
+- **图标库扩充到 28 个，以代码/开发类为主**：在原有 12 个之外新增 16 个——`braces`、`brackets`、`commit`、`branch`、`database`、`server`、`cloud`、`chip`、`package`、`file-code`、`folder`、`key`、`lock`、`shield`、`flask`、`link`。全部沿用同一套 24px 网格、发丝描边与 `currentColor`；图标面板按 26px 方格自动换行，不新增设置项或存储键。
 - **修复多码点 emoji 图标被截断**：图标输入框改为取第一个字形（grapheme cluster），而不是只取第一个码点——❤️、🇨🇳、👍🏽、👨‍👩‍👧‍👦、1️⃣ 这类由变体选择符、肤色修饰、ZWJ 组合、旗帜对或 keycap 组成的 emoji 现在完整保留；运行时优先用 `Intl.Segmenter`，不可用时回退到内置的 emoji 扩展规则。单码点 emoji 与普通字符行为不变。
 - **文档与测试同步**：`docs/ARCHITECTURE.md`、`docs/DISPLAY.md` 与七语 `docs/DETAIL*.md` 的说明改为「取第一个字形」；`test/smoke.mjs` 增加多码点 emoji 断言。
-- 仅图标取值逻辑与说明变化，存储键、设置项与其余插件行为不变。
+- 存储键、设置项与其余插件行为不变。
 
 ## 0.12.2
 

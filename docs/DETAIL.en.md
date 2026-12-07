@@ -1,5 +1,18 @@
 # Quick phrases
 
+> Quick phrases by the composer: the display label is separate from the text that gets sent, and a click fills the composer or sends it right away.
+
+## Table of contents
+
+- [What it does](#what-it-does)
+- [Where the row lives](#where-the-row-lives)
+- [Folding and hiding](#folding-and-hiding)
+- [Managing phrases](#managing-phrases)
+- [Opening it from the composer](#opening-it-from-the-composer)
+- [Styling](#styling)
+- [Boundaries](#boundaries)
+- [More](#more)
+
 ## What it does
 
 Adds a row of phrase buttons (`继续`, `提交`, `推送`, `发版` …) next to the composer.
@@ -50,7 +63,7 @@ The four shapes are derived in this order: **hide completely → fold into a pil
 
 The `收起 ▾` chip is equivalent to picking "Fold into a pill". The extra shape has its own key, `dsh.quick-phrases.rowstyle.v1` (`row` / `group`, default `row`): picking "Button group" writes `group` and clears `dsh.quick-phrases.hidden.v1` and `dsh.quick-phrases.collapsed.v1`; the other three shapes write it back to `row` and keep using `hidden` / `collapsed` as before.
 
-> **Tip**: older versions only used the `hidden` and `collapsed` keys and they mean the same as before; `rowstyle.v1` is a new third key that only becomes `group` once you have picked "Button group".
+> **Tip · Storage-key compatibility**: older versions only used the `hidden` and `collapsed` keys and they mean the same as before; `rowstyle.v1` is a new third key that only becomes `group` once you have picked "Button group".
 
 ### Automatic shedding on narrow screens
 
@@ -78,7 +91,7 @@ A single phrase can be hidden with the **eye** toggle on its card in the manager
 
 Open **Settings → Quick phrases**. The page has two layers: eleven behaviour options on top (two groups — display and shape, capacity and interaction), and one unified phrase panel below.
 
-> **Small-screen design polish**: on narrow screens (≤560px) the manager only refines layout — labels sit beside their dropdowns, explanations stay complete, touch targets grow (textarea 44px), section buttons share a row, margins tighten and long text wraps anywhere; **no element is removed and no behaviour changes** (a different mechanism from the row's width-based shedding above).
+> **Tip · Small-screen design polish**: on narrow screens (≤560px) the manager only refines layout — labels sit beside their dropdowns, explanations stay complete, touch targets grow (textarea 44px), section buttons share a row, margins tighten and long text wraps anywhere; **no element is removed and no behaviour changes** (a different mechanism from the row's width-based shedding above).
 
 **Behaviour options** (applied on selection, no restart needed). Values, default and effect of all eleven:
 
@@ -152,6 +165,8 @@ The primary button's foreground uses `--dsw-alias-label-primary-foreground`, mat
 
 ## More
 
+- Display shapes, positions and narrow-screen behaviour: [docs/DISPLAY.md](DISPLAY.md)
+- Eleven options and storage keys: [docs/CONFIGURATION.md](CONFIGURATION.md)
 - Implementation notes (slots, stores, styling, tests): [docs/ARCHITECTURE.md](ARCHITECTURE.md)
 - Contributing: [CONTRIBUTING.md](../CONTRIBUTING.md)
 - Security reports: [SECURITY.md](../SECURITY.md)

@@ -113,7 +113,7 @@ Open **Settings → Quick phrases**. The page has two layers: eleven behaviour o
 
 - **Drag to reorder**: grab the handle on the left and drop the card where it belongs; the **↑ / ↓** buttons move it one step at a time. The list order is the left-to-right order in the row.
 - **Label**: the top line of the card is the button caption — edit it in place.
-- **Icon** (set per phrase, not one of the eleven global options): next to the label you can give the phrase an icon — one of 12 built-ins (bolt, check, rocket, bug, book, code, terminal, git, search, sparkle, wrench, flag) or a single emoji (its first character); leave it empty for no icon. Whether the icon replaces the text is decided by the global "Chip content"; the caption always stays in the tooltip and the accessible name.
+- **Icon** (set per phrase, not one of the eleven global options): next to the label you can give the phrase an icon — one of 12 built-ins (bolt, check, rocket, bug, book, code, terminal, git, search, sparkle, wrench, flag) or a single emoji (its first grapheme, so multi-codepoint emoji like ❤️, 🇨🇳, 👍🏽 and 👨‍👩‍👧‍👦 stay whole); leave it empty for no icon. Whether the icon replaces the text is decided by the global "Chip content"; the caption always stays in the tooltip and the accessible name.
 - **Text**: the large field below, multi-line.
 - **Chip preview**: each card shows the resulting chip and its character count, so a too-wide label is obvious before you send anything.
 - **Eye**: hide or restore that phrase. A hidden phrase leaves the row while its card stays in the manager with a "Hidden" badge.

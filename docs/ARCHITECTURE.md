@@ -132,7 +132,7 @@ plan     = fitRowToWidth(available, {...}) // 只在未折叠时按可用宽度�
 每条短语的 `icon` 是字符串，缺省 `''`（无图标）——没有独立的存储键，也没有全局默认值，只能在管理页的短语卡片上按条设置：
 
 - 内置 12 个：`bolt`、`check`、`rocket`、`bug`、`book`、`code`、`terminal`、`git`、`search`、`sparkle`、`wrench`、`flag`，由内置表映射到内联 `<svg>`；
-- 其余值按 emoji 处理：`Array.from(value)[0] || ''` 取第一个字符，不读 SVG 字符串、也不拉取图片 URL；
+- 其余值按 emoji 处理：`firstGrapheme(value)` 取第一个字形（grapheme cluster），变体选择符、肤色、ZWJ 组合、旗帜与 keycap 等多码点 emoji 整体保留；不读 SVG 字符串、也不拉取图片 URL；
 - 查表失败（未知名字）返回 `null`，渲染端据此回落成无图标，不会渲染半个图标；
 - 只有 `group` / `pill` 形态用图标代替按钮文字，此时 `label` 转到 `title` 与 `aria-label`；`full` 形态仍以文字为主，图标只作前缀；
 - 写入路径贯穿 `normalize()` / `seededPhrases()` / `insertPhrase()` / `updatePhrase()`：`updatePhrase()` 是逐字段重建条目，所以改名称或发送内容时必须显式带上 `icon`，否则会被清空。

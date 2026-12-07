@@ -1,5 +1,11 @@
 # 变更记录
 
+## 0.12.3
+
+- **修复多码点 emoji 图标被截断**：图标输入框改为取第一个字形（grapheme cluster），而不是只取第一个码点——❤️、🇨🇳、👍🏽、👨‍👩‍👧‍👦、1️⃣ 这类由变体选择符、肤色修饰、ZWJ 组合、旗帜对或 keycap 组成的 emoji 现在完整保留；运行时优先用 `Intl.Segmenter`，不可用时回退到内置的 emoji 扩展规则。单码点 emoji 与普通字符行为不变。
+- **文档与测试同步**：`docs/ARCHITECTURE.md`、`docs/DISPLAY.md` 与七语 `docs/DETAIL*.md` 的说明改为「取第一个字形」；`test/smoke.mjs` 增加多码点 emoji 断言。
+- 仅图标取值逻辑与说明变化，存储键、设置项与其余插件行为不变。
+
 ## 0.12.2
 
 - **文档美化与拆分**：README 瘦身为门面，新增显示参考 `CONFIGURATION` / `DISPLAY` 两篇专题；`DETAIL` 中英版美化排版并挂接专题链接，`ARCHITECTURE` 去重。

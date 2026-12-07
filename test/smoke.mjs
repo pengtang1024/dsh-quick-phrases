@@ -1431,13 +1431,33 @@ resetFrames()
   }
 
   // 4) dqp-icon-emoji 输入框只取第一个字形：输入 '🚀🚀' 时持久化的 icon 必须正好是 '🚀'
-  const emojiInput = walk(ipTree).find(
+  const findEmojiInput = (tree) => walk(tree).find(
     (n) => n.type === 'input' && String(n?.props?.className ?? '').includes('dqp-icon-emoji'),
   )
-  assert.ok(emojiInput, 'the icon popover exposes the emoji input')
-  emojiInput.props.onChange({ target: { value: '🚀🚀' } })
+  assert.ok(findEmojiInput(ipTree), 'the icon popover exposes the emoji input')
+  findEmojiInput(ipTree).props.onChange({ target: { value: '🚀🚀' } })
   ipTree = renderIconManager()
   assert.equal(stored()[0].icon, '🚀', 'the emoji input persists only the first grapheme')
+
+  // 4b) 多码点 emoji 不能被截成第一个码点：变体选择符、旗帜、肤色、
+  // ZWJ 组合与 keycap 都必须整体保留为 icon。
+  for (const [typed, expected] of [
+    ['❤️', '❤️'],
+    ['🇨🇳', '🇨🇳'],
+    ['👍🏽', '👍🏽'],
+    ['👨‍👩‍👧‍👦', '👨‍👩‍👧‍👦'],
+    ['1️⃣', '1️⃣'],
+    ['🚀🚀', '🚀'],
+    ['A', 'A'],
+  ]) {
+    findEmojiInput(ipTree).props.onChange({ target: { value: typed } })
+    ipTree = renderIconManager()
+    assert.equal(
+      stored()[0].icon,
+      expected,
+      `the emoji input keeps the full first grapheme of ${JSON.stringify(typed)}`,
+    )
+  }
 
   // Ensure popover is open for clear action.
   let popOpenForClear = walk(ipTree).some(

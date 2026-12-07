@@ -2183,6 +2183,56 @@ window.__ModuleLoader__.load({
       return null
     }
 
+    /**
+     * First grapheme cluster of a string. Emoji are usually several code
+     * points (variation selectors, skin-tone modifiers, ZWJ sequences,
+     * regional-indicator pairs, keycaps), so `Array.from(value)[0]` would
+     * cut `❤️` down to `❤` and `🇨🇳` down to `🇨`. Intl.Segmenter does the
+     * full Unicode segmentation; the fallback below covers the common emoji
+     * shapes for runtimes without it.
+     */
+    var graphemeSegmenter = typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function'
+      ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+      : null
+
+    function isGraphemeExtend(ch) {
+      var cp = ch.codePointAt(0)
+      return cp === 0x200D /* ZWJ */ ||
+        cp === 0x20E3 /* combining enclosing keycap */ ||
+        cp === 0xFE0E || cp === 0xFE0F /* text / emoji presentation */ ||
+        (cp >= 0x1F3FB && cp <= 0x1F3FF) /* skin tones */ ||
+        (cp >= 0xE0020 && cp <= 0xE007F) /* tag characters (subdivision flags) */ ||
+        /\p{M}/u.test(ch)
+    }
+
+    function isRegionalIndicator(ch) {
+      var cp = ch.codePointAt(0)
+      return cp >= 0x1F1E6 && cp <= 0x1F1FF
+    }
+
+    function firstGrapheme(value) {
+      if (typeof value !== 'string' || value === '') return ''
+      if (graphemeSegmenter !== null) {
+        var first = graphemeSegmenter.segment(value)[Symbol.iterator]().next()
+        return first.done ? '' : first.value.segment
+      }
+      var chars = Array.from(value)
+      if (chars.length === 0) return ''
+      var out = chars[0]
+      var i = 1
+      // A flag is a pair of regional indicators.
+      if (isRegionalIndicator(out) && i < chars.length && isRegionalIndicator(chars[i])) {
+        return out + chars[i]
+      }
+      while (i < chars.length) {
+        var joined = out.charAt(out.length - 1) === '\u200D'
+        if (!joined && !isGraphemeExtend(chars[i])) break
+        out += chars[i]
+        i += 1
+      }
+      return out
+    }
+
     /** Whatever a phrase stores in `icon`: a built-in glyph, else one typed char. */
     function phraseMark(phrase) {
       var icon = phrase !== null && phrase !== undefined && typeof phrase.icon === 'string' ? phrase.icon : ''
@@ -2887,9 +2937,10 @@ window.__ModuleLoader__.load({
                       placeholder: t('manager.iconEmojiPlaceholder'),
                       'aria-label': t('manager.iconEmojiPlaceholder'),
                       spellCheck: false,
-                      // Emoji are several code units long: keep just the first glyph.
+                      // Emoji are several code points long: keep the whole first
+                      // glyph (grapheme), not just its first code point.
                       onChange: function (event) {
-                        updatePhrase(index, { icon: Array.from(event.target.value)[0] || '' })
+                        updatePhrase(index, { icon: firstGrapheme(event.target.value) })
                       },
                     }),
                     h('button', {

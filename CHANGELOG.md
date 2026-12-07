@@ -1,5 +1,10 @@
 # 变更记录
 
+## 0.12.2
+
+- **文档美化与拆分**：README 瘦身为门面，新增显示参考 `CONFIGURATION` / `DISPLAY` 两篇专题；`DETAIL` 中英版美化排版并挂接专题链接，`ARCHITECTURE` 去重。
+- 仅文档改动，功能、配置、存储键与插件行为均不变。
+
 ## 0.12.1
 
 - **多语文档同步**：`docs/DETAIL.en.md`、`DETAIL.es.md`、`DETAIL.fr.md`、`DETAIL.de.md`、`DETAIL.ru.md`、`DETAIL.pt.md` 同步到 0.12.0 的十一项设置与新增选项——两组设置表（11 行）、按钮密度 / 按钮内容 / 最多显示 / 超出时 / 收起按钮、统一短语面板、三类维护动作、六个新存储键与 Host Config 段落；默认短语统一为两条，窄屏 textarea 改为 44px。

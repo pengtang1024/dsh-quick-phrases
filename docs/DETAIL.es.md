@@ -21,7 +21,7 @@ La posición de la fila de frases se puede cambiar en cualquier momento desde la
 
 | Posición | Ranura | Notas |
 | --- | --- | --- |
-| Debajo del cuadro de entrada (predeterminado) | `conversation.composer.dock` | Una fila completa bajo la tarjeta de entrada; es la más holgada, ideal para muchas frases. |
+| Debajo del cuadro de entrada (predeterminado) | `conversation.composer.dock` | Una fila dispuesta junto al dock del anfitrión bajo la tarjeta de entrada; es la más holgada, ideal para muchas frases. |
 | Encima del cuadro de entrada | `conversation.input.dock` | Una fila completa sobre la tarjeta de entrada. Su ancho y centrado siguen la geometría de la tarjeta dock del anfitrión (`--dsh-composer-card-max-width` / `--dsh-composer-side-clearance` / `--dsh-composer-dock-inset`), de modo que se alinea con los bordes interiores de la tarjeta; además se coloca por encima de la barra de cola y del panel de tareas, para no separarlos de la tarjeta. |
 | A la derecha de la fila de herramientas | `conversation.input.right` | Dentro de la fila de herramientas del cuadro de entrada (`+`, permisos, selector de modelo), para tener los botones cerca del cursor; el espacio es limitado y la forma de tratar el desbordamiento la decide «Desbordamiento». |
 
@@ -46,7 +46,7 @@ El desplegable **Mostrar fila de frases** de los ajustes unifica la forma habitu
   - Para recuperarla hay que volver a **Ajustes → Frases rápidas** y cambiar el desplegable a una de las dos primeras opciones (al elegir «Ocultar por completo» se indica «整排已隐藏» junto al desplegable).
   - Al volver a «Mostrar la fila completa» se borra además el estado plegado y la fila completa reaparece directamente.
 
-El botón `收起 ▾` del final equivale a elegir «Plegar en una píldora». El valor del desplegable se compone de cuatro formas: `rowModeOf(hidden, collapsed, style)` lo deriva con `hidden → 'hidden'`, `collapsed → 'pill'`, `style === 'group' → 'group'` y, en el resto, `'full'`. Al cambiarlo se escriben tres claves: «Grupo de botones» guarda `rowstyle='group'` y borra `hidden` / `collapsed`, «Mostrar la fila completa» borra `hidden` y devuelve `rowstyle='row'`, «Plegar en una píldora» escribe `collapsed='1'`, `hidden='0'`, `rowstyle='row'`, y «Ocultar por completo» escribe solo `hidden='1'`. `hidden` y `collapsed` siguen siendo la verdad común para las versiones antiguas, el botón «收起» y el plegado automático.
+El botón `收起 ▾` del final equivale a elegir «Plegar en una píldora». El valor del desplegable se compone de cuatro formas: `rowModeOf(hidden, collapsed, style)` lo deriva con `hidden → 'hidden'`, `collapsed → 'pill'`, `style === 'group' → 'group'` y, en el resto, `'full'`. Al cambiarlo se escriben tres claves: «Grupo de botones» guarda `rowstyle='group'` y borra `hidden` / `collapsed`, «Mostrar la fila completa» borra `hidden` y `collapsed` y devuelve `rowstyle='row'`, «Plegar en una píldora» escribe `collapsed='1'`, `hidden='0'`, `rowstyle='row'`, y «Ocultar por completo» escribe solo `hidden='1'` y conserva `rowstyle` y `collapsed`; al volver a mostrar, manda la prioridad de `hidden` en `rowModeOf`. `hidden` y `collapsed` siguen siendo la verdad común para las versiones antiguas, el botón «收起» y el plegado automático.
 
 > **Consejo**: la clave `dsh.quick-phrases.rowstyle.v1` es nueva y solo guarda la elección explícita «Grupo de botones»; así los datos antiguos, varias ventanas y la edición manual de `localStorage` no entran en conflicto.
 
@@ -54,7 +54,7 @@ El botón `收起 ▾` del final equivale a elegir «Plegar en una píldora». E
 
 Al estrecharse la ventana, la fila descarta sus controles **uno por uno según el ancho real disponible**:
 
-- el «Descartar» predeterminado no necesita ninguna configuración adicional, ni un punto fijo en píxeles; cambia «Desbordamiento» a «Ajustar» o «Desplazar» en los ajustes para retener las frases de otra forma;
+- el «Descartar» predeterminado no necesita ninguna configuración adicional, ni un punto fijo en píxeles; cambia «Desbordamiento» a «Ajustar» o «Desplazar» en los ajustes para retener las frases de otra forma (en la forma de grupo de botones, «Ajustar» se comporta como «Desplazar»);
 - el cálculo usa el ancho medido, así que funciona igual con nombres cortos y largos.
 
 1. primero el botón **收起** (el menos importante);
@@ -101,7 +101,7 @@ Las frases tienen dos niveles, **Global** y el **proyecto actual**, que se cambi
 | Densidad de botones | Estándar / Compacta / Cómoda | Estándar | Ajusta a la vez la altura, el relleno y el ancho máximo de todos los botones de frase; la fila de herramientas del cuadro de entrada baja un nivel automáticamente. También participa en la estimación de ancho, mientras que el descarte en pantallas estrechas sigue usando el ancho real. |
 | Contenido del botón | Solo texto / Icono primero / Icono + texto | Icono primero | «Icono primero» muestra solo el icono cuando la frase tiene uno y, si no lo tiene, muestra el nombre; «Icono + texto» muestra ambos en paralelo; «Solo texto» muestra siempre el nombre. |
 | Máximo visible | Todo / 3 / 5 / 8 / 12 | Todo | Limita cuántas frases aparecen en una fila; las demás siguen en la lista pero no se renderizan. Se combina con el modo de desbordamiento. |
-| Desbordamiento | Descartar / Ajustar / Desplazar | Descartar | Por defecto reduce botones desde el final según el ancho real; «Ajustar» conserva todas y las reparte en varias líneas; «Desplazar» conserva todas en una sola línea que se desplaza lateralmente. En la fila de herramientas, «Ajustar» permite crecer en alto y el desplazamiento mantiene una sola línea. |
+| Desbordamiento | Descartar / Ajustar / Desplazar | Descartar | Por defecto reduce botones desde el final según el ancho real; «Ajustar» conserva todas y las reparte en varias líneas; «Desplazar» conserva todas en una sola línea que se desplaza lateralmente. En la forma de grupo de botones la fila no se divide, así que «Ajustar» se comporta como «Desplazar» (el valor guardado no cambia). En la fila de herramientas, «Ajustar» permite crecer en alto y el desplazamiento mantiene una sola línea. |
 | Botón de plegado | Mostrar / Ocultar | Mostrar | Controla si el botón de plegar al final de la fila participa en el renderizado y en el ajuste de ancho; al ocultarlo, el plegado automático con contenido en el cuadro sigue funcionando. |
 
 **Panel de frases** (una fila por frase, todo el bloque comparte un solo panel con separadores finos):

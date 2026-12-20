@@ -21,7 +21,7 @@ Die Position der Phrasenzeile kann jederzeit auf der Einstellungsseite geändert
 
 | Position | Slot | Hinweise |
 | --- | --- | --- |
-| Unter dem Eingabefeld (Standard) | `conversation.composer.dock` | Eine vollständige Zeile unter der Eingabekarte; am geräumigsten, gut für viele Phrasen. |
+| Unter dem Eingabefeld (Standard) | `conversation.composer.dock` | Eine Zeile, die mit dem Host-Dock unter der Eingabekarte angeordnet wird; am geräumigsten, gut für viele Phrasen. |
 | Über dem Eingabefeld | `conversation.input.dock` | Eine vollständige Zeile über der Eingabekarte. Breite und Zentrierung folgen der Dock-Karten-Geometrie des Hosts (`--dsh-composer-card-max-width` / `--dsh-composer-side-clearance` / `--dsh-composer-dock-inset`) und fluchten mit den inneren Kanten der Karte; die Zeile steht außerdem über der Warteschlange und dem Aufgabenbereich, damit diese nicht von der Karte getrennt werden. |
 | Rechts neben der Werkzeugzeile | `conversation.input.right` | Innerhalb der Werkzeugzeile des Eingabefelds (`+`, Berechtigungen, Modellauswahl), damit die Schaltflächen nah am Cursor liegen; der Platz ist knapp, und wie mit Überlauf umgegangen wird, entscheidet „Überlauf". |
 
@@ -46,7 +46,7 @@ Der Dropdown **Phrasenzeile anzeigen** in den Einstellungen fasst die dauerhafte
   - Der einzige Weg zurück führt zu **Einstellungen → Schnellphrasen**, wo der Dropdown auf eine der ersten beiden Optionen gesetzt wird (bei „Vollständig verbergen" steht daneben „整排已隐藏").
   - Die Rückkehr zu „Ganze Zeile anzeigen" löscht zugleich den Einklappzustand und stellt die ganze Zeile direkt wieder her.
 
-Die Schaltfläche `收起 ▾` am Zeilenende entspricht der Wahl von „Zur Pille einklappen". Der Wert des Dropdowns wird aus vier Formen zusammengesetzt: `rowModeOf(hidden, collapsed, style)` leitet ihn ab — `hidden → 'hidden'`, `collapsed → 'pill'`, `style === 'group' → 'group'`, sonst `'full'`. Beim Umschalten werden drei Schlüssel geschrieben: „Schaltflächengruppe" setzt `rowstyle='group'` und löscht `hidden` / `collapsed`, „Ganze Zeile anzeigen" löscht `hidden` und setzt `rowstyle='row'`, „Zur Pille einklappen" schreibt `collapsed='1'`, `hidden='0'`, `rowstyle='row'`, „Vollständig verbergen" schreibt nur `hidden='1'`. `hidden` und `collapsed` bleiben die gemeinsame Wahrheit für ältere Versionen, die Schaltfläche „收起" und das automatische Einklappen.
+Die Schaltfläche `收起 ▾` am Zeilenende entspricht der Wahl von „Zur Pille einklappen". Der Wert des Dropdowns wird aus vier Formen zusammengesetzt: `rowModeOf(hidden, collapsed, style)` leitet ihn ab — `hidden → 'hidden'`, `collapsed → 'pill'`, `style === 'group' → 'group'`, sonst `'full'`. Beim Umschalten werden drei Schlüssel geschrieben: „Schaltflächengruppe" setzt `rowstyle='group'` und löscht `hidden` / `collapsed`, „Ganze Zeile anzeigen" löscht `hidden` und `collapsed` und setzt `rowstyle='row'`, „Zur Pille einklappen" schreibt `collapsed='1'`, `hidden='0'`, `rowstyle='row'`, „Vollständig verbergen" schreibt nur `hidden='1'` und behält `rowstyle` und `collapsed`; beim erneuten Anzeigen entscheidet die `hidden`-Priorität in `rowModeOf`. `hidden` und `collapsed` bleiben die gemeinsame Wahrheit für ältere Versionen, die Schaltfläche „收起" und das automatische Einklappen.
 
 > **Hinweis**: `dsh.quick-phrases.rowstyle.v1` ist neu und speichert ausschließlich die ausdrückliche Wahl „Schaltflächengruppe"; damit geraten alte Daten, mehrere Fenster und manuelle Eingriffe in `localStorage` nicht in Konflikt.
 
@@ -54,7 +54,7 @@ Die Schaltfläche `收起 ▾` am Zeilenende entspricht der Wahl von „Zur Pill
 
 Wird das Fenster schmaler, gibt die Zeile ihre Elemente **nacheinander entsprechend der tatsächlich verfügbaren Breite** auf:
 
-- der Standard „Abschneiden" braucht keine zusätzliche Einstellung und keinen festen Pixel-Schwellenwert; stelle „Überlauf" in den Einstellungen auf „Umbrechen" oder „Scrollen", um die Phrasen anders zu halten;
+- der Standard „Abschneiden" braucht keine zusätzliche Einstellung und keinen festen Pixel-Schwellenwert; stelle „Überlauf" in den Einstellungen auf „Umbrechen" oder „Scrollen", um die Phrasen anders zu halten (in der Schaltflächengruppe verhält sich „Umbrechen" wie „Scrollen");
 - die Berechnung nutzt die gemessene Breite, sodass kurze und lange Beschriftungen gleichermaßen korrekt abgestuft werden.
 
 1. zuerst die Schaltfläche **收起** (am wenigsten wichtig);
@@ -101,7 +101,7 @@ Phrasen gibt es auf zwei Ebenen, **Global** und das **aktuelle Projekt**, zwisch
 | Button-Dichte | Standard / Kompakt / Komfortabel | Standard | Passt Höhe, Innenabstand und maximale Breite aller Phrasen-Schaltflächen gemeinsam an; die Werkzeugzeile des Eingabefelds geht automatisch eine Stufe zurück. Sie fließt auch in die Breitenschätzung ein, während das Ausblenden auf schmalen Bildschirmen weiterhin mit der tatsächlichen Breite rechnet. |
 | Button-Inhalt | Nur Text / Symbol zuerst / Symbol + Text | Symbol zuerst | „Symbol zuerst" zeigt nur das Symbol, wenn die Phrase eines hat, sonst den Namen; „Symbol + Text" zeigt beides nebeneinander; „Nur Text" zeigt immer den Namen. |
 | Maximale Sichtbarkeitsanzahl | Alle / 3 / 5 / 8 / 12 | Alle | Begrenzt, wie viele Phrasen in einer Zeile erscheinen; die übrigen bleiben in der Liste, werden aber nicht gerendert. Wirkt zusammen mit dem Überlaufverhalten. |
-| Überlauf | Abschneiden / Umbrechen / Scrollen | Abschneiden | Standardmäßig werden Schaltflächen nach tatsächlicher Breite vom Ende her reduziert; „Umbrechen" behält alle und verteilt sie auf mehrere Zeilen; „Scrollen" behält alle in einer Zeile, die seitlich scrollt. In der Werkzeugzeile darf „Umbrechen" die Höhe vergrößern, während Scrollen einzeilig bleibt. |
+| Überlauf | Abschneiden / Umbrechen / Scrollen | Abschneiden | Standardmäßig werden Schaltflächen nach tatsächlicher Breite vom Ende her reduziert; „Umbrechen" behält alle und verteilt sie auf mehrere Zeilen; „Scrollen" behält alle in einer Zeile, die seitlich scrollt. In der Schaltflächengruppe kann die Zeile nicht umbrechen: „Umbrechen" verhält sich wie „Scrollen" (der gespeicherte Wert bleibt unverändert). In der Werkzeugzeile darf „Umbrechen" die Höhe vergrößern, während Scrollen einzeilig bleibt. |
 | Einklapp-Schaltfläche | Anzeigen / Ausblenden | Anzeigen | Steuert, ob die Einklapp-Schaltfläche am Zeilenende am Rendern und an der Breitenanpassung teilnimmt; nach dem Ausblenden funktioniert das automatische Einklappen bei Inhalt im Feld weiterhin. |
 
 **Phrasenpanel** (eine Zeile pro Phrase, der ganze Block teilt sich ein einziges Panel mit feinen Trennlinien):

@@ -8,10 +8,18 @@ import assert from 'node:assert/strict'
 const SOURCE = fs.readFileSync(new URL('../client.js', import.meta.url), 'utf8')
 
 const storage = new Map()
+const failSetItemKeys = new Set()
 const localStorage = {
   getItem: (k) => (storage.has(k) ? storage.get(k) : null),
-  setItem: (k, v) => storage.set(k, String(v)),
+  setItem: (k, v) => {
+    if (failSetItemKeys.has(k)) throw new Error('storage write blocked: ' + k)
+    storage.set(k, String(v))
+  },
   removeItem: (k) => storage.delete(k),
+}
+function setStorageFailure(key, failing) {
+  if (failing) failSetItemKeys.add(key)
+  else failSetItemKeys.delete(key)
 }
 
 /* ------------------------------------------------------------------ *
@@ -24,6 +32,7 @@ const localStorage = {
  * ------------------------------------------------------------------ */
 
 const storageListeners = new Set()
+const focusListeners = new Set()
 const frames = []
 let frameSeq = 0
 let rafScheduled = 0
@@ -69,16 +78,29 @@ function resetFrames() {
   timeoutScheduled = 0
 }
 
-const dom = { rowWidth: 0, childWidths: {}, rowPaddingLeft: '0px', rowPaddingRight: '0px' }
+const dom = { rowWidth: 0, rowRectWidth: null, childWidths: {}, rowPaddingLeft: '0px', rowPaddingRight: '0px' }
 function childWidth(el) {
   const props = el.props ?? {}
+  const cacheId = props['data-dqp-cache-id']
   const id = props['data-dqp-phrase-id']
-  if (id !== undefined && id !== null) return dom.childWidths[id] ?? 0
+  if (id !== undefined && id !== null) {
+    if (cacheId !== undefined && cacheId !== null && Object.prototype.hasOwnProperty.call(dom.childWidths, cacheId)) {
+      return dom.childWidths[cacheId]
+    }
+    return dom.childWidths[id] ?? 0
+  }
   const cn = String(props.className ?? '')
   if (cn.includes('dqp-chip-collapse')) return dom.childWidths.collapse ?? 0
   if (cn.includes('dqp-chip-manage')) return dom.childWidths.manage ?? 0
   if (cn.includes('dqp-pill')) return dom.childWidths.pill ?? 0
   return dom.childWidths.other ?? 0
+}
+function flattenChildren(items, out = []) {
+  for (const item of items) {
+    if (Array.isArray(item)) flattenChildren(item, out)
+    else if (item !== null && item !== undefined && typeof item === 'object') out.push(item)
+  }
+  return out
 }
 function makeDomNode(el) {
   const props = el.props ?? {}
@@ -88,7 +110,7 @@ function makeDomNode(el) {
     if (value == null || typeof value === 'function' || typeof value === 'object') continue
     attrs[key] = value
   }
-  return {
+  const node = {
     __el: el,
     tag: el.type,
     className: String(props.className ?? ''),
@@ -99,13 +121,20 @@ function makeDomNode(el) {
     getAttribute(name) {
       return Object.prototype.hasOwnProperty.call(this.attrs, name) ? this.attrs[name] : null
     },
-    getBoundingClientRect() { return { width: childWidth(this.__el) } },
+    getBoundingClientRect() {
+      if (String(this.className).split(/\s+/).includes('dqp-dock')) {
+        return { width: dom.rowRectWidth === null ? 0 : dom.rowRectWidth }
+      }
+      return { width: childWidth(this.__el) }
+    },
   }
+  node.children = flattenChildren(el.children ?? []).map((child) => makeDomNode(child))
+  return node
 }
 
 /* One cell array per component name (render name), cursor reset per render. */
 const stores = new Map()
-const lastCleanups = new Map()
+const effectCellsByRender = new Map()
 const refsByRender = new Map()
 const domRefs = new Set()
 const hookCounts = new Map()
@@ -113,8 +142,10 @@ let cells = []
 let cursor = 0
 let pendingEffects = []
 let newRefs = []
+let currentRenderName = null
 
 function beginRender(name) {
+  currentRenderName = name
   cells = stores.get(name) ?? []
   stores.set(name, cells)
   cursor = 0
@@ -140,16 +171,64 @@ function render(name, component, props) {
   beginRender(name)
   const tree = component(props)
   hookCounts.set(name, cursor)
-  const previous = lastCleanups.get(name) ?? []
-  previous.forEach((cleanup) => cleanup())
-  const cleanups = []
-  for (const effect of pendingEffects) {
-    const cleanup = effect()
-    if (typeof cleanup === 'function') cleanups.push(cleanup)
+  const jobs = pendingEffects
+  pendingEffects = []
+  const due = jobs.filter((job) => effectDepsChanged(job.cell, job.deps))
+  for (const job of due) {
+    if (typeof job.cell.cleanup === 'function') job.cell.cleanup()
+    job.cell.cleanup = null
   }
-  lastCleanups.set(name, cleanups)
+  for (const job of due) {
+    const cleanup = job.fn()
+    job.cell.cleanup = typeof cleanup === 'function' ? cleanup : null
+    job.cell.initialized = true
+    job.cell.deps = Array.isArray(job.deps) ? job.deps.slice() : undefined
+  }
   refsByRender.set(name, newRefs)
   return tree
+}
+
+function effectDepsChanged(cell, next) {
+  if (next === undefined) return true
+  if (!cell.initialized) return true
+  if (!Array.isArray(next) || !Array.isArray(cell.deps) || cell.deps.length !== next.length) return true
+  for (let i = 0; i < next.length; i += 1) {
+    if (!Object.is(cell.deps[i], next[i])) return true
+  }
+  return false
+}
+
+function unmount(name) {
+  const effectCells = effectCellsByRender.get(name)
+  if (effectCells) {
+    for (const cell of effectCells) {
+      if (typeof cell.cleanup === 'function') {
+        try {
+          cell.cleanup()
+        } catch (error) {
+          console.warn('[smoke] cleanup failed', error)
+        }
+      }
+      cell.cleanup = null
+      cell.initialized = false
+      cell.deps = null
+    }
+    effectCellsByRender.delete(name)
+  }
+  for (const ref of refsByRender.get(name) ?? []) {
+    if (domRefs.has(ref)) ref.current = null
+  }
+  stores.delete(name)
+  refsByRender.delete(name)
+  hookCounts.delete(name)
+}
+
+function unmountAll() {
+  for (const name of [...stores.keys()]) unmount(name)
+}
+
+function dispatchFocus() {
+  for (const fn of [...focusListeners]) fn({ type: 'focus' })
 }
 
 const React = {
@@ -158,28 +237,40 @@ const React = {
     const ref = el.props.ref
     if (ref && typeof ref === 'object' && 'current' in ref) {
       domRefs.add(ref)
-      const node = makeDomNode(el)
-      node.children = children
-        .filter((child) => child && typeof child === 'object' && !Array.isArray(child))
-        .map((child) => makeDomNode(child))
-      ref.current = node
+      ref.current = makeDomNode(el)
     }
     return el
   },
   useState(init) {
+    const store = cells
     const index = cursor++
-    if (!(index in cells)) cells[index] = typeof init === 'function' ? init() : init
+    if (!(index in store)) store[index] = typeof init === 'function' ? init() : init
     const set = (next) => {
-      cells[index] = typeof next === 'function' ? next(cells[index]) : next
+      store[index] = typeof next === 'function' ? next(store[index]) : next
     }
-    return [cells[index], set]
+    return [store[index], set]
   },
-  useEffect(fn) { pendingEffects.push(fn) },
+  useEffect(fn, deps) {
+    const index = cursor++
+    let cell = cells[index]
+    if (!cell || cell.__effect !== true) {
+      cell = { __effect: true, initialized: false, deps: null, cleanup: null }
+      cells[index] = cell
+      let list = effectCellsByRender.get(currentRenderName)
+      if (!list) {
+        list = []
+        effectCellsByRender.set(currentRenderName, list)
+      }
+      list.push(cell)
+    }
+    pendingEffects.push({ cell, fn, deps })
+  },
   useRef(value) {
     const index = cursor++
-    if (!(index in cells)) cells[index] = { current: value ?? null }
-    if (!newRefs.includes(cells[index])) newRefs.push(cells[index])
-    return cells[index]
+    const store = cells
+    if (!(index in store)) store[index] = { current: value ?? null }
+    if (!newRefs.includes(store[index])) newRefs.push(store[index])
+    return store[index]
   },
 }
 
@@ -190,8 +281,14 @@ const sandbox = {
     localStorage,
     setTimeout: (cb) => scheduleFrame(cb, 'timeout'),
     clearTimeout: (id) => cancelFrame(id),
-    addEventListener: (name, fn) => { if (name === 'storage') storageListeners.add(fn) },
-    removeEventListener: (name, fn) => { if (name === 'storage') storageListeners.delete(fn) },
+    addEventListener: (name, fn) => {
+      if (name === 'storage') storageListeners.add(fn)
+      else if (name === 'focus') focusListeners.add(fn)
+    },
+    removeEventListener: (name, fn) => {
+      if (name === 'storage') storageListeners.delete(fn)
+      else if (name === 'focus') focusListeners.delete(fn)
+    },
     get requestAnimationFrame() { return useRaf ? (cb) => scheduleFrame(cb, 'raf') : undefined },
     cancelAnimationFrame: (id) => cancelFrame(id),
     get ResizeObserver() { return ResizeObserverCtor },
@@ -457,6 +554,24 @@ assert.deepEqual(
   { phraseCount: 2, collapse: true, manage: true },
   'a joined row has no gap between phrases or trailing controls',
 )
+const joinedOverlapBase = {
+  ...fitBase,
+  phraseWidths: [40, 40],
+  collapse: true,
+  manage: true,
+  gap: 6,
+  joined: true,
+}
+assert.deepEqual(
+  fit(119, joinedOverlapBase),
+  { phraseCount: 2, collapse: true, manage: true },
+  'joined overlap (1.5px across three boundaries) fits four segments in 119px',
+)
+assert.deepEqual(
+  fit(118, joinedOverlapBase),
+  { phraseCount: 2, collapse: false, manage: true },
+  'below the overlapped width (with subpixel slack) the collapse chip is shed',
+)
 
 // Drive the real Chips render through the probe. Two 60px phrases + 20px
 // collapse + 20px manage + 3 gaps of 6px = 178px.
@@ -569,13 +684,18 @@ assert.deepEqual(
   chipKinds(settleTree), ['继续', '发版', 'collapse', 'manage'],
   'the zero-width paint starts from the full row',
 )
-dom.rowWidth = 150
+// 60 + 60 + 20 + 20 + 3 gaps of 6px = 178px; 160px sheds collapse but keeps manage.
+dom.rowWidth = 160
 flushFrames()
 assert.deepEqual(
   chipKinds(render('measure-settle', dockReg.component, dockProps)),
   ['继续', '发版', 'manage'],
   'deferred re-measure picks up a settled width and sheds the collapse chip',
 )
+assert.equal(metricsRefOf('measure-settle').current.phrases.continue, 60, 'measured phrase width is cached by id')
+assert.equal(metricsRefOf('measure-settle').current.phrases.release, 60, 'second measured phrase width is cached')
+assert.equal(metricsRefOf('measure-settle').current.collapseWidth, 20, 'measured collapse width is cached')
+assert.equal(metricsRefOf('measure-settle').current.manageWidth, 20, 'measured manage width is cached')
 // setTimeout fallback when rAF is missing (older WebView / reduced motion).
 useRaf = false
 dom.rowWidth = 0
@@ -628,13 +748,19 @@ widthFit.reset()
 dom.rowPaddingLeft = '0px'
 dom.rowPaddingRight = '0px'
 dom.rowWidth = 166
-dom.childWidths = { continue: 60, release: 60, collapse: 20, manage: 20 }
+// 50 + 50 + 20 + 20 + 3 gaps of 6px = 158px: fits at 166px, not at 150px content.
+dom.childWidths = { continue: 50, release: 50, collapse: 20, manage: 20 }
 resetFrames()
 render('measure-padding-none', dockReg.component, dockProps)
 assert.equal(
   metricsRefOf('measure-padding-none').current.available,
   166,
   'without padding the measured width stays clientWidth',
+)
+assert.equal(
+  metricsRefOf('measure-padding-none').current.phrases.continue,
+  50,
+  'measured phrase width is written to the DOM cache',
 )
 assert.deepEqual(
   chipKinds(render('measure-padding-none', dockReg.component, dockProps)),
@@ -672,8 +798,19 @@ assert.equal(
   166,
   'unparseable padding falls back to clientWidth',
 )
+dom.rowPaddingLeft = '8px'
+dom.rowPaddingRight = '8px'
+dom.rowRectWidth = 166.5
+resetFrames()
+render('measure-rect-decimal', dockReg.component, dockProps)
+assert.equal(
+  metricsRefOf('measure-rect-decimal').current.available,
+  150.5,
+  'fractional getBoundingClientRect width is used and padding is subtracted',
+)
 dom.rowPaddingLeft = '0px'
 dom.rowPaddingRight = '0px'
+dom.rowRectWidth = null
 dom.rowWidth = 1000
 dom.childWidths = {}
 resetFrames()
@@ -686,6 +823,11 @@ resetFrames()
 render(cacheFoldName, dockReg.component, dockProps)
 flushFrames()
 widthFit.reset()
+const preFoldMetrics = metricsRefOf(cacheFoldName)
+assert.equal(preFoldMetrics.current.phrases.continue, 60, 'DOM cache stores the first measured phrase width')
+assert.equal(preFoldMetrics.current.phrases.release, 60, 'DOM cache stores the second measured phrase width')
+assert.equal(preFoldMetrics.current.collapseWidth, 20, 'DOM cache stores the measured collapse width')
+assert.equal(preFoldMetrics.current.manageWidth, 20, 'DOM cache stores the measured manage width')
 // Fold the row through the real collapse chip, using the SAME render name so
 // the hook cells / refs persist across the interaction.
 byClass(render(cacheFoldName, dockReg.component, dockProps), 'dqp-chip-collapse')[0].props.onClick()
@@ -911,8 +1053,8 @@ const defaultDockRow = walk(defaultDockTree).find(
 assert.ok(defaultDockRow, 'the default row renders inside the composer dock')
 const defaultDockClasses = String(defaultDockRow.props?.className ?? '').split(/\s+/)
 assert.ok(
-  defaultDockClasses.includes('dqp-dock-fill'),
-  'the below-composer row gets the definite-width fill class',
+  !defaultDockClasses.includes('dqp-dock-fill'),
+  'the below-composer row keeps width:auto with no fill override',
 )
 assert.ok(
   !defaultDockClasses.includes('dqp-dock-inset'),
@@ -921,20 +1063,7 @@ assert.ok(
 const dockStyleNode = walk(defaultDockTree).find((n) => n.type === 'style')
 assert.ok(dockStyleNode, 'the dock row embeds its stylesheet')
 const dockCssText = String(dockStyleNode.children.join(''))
-const fillStart = dockCssText.indexOf('.dqp-dock-fill{')
-assert.ok(fillStart >= 0, 'the dock stylesheet defines .dqp-dock-fill')
-const fillRule = dockCssText.slice(fillStart, dockCssText.indexOf('}', fillStart) + 1)
-assert.ok(fillRule.includes('box-sizing:border-box'), 'the fill class accounts for its own padding')
-assert.ok(
-  fillRule.includes('width:calc(var(--dsh-composer-card-max-width,952px) - var(--dsh-composer-dock-inset,8px) - var(--dsh-composer-dock-inset,8px))'),
-  'the fill class uses a definite card-based width, not a percentage of a fit-content parent',
-)
-assert.ok(fillRule.includes('max-width:100%'), 'the fill row can shrink to the host remaining width')
-assert.ok(
-  fillRule.includes('padding:0 var(--dsh-composer-dock-inset,8px)'),
-  'the fill row keeps the dock inset padding measured by contentWidthOf',
-)
-assert.ok(!fillRule.includes('width:calc(100%'), 'the fill width does not depend on the parent percentage')
+assert.ok(!dockCssText.includes('.dqp-dock-fill{'), 'the dock stylesheet no longer defines a fill width override')
 const insetStart = dockCssText.indexOf('.dqp-dock-inset{')
 assert.ok(insetStart >= 0, 'the dock stylesheet still defines .dqp-dock-inset for above-composer rows')
 const insetRule = dockCssText.slice(insetStart, dockCssText.indexOf('}', insetStart) + 1)
@@ -1747,7 +1876,8 @@ assert.equal(hostSeed.requested, '/plugins/dsh-quick-phrases/config', 'the clien
 const hostDock = walk(hostSeed.tree).find((n) => String(n.props?.className ?? '').includes('dqp-dock'))
 const hostDockClasses = String(hostDock.props?.className ?? '').split(/\s+/)
 assert.ok(hostDockClasses.includes('dqp-density-compact'), 'Host density seeds the dock')
-assert.ok(hostDockClasses.includes('dqp-overflow-wrap'), 'Host overflow seeds the dock')
+assert.ok(hostDockClasses.includes('dqp-overflow-scroll'), 'Host overflow=wrap seeds the group dock as scroll')
+assert.ok(!hostDockClasses.includes('dqp-overflow-wrap'), 'button-group mode never applies wrap to the row')
 assert.ok(
   walk(hostSeed.tree).some((n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-group')),
   'Host row mode seeds the button group',
@@ -2187,6 +2317,8 @@ setPhrases(originalList)
   resetFrames()
   setPhrases(globalRows)
   setProjects(projectFixtures)
+  unmountAll()
+  assert.equal(storageListeners.size, 0, 'all earlier mounted storage listeners are cleaned')
 
   const setupManager = render('scope-setup-manager', sectionReg.component, { t })
   selectById(setupManager, 'dqp-placement').props.onChange({ target: { value: 'composer-dock' } })
@@ -2268,10 +2400,17 @@ setPhrases(originalList)
 
   const eventName = 'scope-storage-events'
   const eventProps = chipsPropsFor('s-alpha')
+  unmountAll()
+  assert.equal(storageListeners.size, 0, 'only the storage-event component remains mounted')
+  assert.equal(focusListeners.size, 0, 'focus listeners are cleaned with unmountAll')
   assert.deepEqual(
     phraseIds(render(eventName, dockReg.component, eventProps.props)),
     ['sa1', 'sa2', 'sg1', 'sg2'],
   )
+  const eventStorageListeners = storageListeners.size
+  render(eventName, dockReg.component, eventProps.props)
+  assert.equal(storageListeners.size, eventStorageListeners, 're-rendering the mounted row does not duplicate listeners')
+  assert.ok(eventStorageListeners > 0, 'the mounted row owns the only storage listeners')
   const externalGlobals = [{ ...globalRows[0], label: '全局一改' }, globalRows[1]]
   setPhrases(externalGlobals)
   assert.deepEqual(
@@ -2607,11 +2746,11 @@ setPhrases(originalList)
   render(hookName, dockReg.component, noHooksProps)
   assert.equal(hookCounts.get(hookName), projectHooks, 'hook count does not change when the project is absent')
 
-  setProjectsRaw('not json')
+  setProjectsRaw('[]')
   assert.deepEqual(
     phraseIds(render('scope-bad-json', dockReg.component, chipsPropsFor('s-alpha').props)),
     ['sg1', 'sg2'],
-    'corrupt project storage falls back to global only',
+    'non-object project storage falls back to global only',
   )
   setProjects({
     '/repo/alpha': [
@@ -2649,6 +2788,454 @@ setPhrases(originalList)
     assert.ok(dict['manager.scopeProjectName'].includes('{name}'), `${lang} project label keeps the {name} placeholder`)
     assert.deepEqual(Object.keys(dict).sort(), BASE_KEYS, `${lang} key set stays symmetric with zh`)
   }
+
+  /* ---------------- review regressions: registry, cache, storage, paths ---------------- */
+
+  const scopedPhraseStorageKey = 'dsh.quick-phrases.v1'
+  const syncScopedCaches = () => {
+    const syncProps = chipsPropsFor('s-alpha').props
+    render('scope-sync-reader', dockReg.component, syncProps)
+    render('scope-sync-reader', dockReg.component, syncProps)
+    unmountAll()
+  }
+  const resetScopedStores = (projects = projectFixtures, globals = globalRows) => {
+    setStorageFailure(scopedPhraseStorageKey, false)
+    setStorageFailure(PROJECTS_KEY, false)
+    unmountAll()
+    localStorage.setItem(scopedPhraseStorageKey, JSON.stringify(globals))
+    localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects))
+    syncScopedCaches()
+    assert.equal(storageListeners.size, 0, 'resetScopedStores leaves no mounted storage listeners')
+    assert.equal(focusListeners.size, 0, 'resetScopedStores leaves no mounted focus listeners')
+  }
+  const configureManager = (name, config) => {
+    const tree = render(name, sectionReg.component, { t })
+    Object.keys(config).forEach((id) => {
+      const select = selectById(tree, 'dqp-' + id)
+      assert.ok(select, 'the manager offers #dqp-' + id)
+      select.props.onChange({ target: { value: config[id] } })
+    })
+    render(name, sectionReg.component, { t })
+  }
+
+  // (i) active-project registry: mount/unmount, fresh manager read, gear touch, project switch.
+  resetScopedStores()
+  let regManager = render('reg-manager', sectionReg.component, { t })
+  assert.equal(scopeButton(regManager, 'dqp-scope-project').props.disabled, true, 'no mounted Chips disables the project tab')
+  const regAlphaProps = chipsPropsFor('s-alpha', { openManager: () => true }).props
+  render('reg-alpha', dockReg.component, regAlphaProps)
+  regManager = render('reg-manager', sectionReg.component, { t })
+  assert.equal(scopeButton(regManager, 'dqp-scope-project').props.disabled, false, 'a mounted project row publishes its project')
+  assert.ok(textOf(scopeLabelOf(regManager)).includes('Alpha Workspace'), 'the registry publishes the workspace title')
+  const freshRegManager = render('reg-manager-fresh', sectionReg.component, { t })
+  assert.equal(scopeButton(freshRegManager, 'dqp-scope-project').props.disabled, false, 'a fresh manager reads an existing project registration')
+  unmount('reg-alpha')
+  const afterUnmount = render('reg-manager', sectionReg.component, { t })
+  assert.equal(scopeButton(afterUnmount, 'dqp-scope-project').props.disabled, true, 'unmounting the project row disables the project tab')
+  assert.ok(textOf(scopeLabelOf(afterUnmount)).includes(t('manager.scopeHint')), 'the no-project hint returns after unmount')
+
+  const regAlphaGearTree = render('reg-alpha-gear', dockReg.component, regAlphaProps)
+  render('reg-beta-later', dockReg.component, chipsPropsFor('s-beta').props)
+  const beforeGear = render('reg-manager-order', sectionReg.component, { t })
+  assert.ok(textOf(scopeLabelOf(beforeGear)).includes('beta'), 'the latest mounted project row wins')
+  byClass(regAlphaGearTree, 'dqp-chip-manage')[0].props.onClick()
+  const afterGear = render('reg-manager-order', sectionReg.component, { t })
+  assert.ok(textOf(scopeLabelOf(afterGear)).includes('Alpha Workspace'), 'gear moves its row to the end so its project wins')
+  render('reg-beta-later', dockReg.component, chipsPropsFor('s-ws').props)
+  const afterSwitch = render('reg-manager-order', sectionReg.component, { t })
+  assert.ok(textOf(scopeLabelOf(afterSwitch)).includes('Fallback Title'), 'changing a mounted row project updates the active project')
+
+  // (j) duplicate ids across scopes get distinct cache ids; missing-id fallbacks differ.
+  const duplicateProjects = {
+    '/repo/alpha': [
+      { id: 'sg1', label: '项目同 Id', text: 'project-same', icon: '', hidden: false },
+      { label: '项目缺 Id', text: 'project-no-id', icon: '', hidden: false },
+    ],
+  }
+  const duplicateGlobals = [
+    { id: 'sg1', label: '全局同 Id', text: 'global-same', icon: '', hidden: false },
+    { label: '全局缺 Id', text: 'global-no-id', icon: '', hidden: false },
+  ]
+  resetScopedStores(duplicateProjects, duplicateGlobals)
+  configureManager('dup-settings', { placement: 'composer-dock', rowmode: 'full', content: 'text', density: 'standard' })
+  widthFit.reset()
+  dom.rowRectWidth = null
+  dom.rowPaddingLeft = '0px'
+  dom.rowPaddingRight = '0px'
+  dom.rowWidth = 1000
+  dom.childWidths = { sg1: 44, 'project:sg1': 88, p1: 30, 'project:project:p1': 95 }
+  resetFrames()
+  const dupProps = chipsPropsFor('s-alpha').props
+  render('dup-dock', dockReg.component, dupProps)
+  const dupTree = render('dup-dock', dockReg.component, dupProps)
+  const dupChips = byClass(dupTree, 'dqp-chip').filter((c) => c.props['data-dqp-phrase-id'] !== undefined)
+  assert.deepEqual(
+    dupChips.map((c) => c.props['data-dqp-phrase-id']),
+    ['sg1', 'project:p1', 'sg1', 'p1'],
+    'project missing ids get a project: fallback distinct from global fallbacks',
+  )
+  assert.equal(dupChips[0].props['data-dqp-cache-id'], 'project:sg1', 'project duplicate id gets a project: cache id')
+  assert.equal(dupChips[1].props['data-dqp-cache-id'], 'project:project:p1', 'project fallback cache id is scoped too')
+  assert.equal(dupChips[2].props['data-dqp-cache-id'], undefined, 'global duplicate id has no extra cache attribute')
+  assert.equal(dupChips[3].props['data-dqp-cache-id'], undefined, 'global fallback has no extra cache attribute')
+  const dupMetrics = metricsRefOf('dup-dock').current
+  assert.equal(dupMetrics.phrases.sg1, 44, 'global duplicate id caches its own width')
+  assert.equal(dupMetrics.phrases['project:sg1'], 88, 'project duplicate id caches under project:sg1')
+  assert.equal(dupMetrics.phrases.p1, 30, 'global fallback caches under p1')
+  assert.equal(dupMetrics.phrases['project:project:p1'], 95, 'project fallback caches under project:project:p1')
+
+  // (k) width-cache signature clears stale shed widths on label/density/content/project changes.
+  resetScopedStores()
+  configureManager('cache-invalidate-manager', {
+    placement: 'composer-dock', rowmode: 'full', content: 'text', density: 'standard',
+  })
+  widthFit.reset()
+  dom.rowRectWidth = null
+  dom.rowPaddingLeft = '0px'
+  dom.rowPaddingRight = '0px'
+  dom.rowWidth = 500
+  dom.childWidths = {
+    sg1: 100, sg2: 120,
+    'project:sa1': 80, 'project:sa2': 90,
+    collapse: 20, manage: 20,
+  }
+  resetFrames()
+  const invProps = chipsPropsFor('s-alpha').props
+  const invName = 'cache-invalidate-dock'
+  render(invName, dockReg.component, invProps)
+  render(invName, dockReg.component, invProps)
+  assert.equal(metricsRefOf(invName).current.phrases.sg2, 120, 'wide row caches the second global phrase width')
+  assert.equal(metricsRefOf(invName).current.phrases['project:sa2'], 90, 'wide row caches project phrase widths')
+  dom.rowWidth = 150
+  resetFrames()
+  render(invName, dockReg.component, invProps)
+  render(invName, dockReg.component, invProps)
+  assert.equal(metricsRefOf(invName).current.phrases.sg2, 120, 'narrow row keeps a shed phrase cached while its signature is unchanged')
+  const invManager = render('cache-invalidate-manager', sectionReg.component, { t })
+  walk(rowsOf(invManager)[1]).find((node) => node.type === 'input' && String(node.props?.className ?? '').includes('dqp-label-input')).props.onChange({ target: { value: '全局二新标签' } })
+  resetFrames()
+  render(invName, dockReg.component, invProps)
+  assert.equal(
+    Object.prototype.hasOwnProperty.call(metricsRefOf(invName).current.phrases, 'sg2'),
+    false,
+    'label edit clears a shed phrase from the width cache',
+  )
+  dom.rowWidth = 500
+  render(invName, dockReg.component, invProps)
+  render(invName, dockReg.component, invProps)
+  assert.equal(metricsRefOf(invName).current.phrases.sg2, 120, 'wide row repopulates updated global phrase cache')
+  dom.rowWidth = 150
+  resetFrames()
+  render(invName, dockReg.component, invProps)
+  render(invName, dockReg.component, invProps)
+  assert.equal(metricsRefOf(invName).current.phrases.sg2, 120, 'narrow row keeps cached shed width before density changes')
+  selectById(render('cache-invalidate-manager', sectionReg.component, { t }), 'dqp-density').props.onChange({ target: { value: 'compact' } })
+  resetFrames()
+  render(invName, dockReg.component, invProps)
+  assert.equal(
+    Object.prototype.hasOwnProperty.call(metricsRefOf(invName).current.phrases, 'sg2'),
+    false,
+    'density change clears a stale shed phrase width',
+  )
+  selectById(render('cache-invalidate-manager', sectionReg.component, { t }), 'dqp-density').props.onChange({ target: { value: 'standard' } })
+  dom.rowWidth = 500
+  render(invName, dockReg.component, invProps)
+  render(invName, dockReg.component, invProps)
+  assert.equal(metricsRefOf(invName).current.phrases.sg2, 120, 'restored density repopulates the cache')
+  dom.rowWidth = 150
+  resetFrames()
+  render(invName, dockReg.component, invProps)
+  render(invName, dockReg.component, invProps)
+  assert.equal(metricsRefOf(invName).current.phrases.sg2, 120, 'narrow row keeps cached shed width before content changes')
+  selectById(render('cache-invalidate-manager', sectionReg.component, { t }), 'dqp-content').props.onChange({ target: { value: 'both' } })
+  resetFrames()
+  render(invName, dockReg.component, invProps)
+  assert.equal(
+    Object.prototype.hasOwnProperty.call(metricsRefOf(invName).current.phrases, 'sg2'),
+    false,
+    'content change clears a stale shed phrase width',
+  )
+  selectById(render('cache-invalidate-manager', sectionReg.component, { t }), 'dqp-content').props.onChange({ target: { value: 'text' } })
+  dom.rowWidth = 500
+  dom.childWidths['project:sb1'] = 60
+  const betaInvProps = chipsPropsFor('s-beta').props
+  render(invName, dockReg.component, betaInvProps)
+  render(invName, dockReg.component, betaInvProps)
+  assert.equal(metricsRefOf(invName).current.phrases['project:sb1'], 60, 'project switch measures and caches the incoming project phrase')
+  assert.equal(
+    Object.prototype.hasOwnProperty.call(metricsRefOf(invName).current.phrases, 'project:sa1'),
+    false,
+    'project switch clears cached widths from the previous project',
+  )
+
+  // (l) multi-window: remount force-reloads, focus refreshes, key=null clears both stores.
+  resetScopedStores()
+  assert.equal(storageListeners.size, 0, 'no storage listeners before the multi-window test mounts')
+  const mwProps = chipsPropsFor('s-alpha').props
+  render('mw-dock', dockReg.component, mwProps)
+  assert.deepEqual(
+    phraseIds(render('mw-dock', dockReg.component, mwProps)),
+    ['sa1', 'sa2', 'sg1', 'sg2'],
+    'baseline mounted row shows its project and global phrases',
+  )
+  unmount('mw-dock')
+  assert.equal(storageListeners.size, 0, 'unmount removes every storage listener from the row')
+  assert.equal(focusListeners.size, 0, 'unmount removes focus listeners from the row')
+  const mwExternalGlobals = [{ id: 'eg1', label: '外部全局', text: 'ext-g', icon: '', hidden: false }]
+  const mwExternalProjects = { '/repo/alpha': [{ id: 'ep1', label: '外部项目', text: 'ext-p', icon: '', hidden: false }] }
+  localStorage.setItem(PROJECTS_KEY, JSON.stringify(mwExternalProjects))
+  localStorage.setItem(scopedPhraseStorageKey, JSON.stringify(mwExternalGlobals))
+  render('mw-remount', dockReg.component, mwProps)
+  assert.deepEqual(
+    phraseIds(render('mw-remount', dockReg.component, mwProps)),
+    ['ep1', 'eg1'],
+    'remounting after offline external writes re-reads both stores',
+  )
+  localStorage.setItem(scopedPhraseStorageKey, JSON.stringify([
+    { id: 'fg1', label: '聚焦全局', text: 'focus-g', icon: '', hidden: false },
+  ]))
+  dispatchFocus()
+  assert.deepEqual(
+    phraseIds(render('mw-remount', dockReg.component, mwProps)),
+    ['ep1', 'fg1'],
+    'window focus refreshes from storage',
+  )
+  storage.clear()
+  for (const fn of [...storageListeners]) fn({ key: null })
+  const clearedTree = render('mw-remount', dockReg.component, mwProps)
+  assert.deepEqual(phraseIds(clearedTree), ['continue', 'release'], 'storage clear drops project phrases and reseeds defaults')
+  assert.deepEqual(chipLabels(clearedTree), ['继续', '发版'], 'seeded defaults follow the active locale')
+  assert.deepEqual(projectsStored(), {}, 'project storage stays empty after a storage clear')
+
+  // (m) transaction writes: failed setItem keeps storage/memory/UI unchanged and warns.
+  resetScopedStores()
+  let wfManager = render('wf-manager', sectionReg.component, { t })
+  const wfTickBefore = stores.get('wf-manager')[0]
+  const wfGlobalBefore = localStorage.getItem(scopedPhraseStorageKey)
+  const wfProjectBefore = localStorage.getItem(PROJECTS_KEY)
+  const warnings = []
+  const originalWarn = console.warn
+  console.warn = (...args) => { warnings.push(args.map(String).join(' ')) }
+  try {
+    setStorageFailure(scopedPhraseStorageKey, true)
+    click(wfManager, 'dqp-btn-primary')
+    wfManager = render('wf-manager', sectionReg.component, { t })
+    assert.equal(localStorage.getItem(scopedPhraseStorageKey), wfGlobalBefore, 'failed global write leaves storage unchanged')
+    assert.equal(rowsOf(wfManager).length, 2, 'failed global write leaves the in-memory list and UI unchanged')
+    assert.equal(stores.get('wf-manager')[0], wfTickBefore, 'failed global write does not emit')
+    assert.ok(warnings.some((line) => line.includes('could not persist phrases')), 'failed global write warns')
+    setStorageFailure(scopedPhraseStorageKey, false)
+    render('wf-alpha', dockReg.component, chipsPropsFor('s-alpha').props)
+    wfManager = render('wf-manager', sectionReg.component, { t })
+    scopeButton(wfManager, 'dqp-scope-project').props.onClick()
+    wfManager = render('wf-manager', sectionReg.component, { t })
+    warnings.length = 0
+    const wfTickBeforeProject = stores.get('wf-manager')[0]
+    const wfAlphaBefore = projectsStored()['/repo/alpha']
+    setStorageFailure(PROJECTS_KEY, true)
+    click(wfManager, 'dqp-btn-primary')
+    wfManager = render('wf-manager', sectionReg.component, { t })
+    assert.equal(
+      JSON.stringify(projectsStored()['/repo/alpha']),
+      JSON.stringify(wfAlphaBefore),
+      'failed project write leaves project storage unchanged',
+    )
+    assert.deepEqual(rowLabels(wfManager), ['Alpha 一', 'Alpha 二'], 'failed project write leaves the project list unchanged')
+    assert.equal(stores.get('wf-manager')[0], wfTickBeforeProject, 'failed project write does not emit')
+    assert.ok(warnings.some((line) => line.includes('could not persist project phrases')), 'failed project write warns')
+  } finally {
+    setStorageFailure(scopedPhraseStorageKey, false)
+    setStorageFailure(PROJECTS_KEY, false)
+    console.warn = originalWarn
+  }
+
+  // (n) manager falls back to global and clears all transient state when its project disappears.
+  const disappearingProjects = {
+    '/repo/alpha': [
+      { id: 'sg1', label: '项目同 id 一', text: 'p-one', icon: '', hidden: false },
+      { id: 'sa2', label: '项目二', text: 'p-two', icon: '', hidden: false },
+    ],
+  }
+  resetScopedStores(disappearingProjects, globalRows)
+  render('tf-alpha', dockReg.component, chipsPropsFor('s-alpha').props)
+  let tfManager = render('tf-manager', sectionReg.component, { t })
+  scopeButton(tfManager, 'dqp-scope-project').props.onClick()
+  tfManager = render('tf-manager', sectionReg.component, { t })
+  assert.equal(scopeButton(tfManager, 'dqp-scope-project').props['aria-selected'], true)
+  assert.deepEqual(rowLabels(tfManager), ['项目同 id 一', '项目二'])
+  buttonByText(tfManager, t('manager.clear')).props.onClick()
+  tfManager = render('tf-manager', sectionReg.component, { t })
+  assert.ok(buttonByText(tfManager, t('manager.clearConfirm')), 'project clear confirmation is armed')
+  click(rowsOf(tfManager)[0], 'dqp-icon-danger')
+  tfManager = render('tf-manager', sectionReg.component, { t })
+  assert.ok(
+    textOf(walk(rowsOf(tfManager)[0]).find((node) => node.type === 'button' && String(node.props?.className ?? '').includes('dqp-icon-danger'))).includes(t('manager.deleteShort')),
+    'project delete confirmation is armed',
+  )
+  walk(rowsOf(tfManager)[0]).find((node) => node.type === 'button' && String(node.props?.className ?? '').includes('dqp-slot')).props.onClick()
+  tfManager = render('tf-manager', sectionReg.component, { t })
+  assert.ok(walk(tfManager).some((node) => String(node.props?.className ?? '').split(/\s+/).includes('dqp-icon-pop')), 'icon picker is open')
+  walk(rowsOf(tfManager)[1]).find((node) => node.type === 'button' && String(node.props?.className ?? '').trim() === 'dqp-grip').props.onDragStart({ dataTransfer: { setData() {}, effectAllowed: '' } })
+  unmount('tf-alpha')
+  tfManager = render('tf-manager', sectionReg.component, { t })
+  tfManager = render('tf-manager', sectionReg.component, { t })
+  assert.equal(scopeButton(tfManager, 'dqp-scope-project').props.disabled, true, 'project disappearing disables the project tab')
+  assert.equal(scopeButton(tfManager, 'dqp-scope-global').props['aria-selected'], true, 'manager falls back to the global tab')
+  assert.ok(buttonByText(tfManager, t('manager.clear')), 'fallback clears pending clear confirmation')
+  assert.ok(!walk(tfManager).some((node) => node.type === 'button' && textOf(node).trim() === t('manager.deleteShort')), 'fallback clears pending delete')
+  assert.ok(!walk(tfManager).some((node) => String(node.props?.className ?? '').split(/\s+/).includes('dqp-icon-pop')), 'fallback closes the icon picker')
+  assert.ok(!rowsOf(tfManager).some((row) => String(row.props?.className ?? '').includes('dqp-row-dragging')), 'fallback clears drag state')
+  const tfGlobalIds = stored().map((p) => p.id)
+  rowsOf(tfManager)[0].props.onDrop({ preventDefault() {} })
+  assert.deepEqual(stored().map((p) => p.id), tfGlobalIds, 'cleared drag state ignores a stale drop')
+  const tfDelete = walk(rowsOf(tfManager)[0]).find((node) => node.type === 'button' && String(node.props?.className ?? '').includes('dqp-icon-danger'))
+  assert.notEqual(textOf(tfDelete).trim(), t('manager.deleteShort'), 'global row with same id is not pre-armed')
+  const globalLenBefore = stored().length
+  tfDelete.props.onClick()
+  assert.equal(stored().length, globalLenBefore, 'cleared pending delete does not remove the global row')
+
+  // (o) Windows/UNC/POSIX path normalization, legacy keys and migration.
+  const windowsProjects = {
+    'C:\\Repo\\': [{ id: 'wr1', label: 'Win Repo', text: 'win-repo', icon: '', hidden: false }],
+    'C:\\': [{ id: 'wd1', label: 'Win Root', text: 'win-root', icon: '', hidden: false }],
+    '\\\\Server\\Share\\': [{ id: 'un1', label: 'UNC', text: 'unc', icon: '', hidden: false }],
+    '/repo/Case': [{ id: 'pc1', label: 'Case', text: 'case', icon: '', hidden: false }],
+  }
+  resetScopedStores(windowsProjects, globalRows)
+  configureManager('win-settings', { placement: 'composer-dock', rowmode: 'full', content: 'text', density: 'standard' })
+  const winProps = (id, cwd) => chipsPropsFor(id, {
+    sessionsState: { byId: { [id]: { id, cwd } } },
+    workspacesState: { items: [] },
+  }).props
+  for (const cwd of ['C:\\Repo', 'c:/repo', 'C:\\Repo\\']) {
+    assert.deepEqual(
+      phraseIds(render('win-dock-' + cwd.replace(/[^a-z0-9]/gi, '_'), dockReg.component, winProps('s-win', cwd))),
+      ['wr1', 'sg1', 'sg2'],
+      'Windows path ' + cwd + ' canonicalizes to c:/repo',
+    )
+  }
+  for (const cwd of ['C:\\', 'C:/', 'C:']) {
+    assert.deepEqual(
+      phraseIds(render('win-root-' + cwd.replace(/[^a-z0-9]/gi, '_'), dockReg.component, winProps('s-root-win', cwd))),
+      ['wd1', 'sg1', 'sg2'],
+      'Windows root ' + cwd + ' canonicalizes to c:/',
+    )
+  }
+  assert.deepEqual(
+    phraseIds(render('unc-dock', dockReg.component, winProps('s-unc', '\\\\SERVER\\Share'))),
+    ['un1', 'sg1', 'sg2'],
+    'UNC paths canonicalize to lowercase //server/share',
+  )
+  assert.deepEqual(
+    phraseIds(render('posix-case-miss', dockReg.component, winProps('s-case', '/repo/case'))),
+    ['sg1', 'sg2'],
+    'POSIX project keys stay case-sensitive',
+  )
+  assert.deepEqual(
+    phraseIds(render('posix-case-hit', dockReg.component, winProps('s-case-hit', '/repo/Case/'))),
+    ['pc1', 'sg1', 'sg2'],
+    'POSIX project trailing slash is dropped',
+  )
+  unmountAll()
+  render('win-display', dockReg.component, winProps('s-win-display', 'C:\\Repo\\'))
+  const winDisplayManager = render('win-display-manager', sectionReg.component, { t })
+  assert.equal(
+    textOf(scopeLabelOf(winDisplayManager)),
+    t('manager.scopeProjectName').replace('{name}', 'Repo'),
+    'Windows display basename preserves the original path case',
+  )
+  unmountAll()
+  render('unc-display', dockReg.component, winProps('s-unc-display', '\\\\SERVER\\Share'))
+  const uncDisplayManager = render('unc-display-manager', sectionReg.component, { t })
+  assert.equal(
+    textOf(scopeLabelOf(uncDisplayManager)),
+    t('manager.scopeProjectName').replace('{name}', 'Share'),
+    'UNC display basename is the last path segment',
+  )
+  unmountAll()
+  localStorage.setItem(PROJECTS_KEY, JSON.stringify({
+    'C:\\Repo': [{ id: 'old1', label: '旧键', text: 'old-text', icon: '', hidden: false }],
+    'c:/repo': [{ id: 'new1', label: '新键', text: 'new-text', icon: '', hidden: false }],
+  }))
+  syncScopedCaches()
+  const legacyDock = render('legacy-dock', dockReg.component, winProps('s-legacy', 'C:\\Repo'))
+  assert.deepEqual(
+    phraseIds(legacyDock),
+    ['old1', 'new1', 'sg1', 'sg2'],
+    'legacy Windows keys merge with the canonical key on read',
+  )
+  let legacyManager = render('legacy-manager', sectionReg.component, { t })
+  scopeButton(legacyManager, 'dqp-scope-project').props.onClick()
+  legacyManager = render('legacy-manager', sectionReg.component, { t })
+  click(legacyManager, 'dqp-btn-primary')
+  const migratedProjects = projectsStored()
+  assert.deepEqual(Object.keys(migratedProjects), ['c:/repo'], 'the next project write migrates legacy keys to the canonical key')
+  assert.equal(migratedProjects['c:/repo'].length, 3, 'migrated canonical entry keeps both legacy lists and the new phrase')
+
+  // (p) group + overflow=wrap maps to scroll without touching the stored value.
+  resetScopedStores()
+  configureManager('wrap-manager', { placement: 'composer-dock', rowmode: 'group', overflow: 'wrap' })
+  assert.equal(localStorage.getItem('dsh.quick-phrases.overflow.v1'), 'wrap', 'overflow=wrap remains the stored setting')
+  const wrapDock = render('wrap-dock', dockReg.component, chipsPropsFor('s-alpha').props)
+  const wrapRow = walk(wrapDock).find((node) => String(node.props?.className ?? '').split(/\s+/).includes('dqp-dock'))
+  const wrapClasses = String(wrapRow.props?.className ?? '').split(/\s+/)
+  assert.ok(wrapClasses.includes('dqp-overflow-scroll'), 'group mode renders wrap as scroll')
+  assert.ok(!wrapClasses.includes('dqp-overflow-wrap'), 'group mode never applies overflow-wrap')
+  assert.ok(walk(wrapDock).some((node) => String(node.props?.className ?? '').split(/\s+/).includes('dqp-group')), 'group container renders')
+  selectById(render('wrap-manager', sectionReg.component, { t }), 'dqp-rowmode').props.onChange({ target: { value: 'full' } })
+  const normalWrapDock = render('wrap-dock-full', dockReg.component, chipsPropsFor('s-alpha').props)
+  const normalWrapRow = walk(normalWrapDock).find((node) => String(node.props?.className ?? '').split(/\s+/).includes('dqp-dock'))
+  const normalWrapClasses = String(normalWrapRow.props?.className ?? '').split(/\s+/)
+  assert.ok(normalWrapClasses.includes('dqp-overflow-wrap'), 'non-group wrap still reaches the row')
+  assert.ok(!normalWrapClasses.includes('dqp-overflow-scroll'), 'non-group wrap does not become scroll')
+
+  // (q) joined row rendering wires .5px overlap into the fitter.
+  resetScopedStores()
+  configureManager('joined-manager', { placement: 'composer-dock', rowmode: 'group', content: 'text', density: 'standard' })
+  widthFit.reset()
+  dom.rowRectWidth = null
+  dom.rowPaddingLeft = '0px'
+  dom.rowPaddingRight = '0px'
+  dom.rowWidth = 500
+  dom.childWidths = { sg1: 40, sg2: 40, collapse: 20, manage: 20 }
+  resetFrames()
+  render('joined-dock', dockReg.component, dockProps)
+  render('joined-dock', dockReg.component, dockProps)
+  dom.rowWidth = 119
+  resetFrames()
+  render('joined-dock', dockReg.component, dockProps)
+  const joinedTree = render('joined-dock', dockReg.component, dockProps)
+  const joinedGroup = walk(joinedTree).find((node) => node.type === 'div' && String(node.props?.className ?? '').split(/\s+/).includes('dqp-group'))
+  assert.ok(joinedGroup, 'joined rendering keeps the dqp-group container')
+  assert.equal(
+    byClass(joinedTree, 'dqp-chip').length,
+    4,
+    'joined overlap keeps 2 phrases + collapse + manage at 119px',
+  )
+
+  // (r) maxCount applies after merging project-first and global phrases.
+  resetScopedStores()
+  configureManager('maxcount-manager', { placement: 'composer-dock', rowmode: 'full', content: 'text', density: 'standard' })
+  const maxManager = render('maxcount-manager', sectionReg.component, { t })
+  selectById(maxManager, 'dqp-maxcount').props.onChange({ target: { value: '3' } })
+  assert.deepEqual(
+    phraseIds(render('maxcount-dock', dockReg.component, chipsPropsFor('s-alpha').props)),
+    ['sa1', 'sa2', 'sg1'],
+    'maxCount applies after project-first merge',
+  )
+  selectById(render('maxcount-manager', sectionReg.component, { t }), 'dqp-maxcount').props.onChange({ target: { value: 'all' } })
+
+  // (s) reset all settings leaves project storage untouched.
+  resetScopedStores()
+  configureManager('reset-manager', { placement: 'composer-dock', rowmode: 'full', density: 'compact', overflow: 'wrap' })
+  const projectsBeforeReset = JSON.stringify(projectsStored())
+  let resetTree = render('reset-manager', sectionReg.component, { t })
+  buttonByText(resetTree, t('manager.resetSettings')).props.onClick()
+  resetTree = render('reset-manager', sectionReg.component, { t })
+  buttonByText(resetTree, t('manager.resetSettingsConfirm')).props.onClick()
+  assert.equal(localStorage.getItem('dsh.quick-phrases.density.v1'), null, 'reset settings drops the density key')
+  assert.equal(localStorage.getItem('dsh.quick-phrases.overflow.v1'), null, 'reset settings drops the overflow key')
+  assert.equal(JSON.stringify(projectsStored()), projectsBeforeReset, 'reset settings leaves project storage untouched')
 }
 
 console.log('PASS — click-to-send, dock chips, width-fit shedding, folding, four-state row mode including group, phrase icons, complete hiding, manage entry modes, border option, per-phrase hiding, manager CRUD, reorder, persistence, reset and settings jump behave')

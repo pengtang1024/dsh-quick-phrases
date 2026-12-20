@@ -21,7 +21,7 @@ Sa position peut être changée à tout moment depuis la page des paramètres ; 
 
 | Position | Emplacement | Remarques |
 | --- | --- | --- |
-| Sous le champ de saisie (par défaut) | `conversation.composer.dock` | Une rangée complète sous la carte de saisie ; la plus spacieuse, idéale pour beaucoup de phrases. |
+| Sous le champ de saisie (par défaut) | `conversation.composer.dock` | Une rangée disposée avec le dock de l'hôte sous la carte de saisie ; la plus spacieuse, idéale pour beaucoup de phrases. |
 | Au-dessus du champ de saisie | `conversation.input.dock` | Une rangée complète au-dessus de la carte de saisie. Sa largeur et son centrage suivent la géométrie de la carte dock de l'hôte (`--dsh-composer-card-max-width` / `--dsh-composer-side-clearance` / `--dsh-composer-dock-inset`) : elle s'aligne sur les bords intérieurs de la carte et se place au-dessus de la file d'attente et du panneau des tâches, sans les séparer de la carte. |
 | À droite de la barre d'outils | `conversation.input.right` | Dans la barre d'outils du champ (`+`, permissions, sélecteur de modèle), pour garder les boutons près du curseur ; l'espace est limité et la gestion du débordement est décidée par «Débordement». |
 
@@ -46,7 +46,7 @@ Le menu déroulant **Affichage de la rangée** des paramètres réduit la forme 
   - Pour la récupérer, retournez dans **Paramètres → Phrases rapides** et remettez le menu sur l'une des deux premières options (quand «Masquer entièrement» est choisi, la mention «整排已隐藏» s'affiche à côté).
   - Revenir à «Afficher la rangée complète» efface en même temps l'état replié et la rangée complète réapparaît directement.
 
-Le bouton `收起 ▾` à la fin équivaut à choisir «Replier en pastille». La valeur du menu se compose de quatre formes : `rowModeOf(hidden, collapsed, style)` la dérive avec `hidden → 'hidden'`, `collapsed → 'pill'`, `style === 'group' → 'group'` et sinon `'full'`. Le changement écrit trois clés : «Groupe de boutons» enregistre `rowstyle='group'` et efface `hidden` / `collapsed`, «Afficher la rangée complète» efface `hidden` et remet `rowstyle='row'`, «Replier en pastille» écrit `collapsed='1'`, `hidden='0'`, `rowstyle='row'`, et «Masquer entièrement» n'écrit que `hidden='1'`. `hidden` et `collapsed` restent la vérité commune pour les anciennes versions, le bouton «收起» et le repli automatique.
+Le bouton `收起 ▾` à la fin équivaut à choisir «Replier en pastille». La valeur du menu se compose de quatre formes : `rowModeOf(hidden, collapsed, style)` la dérive avec `hidden → 'hidden'`, `collapsed → 'pill'`, `style === 'group' → 'group'` et sinon `'full'`. Le changement écrit trois clés : «Groupe de boutons» enregistre `rowstyle='group'` et efface `hidden` / `collapsed`, «Afficher la rangée complète» efface `hidden` et `collapsed` et remet `rowstyle='row'`, «Replier en pastille» écrit `collapsed='1'`, `hidden='0'`, `rowstyle='row'`, et «Masquer entièrement» n'écrit que `hidden='1'` en conservant `rowstyle` et `collapsed` ; lors du réaffichage, la priorité de `hidden` dans `rowModeOf` décide. `hidden` et `collapsed` restent la vérité commune pour les anciennes versions, le bouton «收起» et le repli automatique.
 
 > **Astuce** : la clé `dsh.quick-phrases.rowstyle.v1` est nouvelle et ne stocke que le choix explicite «Groupe de boutons» ; les anciennes données, plusieurs fenêtres et une modification manuelle de `localStorage` n'entrent donc pas en conflit.
 
@@ -54,7 +54,7 @@ Le bouton `收起 ▾` à la fin équivaut à choisir «Replier en pastille». L
 
 Quand la fenêtre se rétrécit, la rangée supprime ses contrôles **les uns après les autres selon la largeur réellement disponible** :
 
-- la valeur par défaut «Tronquer» ne demande aucun réglage supplémentaire et n'utilise pas de seuil fixe en pixels ; passez «Débordement» à «Passer à la ligne» ou «Défiler» dans les paramètres pour retenir les phrases autrement ;
+- la valeur par défaut «Tronquer» ne demande aucun réglage supplémentaire et n'utilise pas de seuil fixe en pixels ; passez «Débordement» à «Passer à la ligne» ou «Défiler» dans les paramètres pour retenir les phrases autrement (en mode groupe de boutons, «Passer à la ligne» se comporte comme «Défiler») ;
 - le calcul utilise la largeur mesurée : les libellés courts comme longs se dégradent correctement.
 
 1. d'abord le bouton **收起** (le moins important) ;
@@ -101,7 +101,7 @@ Les phrases ont deux niveaux, **Global** et le **projet courant**, que l'on chan
 | Densité des boutons | Standard / Compacte / Confortable | Standard | Ajuste ensemble la hauteur, les marges internes et la largeur maximale de tous les boutons de phrase ; la barre d'outils du champ descend automatiquement d'un cran. Elle participe aussi à l'estimation de largeur, tandis que la suppression sur écran étroit utilise toujours la largeur réelle. |
 | Contenu du bouton | Texte seul / Icône d'abord / Icône + texte | Icône d'abord | «Icône d'abord» n'affiche que l'icône si la phrase en a une et retombe sur le nom sinon ; «Icône + texte» affiche les deux côte à côte ; «Texte seul» affiche toujours le nom. |
 | Nombre maximal visible | Tout / 3 / 5 / 8 / 12 | Tout | Limite le nombre de phrases affichées sur une rangée ; les autres restent dans la liste sans être rendues. Se combine avec le mode de débordement. |
-| Débordement | Tronquer / Passer à la ligne / Défiler | Tronquer | Par défaut, réduit les boutons depuis la fin selon la largeur réelle ; «Passer à la ligne» conserve tout sur plusieurs lignes ; «Défiler» conserve tout sur une seule ligne défilable horizontalement. Dans la barre d'outils, «Passer à la ligne» autorise une hauteur plus grande et le défilement reste sur une ligne. |
+| Débordement | Tronquer / Passer à la ligne / Défiler | Tronquer | Par défaut, réduit les boutons depuis la fin selon la largeur réelle ; «Passer à la ligne» conserve tout sur plusieurs lignes ; «Défiler» conserve tout sur une seule ligne défilable horizontalement. En mode groupe de boutons, la rangée ne peut pas se couper : «Passer à la ligne» se comporte comme «Défiler» (la valeur enregistrée ne change pas). Dans la barre d'outils, «Passer à la ligne» autorise une hauteur plus grande et le défilement reste sur une ligne. |
 | Bouton de repli | Afficher / Masquer | Afficher | Contrôle si le bouton de repli en fin de rangée participe au rendu et à l'ajustement de largeur ; une fois masqué, le repli automatique en présence de texte reste actif. |
 
 **Panneau des phrases** (une ligne par phrase, le bloc entier partage un seul panneau avec des séparateurs fins) :

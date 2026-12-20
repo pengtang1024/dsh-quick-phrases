@@ -21,7 +21,7 @@ A posição da linha de frases pode ser alterada a qualquer momento na página d
 
 | Posição | Slot | Observações |
 | --- | --- | --- |
-| Abaixo do campo de entrada (padrão) | `conversation.composer.dock` | Uma linha completa abaixo do cartão de entrada; é a mais espaçosa, ideal para muitas frases. |
+| Abaixo do campo de entrada (padrão) | `conversation.composer.dock` | Uma linha disposta junto ao dock do host abaixo do cartão de entrada; é a mais espaçosa, ideal para muitas frases. |
 | Acima do campo de entrada | `conversation.input.dock` | Uma linha completa acima do cartão de entrada. Sua largura e centralização seguem a geometria do cartão dock do host (`--dsh-composer-card-max-width` / `--dsh-composer-side-clearance` / `--dsh-composer-dock-inset`), alinhando-se às bordas internas do cartão; ela também fica acima da fila e do painel de tarefas, para não separá-los do cartão. |
 | À direita da linha de ferramentas | `conversation.input.right` | Dentro da linha de ferramentas do campo de entrada (`+`, permissões, seletor de modelo), para manter os botões perto do cursor; o espaço é limitado e a forma de tratar o excesso é definida por «Tratamento de excesso». |
 
@@ -46,7 +46,7 @@ O menu suspenso **Exibição da linha de frases** nas configurações resume a f
   - A única volta é em **Configurações → Frases rápidas**, trocando o menu para uma das duas primeiras opções (ao escolher «Ocultar completamente», a indicação «整排已隐藏» aparece ao lado).
   - Voltar para «Mostrar a linha completa» também limpa o estado recolhido e restaura a linha completa diretamente.
 
-O botão `收起 ▾` no fim da linha equivale a escolher «Recolher em pílula». O valor do menu é derivado de quatro formas por `rowModeOf(hidden, collapsed, style)`, que o calcula assim: `hidden → 'hidden'`, `collapsed → 'pill'`, `style === 'group' → 'group'` e, no restante, `'full'`. A troca grava três chaves: «Grupo de botões» define `rowstyle='group'` e apaga `hidden` / `collapsed`, «Mostrar a linha completa» apaga `hidden` e volta `rowstyle='row'`, «Recolher em pílula» grava `collapsed='1'`, `hidden='0'`, `rowstyle='row'`, e «Ocultar completamente» grava apenas `hidden='1'`. `hidden` e `collapsed` continuam sendo a verdade comum para as versões antigas, o botão «收起» e o recolhimento automático.
+O botão `收起 ▾` no fim da linha equivale a escolher «Recolher em pílula». O valor do menu é derivado de quatro formas por `rowModeOf(hidden, collapsed, style)`, que o calcula assim: `hidden → 'hidden'`, `collapsed → 'pill'`, `style === 'group' → 'group'` e, no restante, `'full'`. A troca grava três chaves: «Grupo de botões» define `rowstyle='group'` e apaga `hidden` / `collapsed`, «Mostrar a linha completa» apaga `hidden` e `collapsed` e volta `rowstyle='row'`, «Recolher em pílula» grava `collapsed='1'`, `hidden='0'`, `rowstyle='row'`, e «Ocultar completamente» grava apenas `hidden='1'` e mantém `rowstyle` e `collapsed`; ao mostrar novamente, vale a prioridade de `hidden` em `rowModeOf`. `hidden` e `collapsed` continuam sendo a verdade comum para as versões antigas, o botão «收起» e o recolhimento automático.
 
 > **Dica**: a chave `dsh.quick-phrases.rowstyle.v1` é nova e guarda apenas a escolha explícita «Grupo de botões»; assim dados antigos, várias janelas e edições manuais no `localStorage` não entram em conflito.
 
@@ -54,7 +54,7 @@ O botão `收起 ▾` no fim da linha equivale a escolher «Recolher em pílula�
 
 Ao estreitar a janela, a linha descarta seus controles **um por um conforme a largura realmente disponível**:
 
-- o «Cortar» padrão não exige nenhuma configuração extra e não usa um limite fixo em pixels; mude «Tratamento de excesso» para «Quebrar linha» ou «Rolar» nas configurações para manter as frases de outra forma;
+- o «Cortar» padrão não exige nenhuma configuração extra e não usa um limite fixo em pixels; mude «Tratamento de excesso» para «Quebrar linha» ou «Rolar» nas configurações para manter as frases de outra forma (no formato grupo de botões, «Quebrar linha» se comporta como «Rolar»);
 - o cálculo usa a largura medida, então rótulos curtos e longos degradam corretamente.
 
 1. primeiro o botão **收起** (o menos importante);
@@ -101,7 +101,7 @@ As frases têm dois níveis, **Global** e o **projeto atual**, alternados pelas 
 | Densidade dos botões | Padrão / Compacta / Confortável | Padrão | Ajusta juntos a altura, o preenchimento e a largura máxima de todos os botões de frase; a linha de ferramentas do campo de entrada desce um nível automaticamente. Também entra na estimativa de largura, enquanto o descarte em telas estreitas continua usando a largura real. |
 | Conteúdo do botão | Somente texto / Ícone primeiro / Ícone + texto | Ícone primeiro | «Ícone primeiro» mostra só o ícone quando a frase tem um e, sem ícone, mostra o nome; «Ícone + texto» mostra os dois lado a lado; «Somente texto» mostra sempre o nome. |
 | Número máximo visível | Todos / 3 / 5 / 8 / 12 | Todos | Limita quantas frases aparecem em uma linha; as demais continuam na lista, mas não são renderizadas. Combina-se com o modo de excesso. |
-| Tratamento de excesso | Cortar / Quebrar linha / Rolar | Cortar | Por padrão, remove botões do fim conforme a largura real; «Quebrar linha» mantém todas e as distribui em várias linhas; «Rolar» mantém todas em uma linha que rola lateralmente. Na linha de ferramentas, «Quebrar linha» pode aumentar a altura, enquanto rolar mantém uma linha. |
+| Tratamento de excesso | Cortar / Quebrar linha / Rolar | Cortar | Por padrão, remove botões do fim conforme a largura real; «Quebrar linha» mantém todas e as distribui em várias linhas; «Rolar» mantém todas em uma linha que rola lateralmente. No formato grupo de botões a linha não se divide: «Quebrar linha» se comporta como «Rolar» (o valor salvo não muda). Na linha de ferramentas, «Quebrar linha» pode aumentar a altura, enquanto rolar mantém uma linha. |
 | Botão de recolher | Mostrar / Ocultar | Mostrar | Controla se o botão de recolher no fim da linha participa da renderização e do ajuste de largura; uma vez oculto, o recolhimento automático com conteúdo no campo continua funcionando. |
 
 **Painel de frases** (uma linha por frase, o bloco inteiro compartilha um único painel com divisórias finas):

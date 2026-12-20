@@ -34,7 +34,7 @@ The row can be moved at any time from the settings page; the switch applies imme
 
 | Position | Slot | Notes |
 | --- | --- | --- |
-| Below the composer (default) | `conversation.composer.dock` | A full row under the input card; the roomiest, best for many phrases. |
+| Below the composer (default) | `conversation.composer.dock` | A row arranged with the host dock under the input card; the roomiest, best for many phrases. |
 | Above the composer | `conversation.input.dock` | A full row above the input card. Its width and centering follow the host dock-card geometry (`--dsh-composer-card-max-width` / `--dsh-composer-side-clearance` / `--dsh-composer-dock-inset`), so it lines up with the card's inner edges; it is also ordered above the queue strip and todo panel so it never splits them from the card. |
 | Right of the tool row | `conversation.input.right` | Inside the composer's tool row (`+`, access, model picker), for when the chips should sit next to the caret; space is tight, and how overflow is handled is decided by "Overflow". |
 
@@ -61,7 +61,7 @@ The **Phrase row** dropdown in Settings turns the resting shape into a four-way 
 
 The four shapes are derived in this order: **hide completely → fold into a pill → button group → show the full row** — as long as hiding or folding is on, it wins over the button group.
 
-The `收起 ▾` chip is equivalent to picking "Fold into a pill". The extra shape has its own key, `dsh.quick-phrases.rowstyle.v1` (`row` / `group`, default `row`): picking "Button group" writes `group` and clears `dsh.quick-phrases.hidden.v1` and `dsh.quick-phrases.collapsed.v1`; the other three shapes write it back to `row` and keep using `hidden` / `collapsed` as before.
+The `收起 ▾` chip is equivalent to picking "Fold into a pill". The extra shape has its own key, `dsh.quick-phrases.rowstyle.v1` (`row` / `group`, default `row`): picking "Button group" writes `group` and clears `dsh.quick-phrases.hidden.v1` and `dsh.quick-phrases.collapsed.v1`; picking "Show the full row" or "Fold into a pill" writes it back to `row`; "Hide completely" writes only `hidden='1'`, keeping the existing `rowstyle` and `collapsed`, and restoring visibility follows `rowModeOf`'s hidden-first rule.
 
 > **Tip · Storage-key compatibility**: older versions only used the `hidden` and `collapsed` keys and they mean the same as before; `rowstyle.v1` is a new third key that only becomes `group` once you have picked "Button group".
 
@@ -69,7 +69,7 @@ The `收起 ▾` chip is equivalent to picking "Fold into a pill". The extra sha
 
 When the window or container gets narrow, the row sheds its controls **one by one by actual available width**:
 
-- the default "Shed from the end" needs no extra setup, and there is no fixed pixel breakpoint; switch "Overflow" to "Wrap" or "Scroll horizontally" in Settings to hold the phrases another way;
+- the default "Shed from the end" needs no extra setup, and there is no fixed pixel breakpoint; switch "Overflow" to "Wrap" or "Scroll horizontally" in Settings to hold the phrases another way (in the button-group shape, "Wrap" behaves like "Scroll horizontally");
 - the fit is computed from the real width, so short and long captions both degrade correctly.
 
 1. The **Fold** chip at the end goes first (least important);
@@ -116,7 +116,7 @@ Phrases have two levels, **Global** and the **current project**, switched by the
 | Chip density | Standard / Compact / Comfortable | Standard | Adjusts the height, padding and max width of all phrase chips together; the composer tool row steps down one level automatically. It also feeds the width estimate, while narrow-screen shedding still uses the real width. |
 | Chip content | Text only / Icon first / Icon + text | Icon first | "Icon first" shows only the icon when the phrase has one and falls back to the label otherwise; "Icon + text" shows both side by side; "Text only" always shows the label. |
 | Maximum visible | All / 3 / 5 / 8 / 12 | All | Caps how many phrases appear in one row; the rest stay in the list but are not rendered. It stacks with the overflow mode. |
-| Overflow | Shed from the end / Wrap / Scroll horizontally | Shed from the end | By default, chips are dropped from the end by real width; "Wrap" keeps them all and lays them out over several lines; "Scroll horizontally" keeps them all on one line that scrolls sideways. In the tool row, "Wrap" may grow the height while scrolling stays on one line. |
+| Overflow | Shed from the end / Wrap / Scroll horizontally | Shed from the end | By default, chips are dropped from the end by real width; "Wrap" keeps them all and lays them out over several lines; "Scroll horizontally" keeps them all on one line that scrolls sideways. In the button-group shape the row cannot split, so "Wrap" behaves like "Scroll horizontally" (the stored setting is unchanged). In the tool row, "Wrap" may grow the height while scrolling stays on one line. |
 | Collapse button | Show / Hide | Show | Whether the collapse chip at the end of the row takes part in rendering and width fitting; once hidden, automatic folding when the composer has text still works. |
 
 **Phrase panel** (one row per phrase, sharing a single panel with hairline dividers):
@@ -150,7 +150,7 @@ dsh.quick-phrases.overflow.v1    overflow (shed / wrap / scroll)
 dsh.quick-phrases.collapseentry.v1 collapse button (show / hide)
 ```
 
-The four "Phrase row" values map like this: **Hide completely** writes `hidden='1'`; **Fold into a pill** writes `hidden='0'`, `collapsed='1'`; **Button group** writes `rowstyle='group'` and clears `hidden` / `collapsed`; **Show the full row** writes all three back to their defaults.
+The four "Phrase row" values map like this: **Hide completely** writes only `hidden='1'` and keeps the existing `rowstyle` and `collapsed` (restoring visibility follows `hidden`-first in `rowModeOf`); **Fold into a pill** writes `hidden='0'`, `collapsed='1'` and `rowstyle='row'`; **Button group** writes `rowstyle='group'` and clears `hidden` / `collapsed`; **Show the full row** resets `hidden` and `collapsed` and writes `rowstyle='row'`.
 
 **Host Config as the initial value**: the Host exposes the configuration from the plugin manager as JSON through `GET /plugins/dsh-quick-phrases/config`. The client reads it once per activation, and it only applies to settings that have **never been written locally** (it takes effect in memory, without writing `localStorage`). So later changes in the plugin manager take effect again after a restart; once you pick a value in Settings, the local value wins. The priority is local settings > Host Config > built-in defaults. "Restore all settings" deletes these local keys and hands control back to Host Config / built-in defaults.
 

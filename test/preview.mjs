@@ -398,11 +398,11 @@ ${tierHtml.join('\n')}
   }
 }
 
-/* Stack page: below / above placements inside a composer stack, so the row can be
-   checked against the card's own width the way the host lays it out. The below
-   row lives inside the host's `.VbV8` root + centred `.hostDock` wrapper (the
-   same wrapper the real composer.dock slot is mounted in); only the above
-   input.dock row keeps the card-inset geometry. */
+/* Stack page: below / above placements inside a composer stack. This is a
+   hand-built approximation of the host InputBar geometry (`.hostRoot` +
+   `.hostDock`), not the live host wrapper: the row keeps width:auto, and
+   ContextMeter sits after it in the flex wrapper. Only the above input.dock row
+   keeps the card-inset geometry. */
 {
   const topReg = registrations.find((r) => r.options.id === 'quick-phrases-top')
   const dockReg = registrations.find((r) => r.options.id === 'quick-phrases-dock')
@@ -414,7 +414,7 @@ ${tierHtml.join('\n')}
   const dockTree2 = render('dock', dockReg.component, props)
   const dockHtml2 = serialize(dockTree2)
   assert.ok(dockHtml2.includes('dqp-dock'), 'the default composer.dock row renders')
-  assert.ok(hasDockClass(dockTree2, 'dqp-dock-fill'), 'the default composer.dock row uses the definite-width fill class')
+  assert.ok(!hasDockClass(dockTree2, 'dqp-dock-fill'), 'the default composer.dock row has no fill width override')
   assert.ok(!hasDockClass(dockTree2, 'dqp-dock-inset'), 'the default composer.dock row has no inset geometry')
   // Only the selected placement renders, so switch it through the manager's own
   // control instead of poking at module state.
@@ -431,8 +431,8 @@ ${tierHtml.join('\n')}
   const topTree = render('top', topReg.component, props)
   const topHtml = serialize(topTree)
   assert.ok(hasDockClass(topTree, 'dqp-dock-inset'), 'the above-composer row keeps the card-inset geometry')
-  assert.ok(!hasDockClass(topTree, 'dqp-dock-fill'), 'the above-composer row does not use the fill class')
-  // The real InputBar card is `width:100%; max-width: var(--dsh-composer-card-max-width)`.
+  assert.ok(!hasDockClass(topTree, 'dqp-dock-fill'), 'the above-composer row has no fill width override')
+  // Approximate the InputBar card geometry: `width:100%; max-width: var(--dsh-composer-card-max-width)`.
   const CARD = `<div style="width:100%;max-width:var(--dsh-composer-card-max-width);
     margin:0 auto;box-sizing:border-box;padding:14px 16px 10px;border-radius:22px;
     background:var(--dsw-alias-bg-layer-1,#262626);box-shadow:inset 0 0 0 .5px var(--dsw-alias-border-l2,#444)">
@@ -445,7 +445,7 @@ ${tierHtml.join('\n')}
       --dsh-composer-card-max-width: 700px; --dsh-composer-side-clearance: 16px; --dsh-composer-dock-inset: 8px;
       padding: 10px 0; }
     .col-label { font-size: 11px; color: var(--dsw-alias-label-caption,#7d7d7d); }
-    .VbV8 { display: flex; flex-direction: column; align-items: center; box-sizing: border-box;
+    .hostRoot { display: flex; flex-direction: column; align-items: center; box-sizing: border-box;
       width: 100%; padding: 0 var(--dsh-composer-side-clearance); }
     .hostDock { display: flex; justify-content: center; align-items: center; gap: 12px;
       width: auto; max-width: 100%; }
@@ -457,10 +457,10 @@ ${tierHtml.join('\n')}
   `
   const page = (dark) => `<!doctype html><html><head><meta charset="utf-8"><style>${themeCss}</style><style>${PAGE_CSS}${stackCss}</style></head>
 <body${dark ? ' data-ds-dark-theme' : ''}>
-<p class="stage-label">界面示意图 · 输入框下方（hostDock · 无 ContextMeter）</p>
-<div class="col"><div class="VbV8">${CARD}<div class="hostDock">${dockHtml2}</div></div></div>
-<p class="stage-label">界面示意图 · 输入框下方（hostDock · 有 ContextMeter 占位）</p>
-<div class="col"><div class="VbV8">${CARD}<div class="hostDock">${METER}${dockHtml2}</div></div></div>
+<p class="stage-label">界面示意图 · 输入框下方（hostRoot · 无 ContextMeter）</p>
+<div class="col"><div class="hostRoot">${CARD}<div class="hostDock">${dockHtml2}</div></div></div>
+<p class="stage-label">界面示意图 · 输入框下方（hostRoot · 有 ContextMeter 占位）</p>
+<div class="col"><div class="hostRoot">${CARD}<div class="hostDock">${dockHtml2}${METER}</div></div></div>
 <p class="stage-label">界面示意图 · 输入框上方（inset 对齐卡片）</p>
 <div class="col">${topHtml}${CARD}</div>
 </body></html>`
@@ -513,11 +513,11 @@ ${managerHtml}
   }
 }
 
-/* Mobile-width composer preview: rowstyle=group + density=compact inside the
-   host `.VbV8` root / centred `.hostDock` wrapper, with and without a
-   ContextMeter placeholder. Each page carries a load-time probe that reports
-   the real layout numbers (clientWidth/scrollWidth/group children/only-child)
-   so screenshots and DOM checks can verify the fix without --shot. */
+/* Mobile-width composer preview: rowstyle=group + density=compact inside an
+   approximate `.hostRoot` / centred `.hostDock` InputBar-geometry wrapper, with
+   the ContextMeter placeholder after the row (host order). These static pages
+   do not run React effects, so their probe only reports the unmeasured static
+   layout numbers (clientWidth/scrollWidth/group children/only-child). */
 {
   const dockReg = registrations.find((r) => r.options.id === 'quick-phrases-dock')
   const setSelect = (id, value) => {
@@ -557,7 +557,7 @@ ${managerHtml}
   const defaultDockHtml = mobileDock(defaultDockTree)
   assert.ok(defaultDockHtml.includes('dqp-group'), 'the mobile default preview renders the grouped row')
   assert.ok(defaultDockHtml.includes('dqp-density-compact'), 'the mobile default preview uses compact density')
-  assert.ok(hasDockClass(defaultDockTree, 'dqp-dock-fill'), 'the mobile composer-dock row uses the definite-width fill class')
+  assert.ok(!hasDockClass(defaultDockTree, 'dqp-dock-fill'), 'the mobile composer-dock row has no fill width override')
   assert.ok(!hasDockClass(defaultDockTree, 'dqp-dock-inset'), 'the mobile composer-dock row has no inset geometry')
   assert.ok(defaultDockHtml.includes('继续') && defaultDockHtml.includes('发版'), 'the default two phrases render')
 
@@ -603,11 +603,11 @@ ${managerHtml}
 
   const METER = '<span class="meter" aria-hidden="true">6 轮</span>'
   const mobileCss = `
-    html, body { width: 100%; max-width: 100%; box-sizing: border-box; overflow-x: hidden; }
+    html, body { width: 100%; max-width: 100%; box-sizing: border-box; }
     body { padding: 0; }
     .mobile-stage > .stage-label { margin: 8px 10px 6px; }
     .mobile-stage + .mobile-stage { margin-top: 14px; padding-top: 12px; border-top: .5px solid var(--dsw-alias-border-l1, #3a3a3a); }
-    .VbV8 { display: flex; flex-direction: column; align-items: center; box-sizing: border-box;
+    .hostRoot { display: flex; flex-direction: column; align-items: center; box-sizing: border-box;
       max-width: 100%; margin: 0 auto; padding: 8px var(--dsh-composer-side-clearance, 16px);
       --dsh-composer-side-clearance: 16px; --dsh-composer-dock-inset: 8px; --dsh-composer-card-max-width: 700px; }
     .hostDock { display: flex; justify-content: center; align-items: center; gap: 12px;
@@ -647,8 +647,8 @@ ${managerHtml}
   ]
   const stageHtml = (width, variant, withMeter) => `<div class="mobile-stage" data-mobile-stage>
   <p class="stage-label">${variant.label} · ${withMeter ? '含 ContextMeter 占位' : '无 ContextMeter'} · ${width}px</p>
-  <div class="VbV8" style="width:${width}px">
-    <div class="hostDock">${withMeter ? METER : ''}${variant.html}</div>
+  <div class="hostRoot" style="width:${width}px">
+    <div class="hostDock">${variant.html}${withMeter ? METER : ''}</div>
   </div>
   <p class="mobile-metrics">测量中…</p>
 </div>`
@@ -693,6 +693,12 @@ if (process.argv.includes('--shot')) {
     ['/tmp/dqp-narrow-390-light.html', '/tmp/dqp-narrow-390-light.png', '390,1600'],
     ['/tmp/dqp-narrow-320-dark.html', '/tmp/dqp-narrow-320-dark.png', '320,1800'],
     ['/tmp/dqp-narrow-320-light.html', '/tmp/dqp-narrow-320-light.png', '320,1800'],
+    ['/tmp/dqp-mobile-390-dark.html', '/tmp/dqp-mobile-390-dark.png', '390,1400'],
+    ['/tmp/dqp-mobile-390-light.html', '/tmp/dqp-mobile-390-light.png', '390,1400'],
+    ['/tmp/dqp-mobile-360-dark.html', '/tmp/dqp-mobile-360-dark.png', '360,1400'],
+    ['/tmp/dqp-mobile-360-light.html', '/tmp/dqp-mobile-360-light.png', '360,1400'],
+    ['/tmp/dqp-mobile-320-dark.html', '/tmp/dqp-mobile-320-dark.png', '320,1400'],
+    ['/tmp/dqp-mobile-320-light.html', '/tmp/dqp-mobile-320-light.png', '320,1400'],
   ]
   const chromeMissing = !fs.existsSync(CHROME)
   if (chromeMissing) {

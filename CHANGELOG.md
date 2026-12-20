@@ -1,5 +1,16 @@
 # 变更记录
 
+## 0.14.2
+
+- **默认行改回宿主 dock 自适应宽度，修复手机 / 窄屏 / embedded 与 ContextMeter 场景**：移除 0.14.1 引入的 `.dqp-dock-fill` / `fill` 机制；默认 `conversation.composer.dock` 既不加 inset 也不加 fill，作为宿主 `.VbV8-q_dock` 行（短语行 + ContextMeter 等兄弟项的 fit-content flex 行）的普通 flex 子项，由宿主居中分配宽度；`input-dock` 仍用 `.dqp-dock-inset` 对齐卡片。宽度拟合改用小数内容盒宽度（`getBoundingClientRect().width` 减左右 padding，不可用或为 0 时回退 `clientWidth`），并在按钮组（`joined`）拟合时扣除 `.dqp-group .dqp-chip` 的 `-.5px` 相邻重叠，消除行自身宽度反馈给测量的问题；主会话有 / 无 ContextMeter、embedded 会话变体（百分比 card-max token）都能稳定显示并正确舍弃。
+- **按钮组 + 超出时 = 换行 降级为横向滚动**：按钮组形态下整排不能拆行，「换行」按「横向滚动」生效（存储的设置值不变，设置页提示同步说明）；非按钮组「换行」照常另起多行。
+- **项目上下文跟随已挂载会话**：`activeProject` 改为随已挂载会话 `Chips` 注册 / 卸载的可订阅 store，管理页订阅该 store；离开会话或没有任何挂载会话行时项目档禁用并提示，不再显示上次项目的陈旧上下文；从某个会话点齿轮打开管理页时管理该会话项目。项目档自动回退或项目切换时清理未完成的删除 / 清空确认、图标选择和拖拽状态。
+- **存储健壮性**：全局与项目短语 hook 在挂载 / 重新聚焦时从 `localStorage` 重读并与缓存比较，避免无挂载期间外部窗口写入后被旧缓存覆盖；`storage` 事件支持 `key=null`（`localStorage.clear`）；写入改为先 `setItem` 成功再更新内存与通知，失败仅告警并保持原状态，不把未保存显示成已保存。
+- **Windows 项目键规范化与旧键兼容**：盘符路径统一转为小写 + `/` 分隔 + 去尾斜杠（`C:\Repo` / `c:/repo` / `C:\Repo\` → `c:/repo`，`C:\` / `C:/` / `C:` → `c:/`），UNC 路径小写为 `//server/share`，POSIX 路径保持大小写敏感、只去尾斜杠；显示名仍用原始路径的 basename（保留原始大小写）。读取旧存储键时先规范化并合并，旧数据不丢，下次写入迁移为规范键。
+- **宽度缓存作用域与失效**：项目短语额外使用 `project:<id>` 缓存键（`data-dqp-phrase-id` 仍为原 id），跨作用域缺 id 的 fallback 不冲突；标签、图标、密度、按钮内容、按钮组状态与当前短语集合变化时清空宽度缓存并重测，避免被舍弃的短语长期保留旧宽度。
+- **测试与预览基础设施**：`test/smoke.mjs` 的假 DOM 改为递归展开数组子节点，修正原有宽度 fixture 的期望并真正断言测量缓存；提供卸载 / 清理，避免 `storage` 监听残留和假阳性；新增 `activeProject` 生命周期、存储刷新、事务写入失败、Windows 路径、按钮组 + 换行、缓存失效等回归。`test/preview.mjs` 不再引用 `.dqp-dock-fill`，包装改名并注明按宿主 InputBar 几何仿写（非真实宿主类名），ContextMeter 放到行之后、去掉 `overflow-x:hidden`，手机预览加入 `--shot`。
+- **文档、版本与索引同步**：README、`docs/ARCHITECTURE.md`、`docs/CONFIGURATION.md`、`docs/DISPLAY.md`、七语 `docs/DETAIL*.md` 与 `docs/images/README.md` 同步到当前行为；`package.json` 版本 0.14.2；`index.json` 只更新中英文描述（体现全局 / 项目两级与十一项显示设置），未添加 0.14.2 版本条目，发布与市场索引条目由后续流程处理。真实浏览器 160 场景为开发机一次性人工验证，仓库内不提供可复跑脚本。
+
 ## 0.14.1
 
 - **修复手机 / 窄屏下「按钮组 + 紧凑」退化成普通按钮**：默认输入框下方行曾误用输入框上方的 `.dqp-dock-inset` 相对宽度公式（`width: calc(100% - …)`），而宿主 `composer.dock` 外层是 fit-content 居中容器；手机窄屏、较窄窗口或不渲染 ContextMeter 时行宽被自身内容压窄，宽度拟合把短语与尾控件一路舍弃到只剩一条，命中 `.dqp-group .dqp-chip:only-child` 的圆角规则，看起来就像一个普通按钮。默认行改用确定宽度的 `.dqp-dock-fill`：按 `--dsh-composer-card-max-width` 减两侧 `--dsh-composer-dock-inset` 计算，`box-sizing:border-box`、`max-width:100%`、`margin:0 auto` 并保留左右 padding，窄屏随宿主收缩；`PLACEMENTS` 中 `composer-dock` 设 `fill: true`，输入框上方行继续用 `.dqp-dock-inset`。
@@ -13,6 +24,7 @@
 - **短语行合并顺序**：当前项目级短语在前、全局短语在后，两级都经过原有的 text 非空 / 单条 hidden 过滤，再套用最多显示、溢出方式、宽度拟合、自动收起与整排隐藏等既有逻辑；无项目时仍只显示全局短语。
 - **管理页分级切换**：设置页「快捷短语」的短语区块新增「全局 / 项目」两级分段标签；管理、新增、删除、隐藏、图标、拖动 / ↑ / ↓ 排序都只作用于当前选中级别，清空只清当前档；全局档保留「恢复默认短语」，项目档不提供该按钮；未识别到当前项目时项目档禁用并提示，从无项目入口打开设置页时只有全局可用。项目档旁显示当前项目名。
 - **独立存储订阅与降级**：全局与项目短语各自持有独立的 store 并订阅 `storage` 事件；未识别到项目时项目档降级为仅全局，不影响既有短语行行为。
+- **依赖升级**：`@deepseek-ai/schemastery` 由 3.19 升级到 3.20（`~3.20.0`），未改动其他依赖与 `engines`。
 - **文档、卡片与版本同步**：`package.json` 版本升至 0.14.0，描述与七语 `locale/*.json` 卡片描述补充全局 / 项目两级；README、`docs/CONFIGURATION.md`、`docs/ARCHITECTURE.md`、`docs/DISPLAY.md`、`docs/DETAIL*.md` 同步两级管理、合并顺序、存储键与项目识别说明，并补充对应测试覆盖点。`index.json` 未改动（发布索引由另行流程处理）。
 
 ## 0.13.4

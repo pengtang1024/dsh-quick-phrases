@@ -42,10 +42,11 @@ window.__ModuleLoader__.load({
      * row moves between slots without an extra round of registration.
      */
     var PLACEMENTS = [
-      // The host's `composer.dock` slot lives inside a fit-content centred
-      // wrapper, so `fill: true` gives this row a definite card-based width
-      // (`.dqp-dock-fill`) instead of a content-derived width.
-      { slot: 'conversation.composer.dock', value: 'composer-dock', tag: 'dock', order: DOCK_ORDER, compact: false, inset: false, fill: true, key: 'manager.placementDock' },
+      // `composer.dock` rows sit as flex children of the host's centred dock
+      // wrapper alongside siblings such as ContextMeter; keeping `width:auto`
+      // lets the host lay them out together. Only `input.dock` needs the card
+      // inset geometry.
+      { slot: 'conversation.composer.dock', value: 'composer-dock', tag: 'dock', order: DOCK_ORDER, compact: false, inset: false, key: 'manager.placementDock' },
       // `input.dock` rows live outside the card in the composer stack, whose
       // children stretch to the whole column; `inset: true` copies the host's
       // own dock geometry (QueueDock/TodoPanel) so the row lines up with the
@@ -229,7 +230,7 @@ window.__ModuleLoader__.load({
         'manager.overflowShed': '舍弃末尾',
         'manager.overflowWrap': '换行',
         'manager.overflowScroll': '横向滚动',
-        'manager.overflowHint': '「舍弃末尾」按实际宽度从后往前减少按钮，尽量保持单行；「换行」允许排成多行；「横向滚动」保持一行并可左右滚动。',
+        'manager.overflowHint': '「舍弃末尾」按实际宽度从后往前减少按钮，尽量保持单行；「换行」允许排成多行；「横向滚动」保持一行并可左右滚动。按钮组形态下不拆行，「换行」按「横向滚动」处理。',
         'manager.collapseEntry': '收起按钮',
         'manager.collapseEntryShow': '显示',
         'manager.collapseEntryHide': '隐藏',
@@ -346,7 +347,7 @@ window.__ModuleLoader__.load({
         'manager.overflowShed': 'Drop from the end',
         'manager.overflowWrap': 'Wrap',
         'manager.overflowScroll': 'Scroll sideways',
-        'manager.overflowHint': '“Drop from the end” removes chips from the back to keep one line; “Wrap” allows several lines; “Scroll sideways” keeps one line you can scroll.',
+        'manager.overflowHint': '“Drop from the end” removes chips from the back to keep one line; “Wrap” allows several lines; “Scroll sideways” keeps one line you can scroll. In button-group mode the row never wraps, so “Wrap” behaves as “Scroll sideways”.',
         'manager.collapseEntry': 'Collapse button',
         'manager.collapseEntryShow': 'Show',
         'manager.collapseEntryHide': 'Hide',
@@ -463,7 +464,7 @@ window.__ModuleLoader__.load({
         'manager.overflowShed': 'Descartar del final',
         'manager.overflowWrap': 'Varias líneas',
         'manager.overflowScroll': 'Desplazar en horizontal',
-        'manager.overflowHint': '«Descartar del final» quita botones desde el final para mantener una línea; «Varias líneas» permite varias; «Desplazar» mantiene una línea con desplazamiento.',
+        'manager.overflowHint': '«Descartar del final» quita botones desde el final para mantener una línea; «Varias líneas» permite varias; «Desplazar» mantiene una línea con desplazamiento. En el modo de grupo de botones la fila no se divide en líneas, así que «Varias líneas» funciona como «Desplazar».',
         'manager.collapseEntry': 'Botón de plegado',
         'manager.collapseEntryShow': 'Mostrar',
         'manager.collapseEntryHide': 'Ocultar',
@@ -580,7 +581,7 @@ window.__ModuleLoader__.load({
         'manager.overflowShed': 'Retirer la fin',
         'manager.overflowWrap': 'Retour à la ligne',
         'manager.overflowScroll': 'Défilement horizontal',
-        'manager.overflowHint': '« Retirer la fin » supprime des boutons depuis la fin pour garder une ligne ; « Retour à la ligne » autorise plusieurs lignes ; « Défilement » garde une ligne défilable.',
+        'manager.overflowHint': '« Retirer la fin » supprime des boutons depuis la fin pour garder une ligne ; « Retour à la ligne » autorise plusieurs lignes ; « Défilement » garde une ligne défilable. En mode groupe de boutons, la rangée ne passe pas à la ligne : « Retour à la ligne » se comporte comme « Défilement ».',
         'manager.collapseEntry': 'Bouton replier',
         'manager.collapseEntryShow': 'Afficher',
         'manager.collapseEntryHide': 'Masquer',
@@ -697,7 +698,7 @@ window.__ModuleLoader__.load({
         'manager.overflowShed': 'Am Ende kürzen',
         'manager.overflowWrap': 'Umbruch',
         'manager.overflowScroll': 'Horizontal scrollen',
-        'manager.overflowHint': '„Am Ende kürzen“ entfernt Buttons von hinten für eine Zeile; „Umbruch“ erlaubt mehrere Zeilen; „Horizontal scrollen“ hält eine scrollbare Zeile.',
+        'manager.overflowHint': '„Am Ende kürzen“ entfernt Buttons von hinten für eine Zeile; „Umbruch“ erlaubt mehrere Zeilen; „Horizontal scrollen“ hält eine scrollbare Zeile. Im Schaltflächengruppen-Modus bricht die Reihe nicht um, daher wirkt „Umbruch“ wie „Horizontal scrollen“.',
         'manager.collapseEntry': 'Einklapp-Button',
         'manager.collapseEntryShow': 'Anzeigen',
         'manager.collapseEntryHide': 'Ausblenden',
@@ -814,7 +815,7 @@ window.__ModuleLoader__.load({
         'manager.overflowShed': 'Отбрасывать с конца',
         'manager.overflowWrap': 'Перенос',
         'manager.overflowScroll': 'Горизонтальная прокрутка',
-        'manager.overflowHint': '«Отбрасывать с конца» убирает кнопки с конца, сохраняя одну строку; «Перенос» разрешает несколько строк; «Прокрутка» оставляет одну строку с прокруткой.',
+        'manager.overflowHint': '«Отбрасывать с конца» убирает кнопки с конца, сохраняя одну строку; «Перенос» разрешает несколько строк; «Прокрутка» оставляет одну строку с прокруткой. В режиме группы кнопок ряд не переносится, поэтому «Перенос» работает как «Прокрутка».',
         'manager.collapseEntry': 'Кнопка сворачивания',
         'manager.collapseEntryShow': 'Показать',
         'manager.collapseEntryHide': 'Скрыть',
@@ -931,7 +932,7 @@ window.__ModuleLoader__.load({
         'manager.overflowShed': 'Descartar do fim',
         'manager.overflowWrap': 'Quebrar linha',
         'manager.overflowScroll': 'Rolagem horizontal',
-        'manager.overflowHint': '“Descartar do fim” remove botões do final para manter uma linha; “Quebrar linha” permite várias; “Rolagem” mantém uma linha rolável.',
+        'manager.overflowHint': '“Descartar do fim” remove botões do final para manter uma linha; “Quebrar linha” permite várias; “Rolagem” mantém uma linha rolável. No modo de grupo de botões a linha não quebra, então “Quebrar linha” funciona como “Rolagem horizontal”.',
         'manager.collapseEntry': 'Botão de recolher',
         'manager.collapseEntryShow': 'Mostrar',
         'manager.collapseEntryHide': 'Ocultar',
@@ -986,12 +987,13 @@ window.__ModuleLoader__.load({
       return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
     }
 
-    function normalize(item, index) {
+    function normalize(item, index, idPrefix) {
       if (item === null || typeof item !== 'object') return null
       var label = typeof item.label === 'string' ? item.label : ''
       var text = typeof item.text === 'string' ? item.text : ''
       if (label === '' && text === '') return null
-      var id = typeof item.id === 'string' && item.id !== '' ? item.id : 'p' + index
+      var fallbackId = (typeof idPrefix === 'string' ? idPrefix : '') + 'p' + index
+      var id = typeof item.id === 'string' && item.id !== '' ? item.id : fallbackId
       // `icon` is a built-in icon name or one emoji/pictograph; old records
       // predate it and simply carry an empty string (text-only chip).
       return {
@@ -1021,12 +1023,41 @@ window.__ModuleLoader__.load({
       }
     }
 
-    function persist() {
+    function writeStoredPhrases(next) {
       try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+        return true
       } catch (error) {
         console.warn('[quick-phrases] could not persist phrases', error)
+        return false
       }
+    }
+
+    function samePhraseList(left, right) {
+      if (!Array.isArray(left) || !Array.isArray(right)) return left === right
+      if (left.length !== right.length) return false
+      for (var i = 0; i < left.length; i += 1) {
+        var a = left[i]
+        var b = right[i]
+        if (a === null || b === null || a === undefined || b === undefined) return false
+        if (a.id !== b.id || a.label !== b.label || a.text !== b.text ||
+          a.icon !== b.icon || a.hidden !== b.hidden) return false
+      }
+      return true
+    }
+
+    function sameProjectMap(left, right) {
+      if (left === right) return true
+      if (left === null || right === null || typeof left !== 'object' || typeof right !== 'object') return false
+      var leftKeys = Object.keys(left)
+      var rightKeys = Object.keys(right)
+      if (leftKeys.length !== rightKeys.length) return false
+      for (var i = 0; i < leftKeys.length; i += 1) {
+        var key = leftKeys[i]
+        if (!Object.prototype.hasOwnProperty.call(right, key)) return false
+        if (!samePhraseList(left[key], right[key])) return false
+      }
+      return true
     }
 
     function emit() {
@@ -1050,14 +1081,15 @@ window.__ModuleLoader__.load({
       if (state !== null) return state
       var stored = readStorage()
       state = stored === null ? seededPhrases(t) : stored
-      if (stored === null) persist()
+      if (stored === null) writeStoredPhrases(state)
       return state
     }
 
     function replacePhrases(next) {
+      if (!writeStoredPhrases(next)) return false
       state = next
-      persist()
       emit()
+      return true
     }
 
     function updatedPhraseList(list, index, patch) {
@@ -1119,8 +1151,7 @@ window.__ModuleLoader__.load({
     function insertPhrase() {
       if (state === null) return null
       var result = insertedPhraseList(state)
-      replacePhrases(result.list)
-      return result.id
+      return replacePhrases(result.list) ? result.id : null
     }
 
     function removePhrase(index) {
@@ -1160,28 +1191,49 @@ window.__ModuleLoader__.load({
     function usePhrases(t) {
       var tick = React.useState(0)
       var setTick = tick[1]
+      var current = ensureSeeded(t)
       React.useEffect(function () {
         var unsubscribe = subscribe(function () {
           setTick(function (value) { return value + 1 })
         })
-        function onStorage(event) {
-          if (event.key === STORAGE_KEY) {
-            var stored = readStorage()
-            if (stored !== null) state = stored
-          } else if (event.key === PROJECTS_KEY) {
-            projectState = readProjectsStorage()
-          } else {
+        function refresh() {
+          var result = reloadStoresFromStorage()
+          if (result.changed) {
+            emit()
             return
           }
-          setTick(function (value) { return value + 1 })
+          if (state !== current) {
+            setTick(function (value) { return value + 1 })
+          }
         }
-        window.addEventListener('storage', onStorage)
+        function onStorage(event) {
+          if (event === null || event === undefined) return
+          if (event.key !== null && event.key !== STORAGE_KEY && event.key !== PROJECTS_KEY) return
+          if (reloadStoresFromStorage().changed) emit()
+        }
+        function onVisibility() {
+          if (typeof document !== 'undefined' && document !== null && document.visibilityState === 'visible') refresh()
+        }
+        if (typeof window.addEventListener === 'function') {
+          window.addEventListener('storage', onStorage)
+          window.addEventListener('focus', refresh)
+        }
+        if (typeof document !== 'undefined' && document !== null && typeof document.addEventListener === 'function') {
+          document.addEventListener('visibilitychange', onVisibility)
+        }
+        refresh()
         return function () {
           unsubscribe()
-          window.removeEventListener('storage', onStorage)
+          if (typeof window.removeEventListener === 'function') {
+            window.removeEventListener('storage', onStorage)
+            window.removeEventListener('focus', refresh)
+          }
+          if (typeof document !== 'undefined' && document !== null && typeof document.removeEventListener === 'function') {
+            document.removeEventListener('visibilitychange', onVisibility)
+          }
         }
       }, [])
-      return ensureSeeded(t)
+      return current
     }
 
     /* ------------------------------------------------------------------ *
@@ -1192,7 +1244,9 @@ window.__ModuleLoader__.load({
      * ------------------------------------------------------------------ */
 
     var projectState = null
-    var activeProject = null
+    var projectRegistrations = []
+    var projectListeners = new Set()
+    var activeProjectCache = null
 
     function readProjectsStorage() {
       try {
@@ -1201,19 +1255,60 @@ window.__ModuleLoader__.load({
         var parsed = JSON.parse(raw)
         if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
         var out = {}
-        Object.keys(parsed).forEach(function (key) {
-          if (key === '' || !Array.isArray(parsed[key])) return
+        Object.keys(parsed).forEach(function (rawKey) {
+          if (!Array.isArray(parsed[rawKey])) return
+          var key = normalizeProjectPath(rawKey)
+          if (key === '') return
           var list = []
-          parsed[key].forEach(function (item, index) {
-            var next = normalize(item, index)
+          parsed[rawKey].forEach(function (item, index) {
+            var next = normalize(item, index, 'project:')
             if (next !== null) list.push(next)
           })
-          if (list.length > 0) out[key] = list
+          if (list.length === 0) return
+          if (!Array.isArray(out[key])) out[key] = []
+          for (var i = 0; i < list.length; i += 1) {
+            var duplicate = false
+            for (var j = 0; j < out[key].length; j += 1) {
+              if (out[key][j].id === list[i].id) {
+                duplicate = true
+                break
+              }
+            }
+            if (!duplicate) out[key].push(list[i])
+          }
         })
         return out
       } catch (error) {
         console.warn('[quick-phrases] could not read stored project phrases', error)
         return {}
+      }
+    }
+
+    /** Re-reads both stores and reports whether the in-memory caches changed. */
+    function reloadStoresFromStorage() {
+      var phrasesChanged = false
+      var projectsChanged = false
+      var stored = readStorage()
+      if (stored === null) {
+        if (state !== null) {
+          state = null
+          phrasesChanged = true
+        }
+      } else if (!samePhraseList(state, stored)) {
+        state = stored
+        phrasesChanged = true
+      }
+      var projects = readProjectsStorage()
+      if (projectState === null) {
+        projectState = projects
+      } else if (!sameProjectMap(projectState, projects)) {
+        projectState = projects
+        projectsChanged = true
+      }
+      return {
+        changed: phrasesChanged || projectsChanged,
+        phrases: phrasesChanged,
+        projects: projectsChanged,
       }
     }
 
@@ -1228,27 +1323,29 @@ window.__ModuleLoader__.load({
       return Array.isArray(list) ? list : []
     }
 
-    function persistProjects() {
-      var out = {}
-      var all = ensureProjects()
-      Object.keys(all).forEach(function (key) {
-        if (Array.isArray(all[key]) && all[key].length > 0) out[key] = all[key]
-      })
-      projectState = out
+    function writeStoredProjects(projects) {
       try {
-        window.localStorage.setItem(PROJECTS_KEY, JSON.stringify(out))
+        window.localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects))
+        return true
       } catch (error) {
         console.warn('[quick-phrases] could not persist project phrases', error)
+        return false
       }
     }
 
     function replaceProjectPhrases(key, next) {
-      if (typeof key !== 'string' || key === '') return
+      if (typeof key !== 'string' || key === '') return false
       var all = ensureProjects()
-      if (Array.isArray(next) && next.length > 0) all[key] = next
-      else delete all[key]
-      persistProjects()
+      var out = {}
+      Object.keys(all).forEach(function (name) {
+        if (Array.isArray(all[name]) && all[name].length > 0) out[name] = all[name]
+      })
+      if (Array.isArray(next) && next.length > 0) out[key] = next
+      else delete out[key]
+      if (!writeStoredProjects(out)) return false
+      projectState = out
       emit()
+      return true
     }
 
     function updateProjectPhrase(key, index, patch) {
@@ -1261,8 +1358,7 @@ window.__ModuleLoader__.load({
     function insertProjectPhrase(key) {
       if (typeof key !== 'string' || key === '') return null
       var result = insertedPhraseList(projectPhrases(key))
-      replaceProjectPhrases(key, result.list)
-      return result.id
+      return replaceProjectPhrases(key, result.list) ? result.id : null
     }
 
     function removeProjectPhrase(key, index) {
@@ -1290,34 +1386,84 @@ window.__ModuleLoader__.load({
     function useProjectPhrases(projectKey) {
       var tick = React.useState(0)
       var setTick = tick[1]
+      var current = projectPhrases(projectKey)
       React.useEffect(function () {
         var unsubscribe = subscribe(function () {
           setTick(function (value) { return value + 1 })
         })
-        function onStorage(event) {
-          if (event.key === PROJECTS_KEY) {
-            projectState = readProjectsStorage()
-          } else if (event.key === STORAGE_KEY) {
-            var stored = readStorage()
-            if (stored !== null) state = stored
-          } else {
+        function refresh() {
+          var result = reloadStoresFromStorage()
+          if (result.changed) {
+            emit()
             return
           }
-          setTick(function (value) { return value + 1 })
+          if (!samePhraseList(projectPhrases(projectKey), current)) {
+            setTick(function (value) { return value + 1 })
+          }
         }
-        window.addEventListener('storage', onStorage)
+        function onStorage(event) {
+          if (event === null || event === undefined) return
+          if (event.key !== null && event.key !== STORAGE_KEY && event.key !== PROJECTS_KEY) return
+          if (reloadStoresFromStorage().changed) emit()
+        }
+        function onVisibility() {
+          if (typeof document !== 'undefined' && document !== null && document.visibilityState === 'visible') refresh()
+        }
+        if (typeof window.addEventListener === 'function') {
+          window.addEventListener('storage', onStorage)
+          window.addEventListener('focus', refresh)
+        }
+        if (typeof document !== 'undefined' && document !== null && typeof document.addEventListener === 'function') {
+          document.addEventListener('visibilitychange', onVisibility)
+        }
+        refresh()
         return function () {
           unsubscribe()
-          window.removeEventListener('storage', onStorage)
+          if (typeof window.removeEventListener === 'function') {
+            window.removeEventListener('storage', onStorage)
+            window.removeEventListener('focus', refresh)
+          }
+          if (typeof document !== 'undefined' && document !== null && typeof document.removeEventListener === 'function') {
+            document.removeEventListener('visibilitychange', onVisibility)
+          }
         }
       }, [])
       return projectPhrases(projectKey)
     }
 
-    /** Trims a project path and drops trailing separators, keeping `/` and `C:\`. */
+    /**
+     * Canonical project key. POSIX paths keep their case and only drop trailing
+     * slashes (`/` stays `/`); Windows drive paths lowercase to `c:/...` with
+     * drive roots as `c:/`; UNC paths lowercase to `//server/share`.
+     */
     function normalizeProjectPath(raw) {
       if (typeof raw !== 'string') return ''
       var value = raw.trim()
+      if (value === '') return ''
+      if (/^[A-Za-z]:/.test(value)) {
+        var drive = value.charAt(0).toLowerCase() + ':'
+        var rest = value.slice(2).replace(/\\/g, '/').toLowerCase()
+        while (rest.length > 1 && rest.charAt(rest.length - 1) === '/') rest = rest.slice(0, -1)
+        if (rest === '') return drive + '/'
+        if (rest.charAt(0) !== '/') rest = '/' + rest
+        return drive + rest
+      }
+      if (value.indexOf('\\\\') === 0 || value.indexOf('//') === 0) {
+        var unc = value.replace(/\\/g, '/').toLowerCase()
+        while (unc.length > 2 && unc.charAt(unc.length - 1) === '/') unc = unc.slice(0, -1)
+        return unc
+      }
+      while (value.length > 1) {
+        var last = value.charAt(value.length - 1)
+        if (last !== '/') break
+        value = value.slice(0, -1)
+      }
+      return value
+    }
+
+    function projectBasename(path) {
+      if (typeof path !== 'string') return ''
+      var value = path.trim()
       if (value === '') return ''
       while (value.length > 1) {
         var last = value.charAt(value.length - 1)
@@ -1326,15 +1472,9 @@ window.__ModuleLoader__.load({
         if (stem === '' || /^[A-Za-z]:$/.test(stem)) break
         value = stem
       }
-      return value
-    }
-
-    function projectBasename(path) {
-      var clean = normalizeProjectPath(path)
-      if (clean === '') return ''
-      if (clean === '/' || /^[A-Za-z]:[\\/]?$/.test(clean)) return clean
-      var cut = Math.max(clean.lastIndexOf('/'), clean.lastIndexOf('\\'))
-      return cut >= 0 ? clean.slice(cut + 1) : clean
+      if (value === '/' || value === '\\' || /^[A-Za-z]:[\\/]?$/.test(value)) return value
+      var cut = Math.max(value.lastIndexOf('/'), value.lastIndexOf('\\'))
+      return cut >= 0 ? value.slice(cut + 1) : value
     }
 
     function resolveProject(sessionCwd, workspacePath, workspaceTitle) {
@@ -1344,18 +1484,83 @@ window.__ModuleLoader__.load({
       var key = normalizeProjectPath(source)
       if (key === '') return null
       var title = typeof workspaceTitle === 'string' ? workspaceTitle.trim() : ''
-      var name = title !== '' ? title : projectBasename(key)
+      var name = title !== '' ? title : projectBasename(source)
       return { key: key, name: name !== '' ? name : key }
     }
 
-    /** Chips record the most recent session project for the manager page. */
-    function recordActiveProject(project) {
-      if (project === null || project === undefined) {
-        activeProject = null
-        return
+    function sameProjectValue(left, right) {
+      if (left === null || left === undefined) return right === null || right === undefined
+      if (right === null || right === undefined) return false
+      return left.key === right.key && left.name === right.name
+    }
+
+    function deriveActiveProject() {
+      if (projectRegistrations.length === 0) return null
+      var project = projectRegistrations[projectRegistrations.length - 1].project
+      return project === null || project === undefined ? null : project
+    }
+
+    function refreshActiveProject() {
+      var next = deriveActiveProject()
+      if (sameProjectValue(activeProjectCache, next)) return
+      activeProjectCache = next
+      projectListeners.forEach(function (listener) {
+        try {
+          listener()
+        } catch (error) {
+          console.warn('[quick-phrases] project listener failed', error)
+        }
+      })
+    }
+
+    /** Registers one mounted Chips row's project; later registrations win. */
+    function registerProject(token, project) {
+      for (var i = projectRegistrations.length - 1; i >= 0; i -= 1) {
+        if (projectRegistrations[i].token === token) projectRegistrations.splice(i, 1)
       }
-      if (activeProject !== null && activeProject.key === project.key && activeProject.name === project.name) return
-      activeProject = { key: project.key, name: project.name }
+      projectRegistrations.push({ token: token, project: project })
+      refreshActiveProject()
+    }
+
+    function unregisterProject(token) {
+      var removed = false
+      for (var i = projectRegistrations.length - 1; i >= 0; i -= 1) {
+        if (projectRegistrations[i].token === token) {
+          projectRegistrations.splice(i, 1)
+          removed = true
+        }
+      }
+      if (removed) refreshActiveProject()
+    }
+
+    /** Moves this Chips token to the end (the gear's project wins); no-op notifications skipped. */
+    function touchProject(token, project) {
+      for (var i = projectRegistrations.length - 1; i >= 0; i -= 1) {
+        if (projectRegistrations[i].token === token) projectRegistrations.splice(i, 1)
+      }
+      projectRegistrations.push({ token: token, project: project })
+      refreshActiveProject()
+    }
+
+    function subscribeActiveProject(listener) {
+      projectListeners.add(listener)
+      return function () {
+        projectListeners.delete(listener)
+      }
+    }
+
+    /** Subscribes the manager page to the last registered mounted Chips project. */
+    function useActiveProject() {
+      var state = React.useState(function () { return activeProjectCache })
+      var project = state[0]
+      var setProject = state[1]
+      React.useEffect(function () {
+        setProject(activeProjectCache)
+        return subscribeActiveProject(function () {
+          setProject(activeProjectCache)
+        })
+      }, [])
+      return project
     }
 
     /* ------------------------------------------------------------------ *
@@ -1871,6 +2076,8 @@ window.__ModuleLoader__.load({
      * ------------------------------------------------------------------ */
 
     var CHIP_GAP = 6
+    var JOINED_OVERLAP = 0.5
+    var FIT_TOLERANCE = 0.25
 
     function finitePx(value) {
       return typeof value === 'number' && isFinite(value) ? value : null
@@ -1882,13 +2089,28 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * Content-box width of the row. `clientWidth` is the padding box, so strip
-     * the horizontal padding `.dqp-dock-inset` adds; without style access the
-     * padding box is the safe fallback.
+     * Content-box width of the row as a decimal CSS-pixel value. Prefer the
+     * fractional `getBoundingClientRect().width`, subtracting computed
+     * horizontal padding (needed by `.dqp-dock-inset` and any padded row);
+     * fall back to `clientWidth` when the rect is unavailable/zero, and to the
+     * measured width when computed style is missing or padding is unparseable.
      */
     function contentWidthOf(node) {
-      var width = finitePx(node.clientWidth)
+      var width = null
+      try {
+        if (node !== null && node !== undefined && typeof node.getBoundingClientRect === 'function') {
+          var rect = node.getBoundingClientRect()
+          if (rect !== null && rect !== undefined && typeof rect.width === 'number' &&
+            isFinite(rect.width) && rect.width > 0) {
+            width = rect.width
+          }
+        }
+      } catch (error) {
+        width = null
+      }
+      if (width === null) width = finitePx(node.clientWidth)
       if (width === null) return null
+      if (width <= 0) return width
       try {
         if (typeof window.getComputedStyle === 'function') {
           var style = window.getComputedStyle(node)
@@ -1902,7 +2124,7 @@ window.__ModuleLoader__.load({
           }
         }
       } catch (error) {
-        // A host without style access falls back to the padding box below.
+        // Hosts without style access fall back to the measured width below.
       }
       return width
     }
@@ -1922,7 +2144,8 @@ window.__ModuleLoader__.load({
       var gap = widthOf(opts.gap)
       if (gap === 0) gap = CHIP_GAP
       // A joined (button-group) row puts every segment — phrases and trailing
-      // controls alike — in one `.dqp-group` box with no gap between them.
+      // controls alike — in one `.dqp-group` box; CSS gives each chip after the
+      // first `margin-left:-.5px`, so adjacent segments overlap by half a pixel.
       var joined = opts.joined === true
       var collapseWidth = widthOf(opts.collapseWidth)
       var manageWidth = widthOf(opts.manageWidth)
@@ -1943,11 +2166,18 @@ window.__ModuleLoader__.load({
         }
         if (candidate.collapse) { total += collapseWidth; count += 1 }
         if (candidate.manage) { total += manageWidth; count += 1 }
-        if (!joined && count > 1) total += gap * (count - 1)
+        if (joined) {
+          total -= JOINED_OVERLAP * Math.max(0, count - 1)
+        } else if (count > 1) {
+          total += gap * (count - 1)
+        }
         return total
       }
 
-      while (used(plan) > px) {
+      // Subpixel layout widths can differ from the sum of measured chips by a
+      // fraction of a pixel; the slack is kept well below 0.5px so real
+      // overflow cannot appear.
+      while (used(plan) > px + FIT_TOLERANCE) {
         if (plan.collapse) plan.collapse = false
         else if (plan.manage) plan.manage = false
         else if (plan.phraseCount > 1) plan.phraseCount -= 1
@@ -2017,18 +2247,11 @@ window.__ModuleLoader__.load({
       'overflow:hidden;text-overflow:ellipsis;transition:background-color .12s ease,color .12s ease,border-color .12s ease}' +
       '.dqp-dock-tool .dqp-chip{height:22px;padding:0 8px;font-size:11px;max-width:130px}' +
       // Same geometry as the host dock cards above the composer (QueueDock /
-      // TodoPanel): the stack stretches children to the whole column while the
-      // input card is narrower and centred, so match the card's width, centre,
-      // and cancel the stack gap the way an attached dock does.
+      // TodoPanel): only the above-composer `input.dock` row lives directly in
+      // the stretching composer stack, so it matches the card inset geometry.
       '.dqp-dock-inset{box-sizing:border-box;width:calc(100% - var(--dsh-composer-side-clearance,16px) - var(--dsh-composer-side-clearance,16px) - var(--dsh-composer-dock-inset,8px) - var(--dsh-composer-dock-inset,8px));' +
       'max-width:calc(var(--dsh-composer-card-max-width,952px) - var(--dsh-composer-dock-inset,8px) - var(--dsh-composer-dock-inset,8px));' +
       'margin:0 auto;padding:0 var(--dsh-composer-dock-inset,8px)}' +
-      // The default composer.dock row keeps a definite width tied to the card
-      // token, so a fit-content host wrapper cannot feed its own width back into
-      // the row's width measurement; on narrow screens max-width:100% shrinks it
-      // to the host's remaining space.
-      '.dqp-dock-fill{box-sizing:border-box;width:calc(var(--dsh-composer-card-max-width,952px) - var(--dsh-composer-dock-inset,8px) - var(--dsh-composer-dock-inset,8px));' +
-      'max-width:100%;margin:0 auto;padding:0 var(--dsh-composer-dock-inset,8px)}' +
       '.dqp-chip:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.08));color:var(--dsw-alias-label-primary,#eee);' +
       'border-color:var(--dsw-alias-border-l3,#5a5a5a)}' +
       '.dqp-chip:active{background:var(--dsw-alias-interactive-bg-hover-solid,rgba(255,255,255,.12))}' +
@@ -2586,9 +2809,9 @@ window.__ModuleLoader__.load({
         // hook order never depends on the phrase list or on the placement.
         var draft = typeof props.useInput === 'function' ? props.useInput(draftOf) : ''
         var attachments = typeof props.useInput === 'function' ? props.useInput(attachmentCountOf) : 0
-        // Project resolution reads the slot's session/workspace hooks when the
-        // host provides them. Every call is unconditional so a projectless
-        // session keeps the same hook count and degrades to global phrases.
+        // Project resolution reads the slot's session/workspace hooks; they
+        // are part of the slot kit and stable for this component's lifetime,
+        // and missing hooks silently fall back to global phrases.
         var sessionId = typeof props.sessionId === 'string' ? props.sessionId : ''
         var sessionCwd = typeof props.useSessions === 'function'
           ? props.useSessions(function (state) {
@@ -2622,7 +2845,11 @@ window.__ModuleLoader__.load({
             })
           : ''
         var project = resolveProject(sessionCwd, workspacePath, workspaceTitle)
-        recordActiveProject(project)
+        var projectRegistrationRef = React.useRef(null)
+        if (projectRegistrationRef.current === null) projectRegistrationRef.current = {}
+        var projectRegistration = projectRegistrationRef.current
+        var projectKeyForEffect = project === null ? '' : project.key
+        var projectNameForEffect = project === null ? '' : project.name
         var projectPhrases = useProjectPhrases(project === null ? '' : project.key)
         var collapsed = useCollapsed()
         var autoHide = useAutoHide()
@@ -2642,21 +2869,44 @@ window.__ModuleLoader__.load({
         var showHint = React.useState(false)
         var setShowHint = showHint[1]
         var hintTimer = React.useRef(null)
-        // Width fitting state. These hooks are unconditional so the hook count
-        // never changes with the placement, folded state, or fitted chip count.
+        // Width fitting state. These hooks are called in a fixed order so the
+        // hook count never changes with placement, folded state or fit result.
         var widthTickState = React.useState(0)
         var bumpWidth = widthTickState[1]
         var rowRef = React.useRef(null)
-        var metricsRef = React.useRef({ available: null, phrases: {} })
+        var metricsRef = React.useRef({ available: null, phrases: {}, signature: null })
         var hasDraft = draft.trim() !== '' || attachments > 0
         var folded = collapsed || (autoHide === 'fold' && hasDraft && !peeked)
         // Group look only exists on an open row: a folded row is a single pill,
         // so the style is preserved but not applied until it expands again.
         var groupMode = rowStyle === 'group' && !folded
-        var scopedPhrases = projectPhrases.length > 0 ? projectPhrases.concat(phrases) : phrases
-        var usable = scopedPhrases.filter(function (phrase) {
+        var effectiveOverflow = groupMode && overflow === 'wrap' ? 'scroll' : overflow
+        var projectEntries = projectPhrases.map(function (phrase) {
+          return { phrase: phrase, cacheId: 'project:' + phrase.id, project: true }
+        })
+        var globalEntries = phrases.map(function (phrase) {
+          return { phrase: phrase, cacheId: phrase.id, project: false }
+        })
+        var scopedEntries = projectEntries.length > 0 ? projectEntries.concat(globalEntries) : globalEntries
+        var usable = scopedEntries.filter(function (entry) {
+          var phrase = entry.phrase
           return phrase.text.trim() !== '' && phrase.hidden !== true
         })
+        // Width cache signature: density/content/shape/project and every usable
+        // phrase's identifying content (including phrases currently shed), so
+        // stale cached widths are cleared whenever a chip's size may change.
+        var cacheSignature = chipDensity + '|' + chipContent + '|' + (spec.compact ? '1' : '0') + '|' +
+          (groupMode ? '1' : '0') + '|' + projectKeyForEffect + '|'
+        for (var sigIndex = 0; sigIndex < usable.length; sigIndex += 1) {
+          var sigEntry = usable[sigIndex]
+          var sigPhrase = sigEntry.phrase
+          cacheSignature += sigEntry.cacheId + '\u0001' + sigPhrase.label + '\u0001' +
+            sigPhrase.icon + '\u0001' + sigPhrase.text + '\u0002'
+        }
+        if (metricsRef.current.signature !== cacheSignature) {
+          metricsRef.current.signature = cacheSignature
+          metricsRef.current.phrases = {}
+        }
 
         // A peek only covers the draft that asked for it: once the composer is
         // empty again the row is back to its normal width on its own.
@@ -2669,6 +2919,15 @@ window.__ModuleLoader__.load({
             if (hintTimer.current !== null) window.clearTimeout(hintTimer.current)
           }
         }, [])
+
+        // Register this mounted row's project; unmount/project change removes
+        // the token so the last mounted row always wins in registration order.
+        React.useEffect(function () {
+          registerProject(projectRegistration, project)
+          return function () {
+            unregisterProject(projectRegistration)
+          }
+        }, [projectKeyForEffect, projectNameForEffect])
 
         // Re-measure on every render so changes in caption/phrase list update
         // the fit. ResizeObserver adds a nudge when the container changes without
@@ -2684,9 +2943,10 @@ window.__ModuleLoader__.load({
             if (available === null) return
             // Shed chips must keep their cached widths; otherwise dropping one
             // would free an estimated 0px next render and make the row oscillate.
-            // Cache is keyed by phrase.id, never by DOM index: a shed chip leaves
-            // a hole in node.children, and the folded pill / trailing controls
-            // must never be mistaken for a phrase.
+            // Cache is keyed by cache id (`project:<id>` for project rows, the
+            // id for global rows), never by DOM index: a shed chip leaves a hole
+            // in node.children, and the folded pill / trailing controls must
+            // never be mistaken for a phrase.
             var phrases = {}
             for (var key in metricsRef.current.phrases) {
               if (Object.prototype.hasOwnProperty.call(metricsRef.current.phrases, key)) {
@@ -2717,11 +2977,16 @@ window.__ModuleLoader__.load({
               if (cls.indexOf('dqp-chip-collapse') >= 0) { collapseWidth = value; continue }
               if (cls.indexOf('dqp-chip-manage') >= 0) { manageWidth = value; continue }
               if (cls.indexOf('dqp-pill') >= 0 || cls.indexOf('dqp-chip') < 0) continue
-              var phraseId = typeof child.getAttribute === 'function'
-                ? child.getAttribute('data-dqp-phrase-id')
+              var cacheId = typeof child.getAttribute === 'function'
+                ? child.getAttribute('data-dqp-cache-id')
                 : null
-              if (phraseId === null || phraseId === undefined || phraseId === '') continue
-              phrases[phraseId] = value
+              if (cacheId === null || cacheId === undefined || cacheId === '') {
+                cacheId = typeof child.getAttribute === 'function'
+                  ? child.getAttribute('data-dqp-phrase-id')
+                  : null
+              }
+              if (cacheId === null || cacheId === undefined || cacheId === '') continue
+              phrases[cacheId] = value
             }
             var prev = metricsRef.current
             var changed = prev.available !== available || prev.collapseWidth !== collapseWidth ||
@@ -2735,7 +3000,13 @@ window.__ModuleLoader__.load({
               }
             }
             if (changed) {
-              metricsRef.current = { available: available, phrases: phrases, collapseWidth: collapseWidth, manageWidth: manageWidth }
+              metricsRef.current = {
+                available: available,
+                phrases: phrases,
+                collapseWidth: collapseWidth,
+                manageWidth: manageWidth,
+                signature: cacheSignature,
+              }
               bumpWidth(function (value) { return value + 1 })
             }
           }
@@ -2827,7 +3098,7 @@ window.__ModuleLoader__.load({
         }
 
         function handleManage() {
-          recordActiveProject(project)
+          touchProject(projectRegistration, project)
           var opened = false
           try {
             opened = openManager()
@@ -2841,10 +3112,9 @@ window.__ModuleLoader__.load({
           }
         }
 
-        var rowClass = 'dqp-dock dqp-density-' + chipDensity + ' dqp-overflow-' + overflow
+        var rowClass = 'dqp-dock dqp-density-' + chipDensity + ' dqp-overflow-' + effectiveOverflow
         if (spec.compact) rowClass += ' dqp-dock-tool'
         if (spec.inset) rowClass += ' dqp-dock-inset'
-        if (spec.fill) rowClass += ' dqp-dock-fill'
         if (border === 'none') rowClass += ' dqp-flat'
 
         // Available width comes from the real DOM measurement. The test probe is
@@ -2860,9 +3130,10 @@ window.__ModuleLoader__.load({
         var measured = probeActive ? widthFitProbe.phrases : null
         var limit = maxCount === 'all' ? usable.length : Math.max(0, Number(maxCount) || 0)
         var limited = usable.slice(0, limit)
-        var phraseWidths = limited.map(function (phrase, index) {
+        var phraseWidths = limited.map(function (entry, index) {
+          var phrase = entry.phrase
           if (measured !== null && finitePx(measured[index]) !== null) return widthOf(measured[index])
-          var fromDom = finitePx(metricsRef.current.phrases[phrase.id])
+          var fromDom = finitePx(metricsRef.current.phrases[entry.cacheId])
           if (fromDom !== null) return widthOf(fromDom)
           var mark = phraseMark(phrase)
           var iconPx = spec.compact ? densitySpec.toolIcon : densitySpec.icon
@@ -2883,7 +3154,7 @@ window.__ModuleLoader__.load({
           ? widthFitProbe.manageWidth
           : widthOf(metricsRef.current.manageWidth) || 24
         var collapseVisible = collapseEntry !== 'hide'
-        var plan = overflow === 'shed'
+        var plan = effectiveOverflow === 'shed'
           ? fitRowToWidth(available, {
               phraseWidths: phraseWidths,
               collapseWidth: collapseWidth,
@@ -2896,8 +3167,9 @@ window.__ModuleLoader__.load({
               joined: groupMode,
             })
           // Wrap and scroll hand layout to CSS: keep every allowed phrase.
+          // Button-group mode maps wrap to scroll so the group never splits.
           : { phraseCount: limited.length, collapse: collapseVisible, manage: manageEntry !== 'hidden' }
-        var visiblePhrases = limited.slice(0, plan.phraseCount)
+        var visibleEntries = limited.slice(0, plan.phraseCount)
 
         var children = [h('style', { key: 'style' }, DOCK_CSS)]
         if (folded) {
@@ -2918,8 +3190,9 @@ window.__ModuleLoader__.load({
             }, dockIcon('expand')),
           ))
         } else {
-          var lastSegment = visiblePhrases.length - 1
-          var segments = visiblePhrases.map(function (phrase, index) {
+          var lastSegment = visibleEntries.length - 1
+          var segments = visibleEntries.map(function (entry, index) {
+            var phrase = entry.phrase
             var mark = phraseMark(phrase)
             var segmentClass = 'dqp-chip'
             var caption = phraseCaption(phrase)
@@ -2942,7 +3215,7 @@ window.__ModuleLoader__.load({
             var content = []
             if (showMark) content.push(h('span', { key: 'mark', className: 'dqp-chip-mark' }, mark))
             if (showLabel) content.push(h('span', { key: 'label', className: 'dqp-chip-label' }, caption))
-            return h('button', {
+            var segmentProps = {
               key: phrase.id + ':' + index,
               type: 'button',
               className: segmentClass,
@@ -2950,7 +3223,9 @@ window.__ModuleLoader__.load({
               title: phrase.text,
               'aria-label': phraseCaption(phrase) + ' — ' + t('dock.tooltip'),
               onClick: function () { activate(phrase) },
-            }, content)
+            }
+            if (entry.project) segmentProps['data-dqp-cache-id'] = entry.cacheId
+            return h('button', segmentProps, content)
           })
           var collapseNode = plan.collapse ? h('button', {
             key: 'collapse',
@@ -3026,9 +3301,9 @@ window.__ModuleLoader__.load({
     function ManagerPage(props) {
       var t = resolveT(props)
       var globalPhrases = usePhrases(t)
-      // The current project comes from the most recent session row render
-      // (and the gear handler records it again before opening this page).
-      var liveProject = activeProject
+      // The current project comes from the last mounted Chips registration
+      // (the gear handler moves its own token to the end before opening this page).
+      var liveProject = useActiveProject()
       var projectAvailable = liveProject !== null && typeof liveProject.key === 'string' && liveProject.key !== ''
       var projectKey = projectAvailable ? liveProject.key : ''
       var projectPhrases = useProjectPhrases(projectKey)
@@ -3071,6 +3346,7 @@ window.__ModuleLoader__.load({
       var iconPickState = React.useState(null)
       var iconPick = iconPickState[0]
       var setIconPick = iconPickState[1]
+      var lastProjectKeyRef = React.useRef(projectKey)
       var scopeState = React.useState('global')
       var scope = scopeState[0]
       var setScope = scopeState[1]
@@ -3090,8 +3366,15 @@ window.__ModuleLoader__.load({
       }, [focusId])
 
       React.useEffect(function () {
-        if (scope === 'project' && !projectAvailable) setScope('global')
-      }, [scope, projectAvailable])
+        if (lastProjectKeyRef.current !== projectKey) {
+          lastProjectKeyRef.current = projectKey
+          resetTransientState()
+        }
+        if (scope === 'project' && !projectAvailable) {
+          resetTransientState()
+          setScope('global')
+        }
+      }, [scope, projectAvailable, projectKey])
 
       function updateCurrentPhrase(index, patch) {
         if (effectiveScope === 'project') updateProjectPhrase(projectKey, index, patch)
@@ -3166,16 +3449,20 @@ window.__ModuleLoader__.load({
         setDragOver(null)
       }
 
-      function switchScope(next) {
-        if (next !== 'global' && next !== 'project') return
-        if (next === 'project' && !projectAvailable) return
-        if (next === effectiveScope) return
-        setScope(next)
+      function resetTransientState() {
         setPendingAction(null)
         setPendingDelete(null)
         setIconPick(null)
         setFocusId(null)
         endDrag()
+      }
+
+      function switchScope(next) {
+        if (next !== 'global' && next !== 'project') return
+        if (next === 'project' && !projectAvailable) return
+        if (next === scope && next === effectiveScope) return
+        setScope(next)
+        resetTransientState()
       }
 
       var rows = phrases.map(function (phrase, index) {

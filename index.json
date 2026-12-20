@@ -5,8 +5,8 @@
     "zh": "快捷短语"
   },
   "description": {
-    "en": "Reusable prompt shortcuts beside the composer: one click fills or sends \"continue\", \"commit\", \"push\", \"release\" and anything else you type often. Each phrase keeps a short display name and its own text, and the manager lets you reorder, edit and pick where the row appears.",
-    "zh": "输入框旁的一排快捷短语：点一下就填入或直接发送「继续」「提交」「推送」「发版」等常用文本。每条短语的显示名称与发送内容分开，管理页可增删改、拖动手柄排序，还能选择短语行的显示位置。"
+    "en": "Reusable prompt shortcuts beside the composer: one click fills or sends \"continue\", \"commit\", \"push\", \"release\" and anything else you type often. Phrases come in global and project scopes, each phrase keeps a short display name and its own text, and eleven display options control placement, row shape, density, icons, capacity and overflow; the manager lets you reorder, edit and manage both scopes.",
+    "zh": "输入框旁的一排快捷短语：点一下就填入或直接发送「继续」「提交」「推送」「发版」等常用文本。短语分「全局 / 项目」两级，每条短语的显示名称与发送内容分开；十一项显示设置可调位置、形态、密度、图标、容量与溢出，管理页可分级增删改、拖动排序。"
   },
   "metadata": {
     "categories": {
@@ -28,8 +28,8 @@
         "zh": "快捷短语"
       },
       "description": {
-        "en": "One-click prompt shortcuts with a manager: separate display name and sent text, drag to reorder, three docking positions, click-to-send or fill-only.",
-        "zh": "点按即用的提示短语，带管理页：显示名称与发送内容分离、拖动排序、三种显示位置、可切换「直接发送」或「只填入」。"
+        "en": "One-click prompt shortcuts with a manager: global and project scopes, separate display name and sent text, drag to reorder, three docking positions, eleven display options including row shape, density, icons and overflow, click-to-send or fill-only.",
+        "zh": "点按即用的提示短语，带管理页：全局 / 项目两级、显示名称与发送内容分离、拖动排序、三种显示位置、十一项显示设置（形态、密度、图标、溢出等），可切换「直接发送」或「只填入」。"
       },
       "icon": "https://raw.githubusercontent.com/pengtang1024/dsh-quick-phrases/main/icon.svg",
       "author": "pengtang1024",

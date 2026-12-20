@@ -1,6 +1,6 @@
 # 变更记录
 
-## 未发布
+## 0.14.1
 
 - **修复手机 / 窄屏下「按钮组 + 紧凑」退化成普通按钮**：默认输入框下方行曾误用输入框上方的 `.dqp-dock-inset` 相对宽度公式（`width: calc(100% - …)`），而宿主 `composer.dock` 外层是 fit-content 居中容器；手机窄屏、较窄窗口或不渲染 ContextMeter 时行宽被自身内容压窄，宽度拟合把短语与尾控件一路舍弃到只剩一条，命中 `.dqp-group .dqp-chip:only-child` 的圆角规则，看起来就像一个普通按钮。默认行改用确定宽度的 `.dqp-dock-fill`：按 `--dsh-composer-card-max-width` 减两侧 `--dsh-composer-dock-inset` 计算，`box-sizing:border-box`、`max-width:100%`、`margin:0 auto` 并保留左右 padding，窄屏随宿主收缩；`PLACEMENTS` 中 `composer-dock` 设 `fill: true`，输入框上方行继续用 `.dqp-dock-inset`。
 - **宽度测量改用内容盒并修正按钮组间距**：`measure()` 通过 `contentWidthOf(node)` 取内容盒宽度（`clientWidth` 减 `getComputedStyle` 的左右 padding，样式不可用或 padding 非法时回退 `clientWidth`），不再把 padding box 当可用宽度，修复 320px 窄屏下按钮组横向溢出约 6px；`fitRowToWidth` 在 `joined`（按钮组）下不再给组内尾控件重复计 gap，修正边界宽度下过早丢弃「收起」/「管理」，英文 / 分数等较长标签不再误退化。默认行与上方行的首帧 0 宽 / rAF 补测逻辑不变。

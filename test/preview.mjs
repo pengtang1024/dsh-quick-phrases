@@ -399,13 +399,23 @@ ${tierHtml.join('\n')}
 }
 
 /* Stack page: below / above placements inside a composer stack, so the row can be
-   checked against the card's own width the way the host lays it out. */
+   checked against the card's own width the way the host lays it out. The below
+   row lives inside the host's `.VbV8` root + centred `.hostDock` wrapper (the
+   same wrapper the real composer.dock slot is mounted in); only the above
+   input.dock row keeps the card-inset geometry. */
 {
   const topReg = registrations.find((r) => r.options.id === 'quick-phrases-top')
   const dockReg = registrations.find((r) => r.options.id === 'quick-phrases-dock')
   const managerReg = registrations.find((r) => r.options.name === 'settings.section')
   const props = { t, inputActions: { setDraft() {} }, openManager: () => true }
-  const dockHtml2 = serialize(render('dock', dockReg.component, props))
+  const hasDockClass = (tree, token) => collectNodes(tree).some(
+    (n) => String(n.props?.className ?? '').split(/\s+/).includes(token),
+  )
+  const dockTree2 = render('dock', dockReg.component, props)
+  const dockHtml2 = serialize(dockTree2)
+  assert.ok(dockHtml2.includes('dqp-dock'), 'the default composer.dock row renders')
+  assert.ok(hasDockClass(dockTree2, 'dqp-dock-fill'), 'the default composer.dock row uses the definite-width fill class')
+  assert.ok(!hasDockClass(dockTree2, 'dqp-dock-inset'), 'the default composer.dock row has no inset geometry')
   // Only the selected placement renders, so switch it through the manager's own
   // control instead of poking at module state.
   const managerTree = render('preview-manager', managerReg.component, { t })
@@ -418,7 +428,10 @@ ${tierHtml.join('\n')}
   })(managerTree)
   assert.ok(placementSelect, 'the manager offers a position dropdown')
   placementSelect.props.onChange({ target: { value: 'input-dock' } })
-  const topHtml = serialize(render('top', topReg.component, props))
+  const topTree = render('top', topReg.component, props)
+  const topHtml = serialize(topTree)
+  assert.ok(hasDockClass(topTree, 'dqp-dock-inset'), 'the above-composer row keeps the card-inset geometry')
+  assert.ok(!hasDockClass(topTree, 'dqp-dock-fill'), 'the above-composer row does not use the fill class')
   // The real InputBar card is `width:100%; max-width: var(--dsh-composer-card-max-width)`.
   const CARD = `<div style="width:100%;max-width:var(--dsh-composer-card-max-width);
     margin:0 auto;box-sizing:border-box;padding:14px 16px 10px;border-radius:22px;
@@ -426,16 +439,28 @@ ${tierHtml.join('\n')}
     <div style="color:var(--dsw-alias-label-caption,#7d7d7d);font-size:13px">发消息或创建任务，/ 调用指令，@ 文件或对话</div>
     <div style="display:flex;gap:10px;margin-top:12px;color:var(--dsw-alias-label-caption,#7d7d7d);font-size:12px">＋ ⓘ 完全权限 · PUA<span style="margin-left:auto">DeepSeek V4.1 Flash Max</span></div>
   </div>`
+  const METER = '<span class="meter" aria-hidden="true">6 轮</span>'
   const stackCss = `
     .col { width: 900px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px;
       --dsh-composer-card-max-width: 700px; --dsh-composer-side-clearance: 16px; --dsh-composer-dock-inset: 8px;
       padding: 10px 0; }
     .col-label { font-size: 11px; color: var(--dsw-alias-label-caption,#7d7d7d); }
+    .VbV8 { display: flex; flex-direction: column; align-items: center; box-sizing: border-box;
+      width: 100%; padding: 0 var(--dsh-composer-side-clearance); }
+    .hostDock { display: flex; justify-content: center; align-items: center; gap: 12px;
+      width: auto; max-width: 100%; }
+    .meter { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+      box-sizing: border-box; width: 60px; height: 20px;
+      border-radius: 999px; border: .5px solid var(--dsw-alias-border-l2, #494949);
+      background: var(--dsw-alias-bg-layer-2, rgba(255,255,255,.05));
+      color: var(--dsw-alias-label-caption, #7d7d7d); font-size: 11px; white-space: nowrap; }
   `
   const page = (dark) => `<!doctype html><html><head><meta charset="utf-8"><style>${themeCss}</style><style>${PAGE_CSS}${stackCss}</style></head>
 <body${dark ? ' data-ds-dark-theme' : ''}>
-<p class="stage-label">界面示意图 · 输入框下方（当前默认）</p>
-<div class="col">${CARD}${dockHtml2}</div>
+<p class="stage-label">界面示意图 · 输入框下方（hostDock · 无 ContextMeter）</p>
+<div class="col"><div class="VbV8">${CARD}<div class="hostDock">${dockHtml2}</div></div></div>
+<p class="stage-label">界面示意图 · 输入框下方（hostDock · 有 ContextMeter 占位）</p>
+<div class="col"><div class="VbV8">${CARD}<div class="hostDock">${METER}${dockHtml2}</div></div></div>
 <p class="stage-label">界面示意图 · 输入框上方（inset 对齐卡片）</p>
 <div class="col">${topHtml}${CARD}</div>
 </body></html>`
@@ -486,6 +511,170 @@ ${managerHtml}
     assert.ok(html.includes('dqp-star-link'), 'the narrow ' + width + 'px page keeps the star link')
     console.log('wrote', file, html.length + ' bytes')
   }
+}
+
+/* Mobile-width composer preview: rowstyle=group + density=compact inside the
+   host `.VbV8` root / centred `.hostDock` wrapper, with and without a
+   ContextMeter placeholder. Each page carries a load-time probe that reports
+   the real layout numbers (clientWidth/scrollWidth/group children/only-child)
+   so screenshots and DOM checks can verify the fix without --shot. */
+{
+  const dockReg = registrations.find((r) => r.options.id === 'quick-phrases-dock')
+  const setSelect = (id, value) => {
+    const select = selectById(id)
+    assert.ok(select, 'the manager offers the ' + id + ' dropdown')
+    select.props.onChange({ target: { value } })
+  }
+  setSelect('dqp-placement', 'composer-dock')
+  setSelect('dqp-rowmode', 'group')
+  setSelect('dqp-density', 'compact')
+
+  const mobileManagerRows = () =>
+    collectNodes(render('preview-mobile-manager', manager, { t })).filter(
+      (n) => n.type === 'div' && String(n.props?.className ?? '').split(/\s+/).includes('dqp-row'),
+    )
+  const rowField = (row, match) => collectNodes(row).find(match)
+  const labelInputOf = (row) =>
+    rowField(row, (n) => n.type === 'input' && String(n.props?.className ?? '').split(/\s+/).includes('dqp-label-input'))
+  const textareaOf = (row) =>
+    rowField(row, (n) => n.type === 'textarea' && String(n.props?.className ?? '').split(/\s+/).includes('dqp-textarea'))
+  const eyeOf = (row) =>
+    rowField(row, (n) => n.type === 'button' && String(n.props?.className ?? '').split(/\s+/).includes('dqp-eye'))
+  const slotOf = (row) =>
+    rowField(row, (n) => n.type === 'button' && String(n.props?.className ?? '').split(/\s+/).includes('dqp-slot'))
+  const mobileDockTree = (name) =>
+    render(name, dockReg.component, { t, inputActions: { setDraft() {} }, openManager: () => true })
+  const mobileDock = (tree) => serialize(tree)
+  const hasDockClass = (tree, token) => collectNodes(tree).some(
+    (n) => String(n.props?.className ?? '').split(/\s+/).includes(token),
+  )
+
+  const phraseRowCount = mobileManagerRows().length
+  assert.ok(phraseRowCount >= 2, 'the mobile preview has phrases to render')
+  // Default variant: keep only the first two (the default 继续 / 发版 pair).
+  for (let i = 2; i < phraseRowCount; i += 1) eyeOf(mobileManagerRows()[i]).props.onClick()
+  const defaultDockTree = mobileDockTree('preview-mobile-dock-default')
+  const defaultDockHtml = mobileDock(defaultDockTree)
+  assert.ok(defaultDockHtml.includes('dqp-group'), 'the mobile default preview renders the grouped row')
+  assert.ok(defaultDockHtml.includes('dqp-density-compact'), 'the mobile default preview uses compact density')
+  assert.ok(hasDockClass(defaultDockTree, 'dqp-dock-fill'), 'the mobile composer-dock row uses the definite-width fill class')
+  assert.ok(!hasDockClass(defaultDockTree, 'dqp-dock-inset'), 'the mobile composer-dock row has no inset geometry')
+  assert.ok(defaultDockHtml.includes('继续') && defaultDockHtml.includes('发版'), 'the default two phrases render')
+
+  // Unhide every row, then make them long phrases for the overflow case.
+  for (let i = 2; i < phraseRowCount; i += 1) eyeOf(mobileManagerRows()[i]).props.onClick()
+  const longVariants = [
+    ['继续当前任务', '继续当前任务并说明下一步计划'],
+    ['提交并推送', '提交并推送当前分支的全部改动'],
+    ['运行完整测试', '运行完整测试套件并附上退出码'],
+    ['整理改动说明', '整理本次改动说明并更新变更记录'],
+  ]
+  for (let i = 0; i < phraseRowCount; i += 1) {
+    const spec = longVariants[i] || ['较长短语 ' + (i + 1), '第 ' + (i + 1) + ' 条较长的快捷短语内容']
+    const row = mobileManagerRows()[i]
+    const input = labelInputOf(row)
+    const textarea = textareaOf(row)
+    assert.ok(input && textarea, 'the mobile phrase row ' + i + ' has label and text editors')
+    input.props.onChange({ target: { value: spec[0] } })
+    textarea.props.onChange({ target: { value: spec[1] } })
+  }
+  const longDockHtml = mobileDock(mobileDockTree('preview-mobile-dock-long'))
+  assert.ok(longDockHtml.includes('dqp-group'), 'the long-phrase preview renders the grouped row')
+  assert.ok(longDockHtml.includes('继续当前任务'), 'the long-phrase preview renders the long labels')
+
+  // Icon variant: give every row a built-in glyph, so compact group segments
+  // collapse to icon-only squares.
+  const iconIds = ['bolt', 'check', 'rocket', 'bug']
+  for (let i = 0; i < phraseRowCount; i += 1) {
+    const iconId = iconIds[i % iconIds.length]
+    slotOf(mobileManagerRows()[i]).props.onClick()
+    const tree = render('preview-mobile-manager', manager, { t })
+    const pop = collectNodes(tree).find(
+      (n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-icon-pop'),
+    )
+    assert.ok(pop, 'the icon picker opens for mobile row ' + i)
+    const choice = collectNodes(pop).find((n) => n.type === 'button' && n.props?.['aria-label'] === iconId)
+    assert.ok(choice, 'the icon picker offers ' + iconId)
+    choice.props.onClick()
+  }
+  const iconDockHtml = mobileDock(mobileDockTree('preview-mobile-dock-icons'))
+  assert.ok(iconDockHtml.includes('dqp-group'), 'the icon preview renders the grouped row')
+  assert.ok(iconDockHtml.includes('<svg'), 'the icon preview renders built-in svg glyphs')
+
+  const METER = '<span class="meter" aria-hidden="true">6 轮</span>'
+  const mobileCss = `
+    html, body { width: 100%; max-width: 100%; box-sizing: border-box; overflow-x: hidden; }
+    body { padding: 0; }
+    .mobile-stage > .stage-label { margin: 8px 10px 6px; }
+    .mobile-stage + .mobile-stage { margin-top: 14px; padding-top: 12px; border-top: .5px solid var(--dsw-alias-border-l1, #3a3a3a); }
+    .VbV8 { display: flex; flex-direction: column; align-items: center; box-sizing: border-box;
+      max-width: 100%; margin: 0 auto; padding: 8px var(--dsh-composer-side-clearance, 16px);
+      --dsh-composer-side-clearance: 16px; --dsh-composer-dock-inset: 8px; --dsh-composer-card-max-width: 700px; }
+    .hostDock { display: flex; justify-content: center; align-items: center; gap: 12px;
+      width: auto; max-width: 100%; }
+    .meter { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+      box-sizing: border-box; width: 60px; height: 20px;
+      border-radius: 999px; border: .5px solid var(--dsw-alias-border-l2, #494949);
+      background: var(--dsw-alias-bg-layer-2, rgba(255,255,255,.05));
+      color: var(--dsw-alias-label-caption, #7d7d7d); font-size: 11px; white-space: nowrap; }
+    .mobile-metrics { margin: 5px 10px 0; font: 11px/16px monospace; color: var(--dsw-alias-label-secondary, #b9b9b9); }
+  `
+  const mobileProbe = `<script>
+    (function () {
+      function report() {
+        var stages = document.querySelectorAll('[data-mobile-stage]');
+        for (var i = 0; i < stages.length; i += 1) {
+          var stage = stages[i];
+          var dock = stage.querySelector('.dqp-dock');
+          var group = stage.querySelector('.dqp-group');
+          var only = stage.querySelector('.dqp-group .dqp-chip:only-child');
+          var out = stage.querySelector('.mobile-metrics');
+          if (!out) continue;
+          out.textContent = 'dock clientWidth=' + (dock ? dock.clientWidth : 'n/a') +
+            ' scrollWidth=' + (dock ? dock.scrollWidth : 'n/a') +
+            ' · group children=' + (group ? group.children.length : 0) +
+            ' · only-child=' + (only ? 'yes' : 'no');
+        }
+      }
+      if (document.readyState === 'complete') report();
+      else window.addEventListener('load', report);
+    })();
+  </script>`
+  const variants = [
+    { label: '默认两条（继续 / 发版）', html: defaultDockHtml },
+    { label: '4 条长短语', html: longDockHtml },
+    { label: '4 条图标短语', html: iconDockHtml },
+  ]
+  const stageHtml = (width, variant, withMeter) => `<div class="mobile-stage" data-mobile-stage>
+  <p class="stage-label">${variant.label} · ${withMeter ? '含 ContextMeter 占位' : '无 ContextMeter'} · ${width}px</p>
+  <div class="VbV8" style="width:${width}px">
+    <div class="hostDock">${withMeter ? METER : ''}${variant.html}</div>
+  </div>
+  <p class="mobile-metrics">测量中…</p>
+</div>`
+  for (const width of [320, 360, 390]) {
+    const stages = []
+    for (const variant of variants) {
+      for (const withMeter of [false, true]) stages.push(stageHtml(width, variant, withMeter))
+    }
+    for (const dark of [true, false]) {
+      const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=${width}, initial-scale=1">
+<style>${themeCss}</style><style>${PAGE_CSS}${mobileCss}</style></head>
+<body${dark ? ' data-ds-dark-theme' : ''}>
+${stages.join('\n')}
+${mobileProbe}
+</body></html>`
+      const file = '/tmp/dqp-mobile-' + width + '-' + (dark ? 'dark' : 'light') + '.html'
+      fs.writeFileSync(file, html)
+      assert.ok(html.includes('dqp-group'), 'the ' + width + 'px mobile preview contains a grouped row')
+      assert.ok(html.includes('dqp-dock'), 'the ' + width + 'px mobile preview contains the dock row')
+      assert.ok(html.includes('clientWidth') && html.includes('scrollWidth'), 'the ' + width + 'px mobile preview reports layout metrics')
+      assert.ok(html.includes('data-mobile-stage'), 'the ' + width + 'px mobile preview marks its stages for the probe')
+      console.log('wrote', file, html.length + ' bytes')
+    }
+  }
+  setSelect('dqp-rowmode', 'full')
+  setSelect('dqp-density', 'standard')
 }
 
 if (process.argv.includes('--shot')) {

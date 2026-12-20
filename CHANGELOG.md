@@ -1,5 +1,12 @@
 # 变更记录
 
+## 未发布
+
+- **修复手机 / 窄屏下「按钮组 + 紧凑」退化成普通按钮**：默认输入框下方行曾误用输入框上方的 `.dqp-dock-inset` 相对宽度公式（`width: calc(100% - …)`），而宿主 `composer.dock` 外层是 fit-content 居中容器；手机窄屏、较窄窗口或不渲染 ContextMeter 时行宽被自身内容压窄，宽度拟合把短语与尾控件一路舍弃到只剩一条，命中 `.dqp-group .dqp-chip:only-child` 的圆角规则，看起来就像一个普通按钮。默认行改用确定宽度的 `.dqp-dock-fill`：按 `--dsh-composer-card-max-width` 减两侧 `--dsh-composer-dock-inset` 计算，`box-sizing:border-box`、`max-width:100%`、`margin:0 auto` 并保留左右 padding，窄屏随宿主收缩；`PLACEMENTS` 中 `composer-dock` 设 `fill: true`，输入框上方行继续用 `.dqp-dock-inset`。
+- **宽度测量改用内容盒并修正按钮组间距**：`measure()` 通过 `contentWidthOf(node)` 取内容盒宽度（`clientWidth` 减 `getComputedStyle` 的左右 padding，样式不可用或 padding 非法时回退 `clientWidth`），不再把 padding box 当可用宽度，修复 320px 窄屏下按钮组横向溢出约 6px；`fitRowToWidth` 在 `joined`（按钮组）下不再给组内尾控件重复计 gap，修正边界宽度下过早丢弃「收起」/「管理」，英文 / 分数等较长标签不再误退化。默认行与上方行的首帧 0 宽 / rAF 补测逻辑不变。
+- **设置页分组卡与短语行按钮组类名分离**：ManagerPage 的分组卡由 `.dqp-group*` 改为 `.dqp-card` / `.dqp-card-head` / `.dqp-card-title` / `.dqp-card-body`（含 `settingGroup` DOM 与窄屏媒体查询），避免与短语行按钮组的 `.dqp-group` 同名类在设置页与短语行同时挂载时相互覆盖样式；短语行 `.dqp-group` 与外层 `.dqp-groups` 保持不变。
+- **测试与预览覆盖**：`test/smoke.mjs` 新增默认行 `.dqp-dock-fill` / 上方行 `.dqp-dock-inset` 类与 CSS 规则断言、内容盒 padding 测量（含无样式与非法 padding 回退）回归、`joined` 无组内 gap 回归、管理页使用 `.dqp-card*` 且不含 `.dqp-group*` 断言；`test/preview.mjs` 的 stack / 手机预览改为真实宿主 `.VbV8` + `.hostDock` 包装，新增 320 / 360 / 390 宽度下按钮组 + 紧凑、默认两条 / 4 条长短语 / 4 条图标、有 / 无 ContextMeter 的预览与加载时布局探针。另经真实 Chromium + React 18 宿主包装跑过 320 / 360 / 390 / 900 × DPR 1/2 × 有 / 无 meter × 按钮组 + 紧凑 / 整排 + 标准 × 5 组标签共 160 个场景，全部通过；`node --check`、`test/smoke.mjs`（3 条 PASS）与 `test/preview.mjs` 均通过。已知残余：宿主 `embedded` 会话变体的百分比宽度风险仍在（非主会话路径），不影响本次主会话修复。
+
 ## 0.14.0
 
 - **短语支持全局 / 项目两级**：短语分「全局」与「当前项目」两级归属。全局短语沿用 `dsh.quick-phrases.v1`，原格式与原有短语不变（原有短语自动视为全局，默认两条「继续」「发版」也是全局）；项目短语存新键 `dsh.quick-phrases.projects.v1`，值为 `{ "<项目路径>": Phrase[] }`，只保存非空项目数组。项目键取当前会话 cwd（取不到时回退 workspace path，去尾部斜杠），项目显示名取 workspace 标题，否则用目录名。全局设置项仍为 11 项，未新增显示设置；存储键由 14 个增至 15 个。

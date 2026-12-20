@@ -42,11 +42,14 @@ window.__ModuleLoader__.load({
      * row moves between slots without an extra round of registration.
      */
     var PLACEMENTS = [
-      { slot: 'conversation.composer.dock', value: 'composer-dock', tag: 'dock', order: DOCK_ORDER, compact: false, inset: true, key: 'manager.placementDock' },
-      // `dock` rows live in the composer stack, whose children stretch to the
-      // whole column; the card itself is narrower. `inset: true` copies the
-      // host's own dock geometry (QueueDock/TodoPanel) so the row lines up with
-      // the card instead of hanging off the column's left edge.
+      // The host's `composer.dock` slot lives inside a fit-content centred
+      // wrapper, so `fill: true` gives this row a definite card-based width
+      // (`.dqp-dock-fill`) instead of a content-derived width.
+      { slot: 'conversation.composer.dock', value: 'composer-dock', tag: 'dock', order: DOCK_ORDER, compact: false, inset: false, fill: true, key: 'manager.placementDock' },
+      // `input.dock` rows live outside the card in the composer stack, whose
+      // children stretch to the whole column; `inset: true` copies the host's
+      // own dock geometry (QueueDock/TodoPanel) so the row lines up with the
+      // card instead of hanging off the column's left edge.
       { slot: 'conversation.input.dock', value: 'input-dock', tag: 'top', order: -10, compact: false, inset: true, key: 'manager.placementTop' },
       { slot: 'conversation.input.right', value: 'tool-right', tag: 'tool', order: -5, compact: true, key: 'manager.placementTool' },
     ]
@@ -1879,6 +1882,32 @@ window.__ModuleLoader__.load({
     }
 
     /**
+     * Content-box width of the row. `clientWidth` is the padding box, so strip
+     * the horizontal padding `.dqp-dock-inset` adds; without style access the
+     * padding box is the safe fallback.
+     */
+    function contentWidthOf(node) {
+      var width = finitePx(node.clientWidth)
+      if (width === null) return null
+      try {
+        if (typeof window.getComputedStyle === 'function') {
+          var style = window.getComputedStyle(node)
+          if (style !== null && style !== undefined) {
+            var left = parseFloat(style.paddingLeft)
+            var right = parseFloat(style.paddingRight)
+            if (isFinite(left) && isFinite(right)) {
+              var content = width - left - right
+              if (content >= 0) return content
+            }
+          }
+        }
+      } catch (error) {
+        // A host without style access falls back to the padding box below.
+      }
+      return width
+    }
+
+    /**
      * Pure, DOM-free fitter. Return the chips that survive at `available` px.
      * Priority: collapse (least important) -> manage -> phrase chips from the
      * end. The first usable phrase chip is never dropped; with no phrase at
@@ -1892,9 +1921,8 @@ window.__ModuleLoader__.load({
       var widths = Array.isArray(opts.phraseWidths) ? opts.phraseWidths : []
       var gap = widthOf(opts.gap)
       if (gap === 0) gap = CHIP_GAP
-      // A joined (button-group) row has no internal gap between the phrase
-      // segments; they share borders instead. The trailing controls stay
-      // separate, so exactly one gap remains between the group and them.
+      // A joined (button-group) row puts every segment — phrases and trailing
+      // controls alike — in one `.dqp-group` box with no gap between them.
       var joined = opts.joined === true
       var collapseWidth = widthOf(opts.collapseWidth)
       var manageWidth = widthOf(opts.manageWidth)
@@ -1915,12 +1943,7 @@ window.__ModuleLoader__.load({
         }
         if (candidate.collapse) { total += collapseWidth; count += 1 }
         if (candidate.manage) { total += manageWidth; count += 1 }
-        if (count > 1) {
-          // Joined phrases are one flex child, so only the boundaries around
-          // the group survive; a plain row keeps a gap between every chip.
-          var boxes = joined && candidate.phraseCount > 0 ? count - candidate.phraseCount + 1 : count
-          total += gap * (boxes - 1)
-        }
+        if (!joined && count > 1) total += gap * (count - 1)
         return total
       }
 
@@ -2000,6 +2023,12 @@ window.__ModuleLoader__.load({
       '.dqp-dock-inset{box-sizing:border-box;width:calc(100% - var(--dsh-composer-side-clearance,16px) - var(--dsh-composer-side-clearance,16px) - var(--dsh-composer-dock-inset,8px) - var(--dsh-composer-dock-inset,8px));' +
       'max-width:calc(var(--dsh-composer-card-max-width,952px) - var(--dsh-composer-dock-inset,8px) - var(--dsh-composer-dock-inset,8px));' +
       'margin:0 auto;padding:0 var(--dsh-composer-dock-inset,8px)}' +
+      // The default composer.dock row keeps a definite width tied to the card
+      // token, so a fit-content host wrapper cannot feed its own width back into
+      // the row's width measurement; on narrow screens max-width:100% shrinks it
+      // to the host's remaining space.
+      '.dqp-dock-fill{box-sizing:border-box;width:calc(var(--dsh-composer-card-max-width,952px) - var(--dsh-composer-dock-inset,8px) - var(--dsh-composer-dock-inset,8px));' +
+      'max-width:100%;margin:0 auto;padding:0 var(--dsh-composer-dock-inset,8px)}' +
       '.dqp-chip:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.08));color:var(--dsw-alias-label-primary,#eee);' +
       'border-color:var(--dsw-alias-border-l3,#5a5a5a)}' +
       '.dqp-chip:active{background:var(--dsw-alias-interactive-bg-hover-solid,rgba(255,255,255,.12))}' +
@@ -2102,13 +2131,13 @@ window.__ModuleLoader__.load({
          dropdown beside the label and its explanation on the line below, so
          six options fit in about the height of three old rows. */
       '.dqp-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;align-items:start}' +
-      '.dqp-group{display:flex;flex-direction:column;min-width:0;border:.5px solid var(--dsw-alias-border-l2,#494949);' +
+      '.dqp-card{display:flex;flex-direction:column;min-width:0;border:.5px solid var(--dsw-alias-border-l2,#494949);' +
       'border-radius:var(--dsw-radius-md,10px);background:var(--dsw-alias-settings-card-fill,transparent);overflow:hidden}' +
-      '.dqp-group-head{display:flex;align-items:center;gap:6px;padding:4px 10px;' +
+      '.dqp-card-head{display:flex;align-items:center;gap:6px;padding:4px 10px;' +
       'border-bottom:.5px solid var(--dsw-alias-border-l1,#3a3a3a);' +
       'background:var(--dsw-alias-bg-layer-1,rgba(255,255,255,.03));color:var(--dsw-alias-label-secondary,#b9b9b9)}' +
-      '.dqp-group-title{margin:0;font-size:11px;line-height:16px;font-weight:650;letter-spacing:.04em}' +
-      '.dqp-group-body{display:flex;flex-direction:column;min-width:0}' +
+      '.dqp-card-title{margin:0;font-size:11px;line-height:16px;font-weight:650;letter-spacing:.04em}' +
+      '.dqp-card-body{display:flex;flex-direction:column;min-width:0}' +
       '.dqp-field{display:flex;flex-direction:column;gap:1px;min-width:0;padding:4px 10px 5px;' +
       'transition:background-color .14s ease}' +
       '.dqp-field + .dqp-field{border-top:.5px solid var(--dsw-alias-border-l1,#3a3a3a)}' +
@@ -2328,7 +2357,7 @@ window.__ModuleLoader__.load({
       '.dqp-title{font-size:16px;line-height:22px}' +
       '.dqp-desc{overflow-wrap:anywhere}' +
       '.dqp-groups{grid-template-columns:minmax(0,1fr);gap:8px}' +
-      '.dqp-group{border-radius:8px}' +
+      '.dqp-card{border-radius:8px}' +
       '.dqp-field{padding:6px 10px}' +
       '.dqp-field-head{gap:8px}' +
       '.dqp-field-label{min-width:0;overflow-wrap:anywhere}' +
@@ -2651,7 +2680,7 @@ window.__ModuleLoader__.load({
           function measure() {
             var node = rowRef.current
             if (node === null || node === undefined) return
-            var available = finitePx(node.clientWidth)
+            var available = contentWidthOf(node)
             if (available === null) return
             // Shed chips must keep their cached widths; otherwise dropping one
             // would free an estimated 0px next render and make the row oscillate.
@@ -2815,6 +2844,7 @@ window.__ModuleLoader__.load({
         var rowClass = 'dqp-dock dqp-density-' + chipDensity + ' dqp-overflow-' + overflow
         if (spec.compact) rowClass += ' dqp-dock-tool'
         if (spec.inset) rowClass += ' dqp-dock-inset'
+        if (spec.fill) rowClass += ' dqp-dock-fill'
         if (border === 'none') rowClass += ' dqp-flat'
 
         // Available width comes from the real DOM measurement. The test probe is
@@ -2986,10 +3016,10 @@ window.__ModuleLoader__.load({
 
     /** A titled card that groups related settings. */
     function settingGroup(props) {
-      return h('section', { className: 'dqp-group' },
-        h('div', { className: 'dqp-group-head' },
-          h('h3', { className: 'dqp-group-title' }, props.title)),
-        h('div', { className: 'dqp-group-body' }, props.children),
+      return h('section', { className: 'dqp-card' },
+        h('div', { className: 'dqp-card-head' },
+          h('h3', { className: 'dqp-card-title' }, props.title)),
+        h('div', { className: 'dqp-card-body' }, props.children),
       )
     }
 

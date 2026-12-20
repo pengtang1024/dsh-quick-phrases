@@ -29,6 +29,7 @@ let frameSeq = 0
 let rafScheduled = 0
 let timeoutScheduled = 0
 let useRaf = true
+let useComputedStyle = true
 const observers = []
 class FakeResizeObserver {
   constructor(cb) {
@@ -68,7 +69,7 @@ function resetFrames() {
   timeoutScheduled = 0
 }
 
-const dom = { rowWidth: 0, childWidths: {} }
+const dom = { rowWidth: 0, childWidths: {}, rowPaddingLeft: '0px', rowPaddingRight: '0px' }
 function childWidth(el) {
   const props = el.props ?? {}
   const id = props['data-dqp-phrase-id']
@@ -194,6 +195,13 @@ const sandbox = {
     get requestAnimationFrame() { return useRaf ? (cb) => scheduleFrame(cb, 'raf') : undefined },
     cancelAnimationFrame: (id) => cancelFrame(id),
     get ResizeObserver() { return ResizeObserverCtor },
+    get getComputedStyle() {
+      if (!useComputedStyle) return undefined
+      return () => ({
+        paddingLeft: dom.rowPaddingLeft,
+        paddingRight: dom.rowPaddingRight,
+      })
+    },
   },
   require: (name) => {
     if (name === 'react') return React
@@ -437,6 +445,18 @@ assert.deepEqual(
   { phraseCount: 0, collapse: true, manage: true },
   'with no phrase at all both trailing controls stay reachable',
 )
+assert.deepEqual(
+  fit(120, {
+    ...fitBase,
+    phraseWidths: [40, 40],
+    collapse: true,
+    manage: true,
+    gap: 6,
+    joined: true,
+  }),
+  { phraseCount: 2, collapse: true, manage: true },
+  'a joined row has no gap between phrases or trailing controls',
+)
 
 // Drive the real Chips render through the probe. Two 60px phrases + 20px
 // collapse + 20px manage + 3 gaps of 6px = 178px.
@@ -602,6 +622,61 @@ ro.fire()
 const roChips = chipKinds(render('measure-ro', dockReg.component, dockProps))
 assert.ok(roChips.length < 4, 'a ResizeObserver callback re-measures and sheds chips at the observed width')
 assert.equal(roChips[0], '继续', 'the first phrase survives a ResizeObserver re-measure')
+
+/* ---------------- measurement uses the content box (clientWidth minus padding) ---------------- */
+widthFit.reset()
+dom.rowPaddingLeft = '0px'
+dom.rowPaddingRight = '0px'
+dom.rowWidth = 166
+dom.childWidths = { continue: 60, release: 60, collapse: 20, manage: 20 }
+resetFrames()
+render('measure-padding-none', dockReg.component, dockProps)
+assert.equal(
+  metricsRefOf('measure-padding-none').current.available,
+  166,
+  'without padding the measured width stays clientWidth',
+)
+assert.deepEqual(
+  chipKinds(render('measure-padding-none', dockReg.component, dockProps)),
+  ['继续', '发版', 'collapse', 'manage'],
+  'a 166px padding box with no padding keeps the full row',
+)
+dom.rowPaddingLeft = '8px'
+dom.rowPaddingRight = '8px'
+resetFrames()
+render('measure-padding', dockReg.component, dockProps)
+assert.equal(
+  metricsRefOf('measure-padding').current.available,
+  150,
+  'horizontal padding is subtracted from clientWidth',
+)
+assert.deepEqual(
+  chipKinds(render('measure-padding', dockReg.component, dockProps)),
+  ['继续', '发版', 'manage'],
+  'a 166px padding box with 8px side padding fits to 150px and sheds the collapse chip',
+)
+useComputedStyle = false
+resetFrames()
+render('measure-padding-no-style', dockReg.component, dockProps)
+assert.equal(
+  metricsRefOf('measure-padding-no-style').current.available,
+  166,
+  'without getComputedStyle the padding box is the safe fallback',
+)
+useComputedStyle = true
+dom.rowPaddingLeft = 'auto'
+resetFrames()
+render('measure-padding-invalid', dockReg.component, dockProps)
+assert.equal(
+  metricsRefOf('measure-padding-invalid').current.available,
+  166,
+  'unparseable padding falls back to clientWidth',
+)
+dom.rowPaddingLeft = '0px'
+dom.rowPaddingRight = '0px'
+dom.rowWidth = 1000
+dom.childWidths = {}
+resetFrames()
 
 /* ---------------- folded pill must not pollute the per-id cache ---------------- */
 const cacheFoldName = 'cache-fold'
@@ -829,11 +904,47 @@ const placementStored = () => localStorage.getItem('dsh.quick-phrases.placement.
 
 assert.equal(placementStored(), null, 'nothing stored before the first switch')
 assert.ok(byClass(render('dock', dockReg.component, dockProps), 'dqp-chip').length === 4, 'default position is under the composer')
+const defaultDockTree = render('dock-default', dockReg.component, dockProps)
+const defaultDockRow = walk(defaultDockTree).find(
+  (n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-dock'),
+)
+assert.ok(defaultDockRow, 'the default row renders inside the composer dock')
+const defaultDockClasses = String(defaultDockRow.props?.className ?? '').split(/\s+/)
 assert.ok(
-  walk(render('dock-default', dockReg.component, dockProps)).some(
-    (n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-dock-inset'),
-  ),
-  'the below-composer row copies the host dock geometry so it lines up with the card',
+  defaultDockClasses.includes('dqp-dock-fill'),
+  'the below-composer row gets the definite-width fill class',
+)
+assert.ok(
+  !defaultDockClasses.includes('dqp-dock-inset'),
+  'the below-composer row no longer uses the inset geometry',
+)
+const dockStyleNode = walk(defaultDockTree).find((n) => n.type === 'style')
+assert.ok(dockStyleNode, 'the dock row embeds its stylesheet')
+const dockCssText = String(dockStyleNode.children.join(''))
+const fillStart = dockCssText.indexOf('.dqp-dock-fill{')
+assert.ok(fillStart >= 0, 'the dock stylesheet defines .dqp-dock-fill')
+const fillRule = dockCssText.slice(fillStart, dockCssText.indexOf('}', fillStart) + 1)
+assert.ok(fillRule.includes('box-sizing:border-box'), 'the fill class accounts for its own padding')
+assert.ok(
+  fillRule.includes('width:calc(var(--dsh-composer-card-max-width,952px) - var(--dsh-composer-dock-inset,8px) - var(--dsh-composer-dock-inset,8px))'),
+  'the fill class uses a definite card-based width, not a percentage of a fit-content parent',
+)
+assert.ok(fillRule.includes('max-width:100%'), 'the fill row can shrink to the host remaining width')
+assert.ok(
+  fillRule.includes('padding:0 var(--dsh-composer-dock-inset,8px)'),
+  'the fill row keeps the dock inset padding measured by contentWidthOf',
+)
+assert.ok(!fillRule.includes('width:calc(100%'), 'the fill width does not depend on the parent percentage')
+const insetStart = dockCssText.indexOf('.dqp-dock-inset{')
+assert.ok(insetStart >= 0, 'the dock stylesheet still defines .dqp-dock-inset for above-composer rows')
+const insetRule = dockCssText.slice(insetStart, dockCssText.indexOf('}', insetStart) + 1)
+assert.ok(
+  insetRule.includes('width:calc(100% - var(--dsh-composer-side-clearance,16px)'),
+  'the inset row keeps its original relative calc for the card geometry',
+)
+assert.ok(
+  insetRule.includes('padding:0 var(--dsh-composer-dock-inset,8px)'),
+  'the inset row keeps its padding',
 )
 assert.equal(render('top', topReg.component, dockProps), null, 'the above-composer row stays hidden by default')
 assert.equal(render('tool', toolReg.component, dockProps), null, 'the tool-row row stays hidden by default')
@@ -853,9 +964,18 @@ assert.equal(placementStored(), 'input-dock', 'switching position persists it')
 assert.equal(render('dock', dockReg.component, dockProps), null, 'the old row disappears')
 const topTree = render('top', topReg.component, dockProps)
 assert.equal(byClass(topTree, 'dqp-chip').length, 4, 'the new row renders above the composer')
+const topDockRow = walk(topTree).find(
+  (n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-dock'),
+)
+assert.ok(topDockRow, 'the above-composer row renders inside the composer selector')
+const topDockClasses = String(topDockRow.props?.className ?? '').split(/\s+/)
 assert.ok(
-  walk(topTree).some((n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-dock-inset')),
+  topDockClasses.includes('dqp-dock-inset'),
   'the above-composer row copies the host dock geometry so it lines up with the card',
+)
+assert.ok(
+  !topDockClasses.includes('dqp-dock-fill'),
+  'the above-composer row does not use the composer-dock fill class',
 )
 
 placementTree = render('manager', sectionReg.component, { t })
@@ -1784,6 +1904,9 @@ const cssStyleNodes = (tree) => walk(tree).filter((n) => n.type === 'style')
 const style = cssStyleNodes(render('manager-css', sectionReg.component, { t }))[0]
 assert.ok(style, 'the manager embeds its own stylesheet')
 const managerCss = String(style.children.join(''))
+assert.ok(managerCss.includes('.dqp-card{'), 'the manager styles its setting groups with .dqp-card')
+assert.ok(!managerCss.includes('.dqp-group{'), 'the manager stylesheet no longer defines the dock .dqp-group selector')
+assert.ok(!managerCss.includes('.dqp-group-'), 'the manager stylesheet no longer defines .dqp-group-* selectors')
 const mediaStart = managerCss.indexOf('@media (max-width:560px)')
 assert.ok(mediaStart >= 0, 'the manager CSS has a 560px narrow-screen media query')
 // Take the text from @media to the stylesheet end: the narrow block is last.
@@ -1795,6 +1918,7 @@ for (const [fragment, why] of [
   ['.dqp-head{flex-wrap:wrap', 'the wrapping masthead'],
   ['.dqp-desc{overflow-wrap:anywhere}', 'the wrapping description'],
   ['.dqp-groups{grid-template-columns:minmax(0,1fr)', 'the single-column setting groups'],
+  ['.dqp-card{border-radius:8px}', 'the rounded narrow setting cards'],
   ['.dqp-field-head{gap:8px}', 'the label + dropdown single row'],
   ['.dqp-field-hint{line-height:14px}', 'the full explanation on its own line'],
   ['.dqp-select-wrap{flex:0 0 44%', 'the 44%-wide dropdown'],
@@ -1816,6 +1940,7 @@ for (const [fragment, why] of [
   cssHas(fragment, why)
 }
 assert.ok(!/\bdisplay\s*:\s*none\b/.test(narrowCss), 'no element is hidden by the narrow CSS')
+assert.ok(!narrowCss.includes('.dqp-group{'), 'narrow CSS no longer targets the dock .dqp-group class')
 
 // Small-screen render tree: every field keeps label + hint + select, every row
 // keeps its name input, four controls, textarea, preview and character count.
@@ -1824,6 +1949,13 @@ const narrowTree = render('narrow-manager', sectionReg.component, { t })
 const nodes = walk(narrowTree)
 const classesOf = (node) => String(node.props?.className ?? '').split(/\s+/)
 const hasClass = (node, cls) => classesOf(node).includes(cls)
+const legacyManagerGroupClasses = nodes.filter((node) =>
+  classesOf(node).some((cls) => cls === 'dqp-group' || cls.indexOf('dqp-group-') === 0),
+)
+assert.equal(legacyManagerGroupClasses.length, 0, 'the manager tree no longer uses the dock .dqp-group* classes')
+for (const cls of ['dqp-card', 'dqp-card-head', 'dqp-card-title', 'dqp-card-body']) {
+  assert.ok(nodes.some((node) => hasClass(node, cls)), 'the manager tree uses ' + cls)
+}
 
 const optionBlocks = nodes.filter((n) => hasClass(n, 'dqp-field'))
 assert.equal(optionBlocks.length, 11, 'all eleven setting fields render on a narrow screen')

@@ -32,7 +32,7 @@
 import { createRequire } from 'node:module'
 import { join, dirname } from 'node:path'
 import { existsSync } from 'node:fs'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 /**
  * Candidate package.json paths for the Electron *resources* manifest, derived
@@ -99,7 +99,7 @@ function anchors() {
   // symlinked workspace bundle where profile env vars are not exported and
   // the app.asar manifest is not a real directory; the local node_modules
   // symlink then resolves the package. Profile anchors still win above.
-  list.push(new URL('./package.json', import.meta.url).pathname)
+  list.push(fileURLToPath(new URL('./package.json', import.meta.url)))
   const unique = [...new Set(list.filter(Boolean))]
   const existing = unique.filter(path => {
     try { return existsSync(path) } catch { return false }

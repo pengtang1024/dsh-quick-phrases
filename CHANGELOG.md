@@ -1,5 +1,9 @@
 # 变更记录
 
+## 0.14.3
+
+- **修复 Windows 下无法通过插件自身路径加载 schemastery**：Windows 的 DSH Web 里没有可用的 profile 或 Electron 锚点时，`URL.pathname` 返回的是 `/C:/…/package.json`（带前导斜杠），`createRequire` 因此找不到已安装的 `@deepseek-ai/schemastery`，插件从 0.14.0 起在那种环境下无法激活。改用 `fileURLToPath` 取原生路径，并正确解码空格等字符；锚点优先级不变，无 UI 变更。感谢 @DenAbr 的贡献（#19）。
+
 ## 0.14.2
 
 - **默认行改回宿主 dock 自适应宽度，修复手机 / 窄屏 / embedded 与 ContextMeter 场景**：移除 0.14.1 引入的 `.dqp-dock-fill` / `fill` 机制；默认 `conversation.composer.dock` 既不加 inset 也不加 fill，作为宿主 `.VbV8-q_dock` 行（短语行 + ContextMeter 等兄弟项的 fit-content flex 行）的普通 flex 子项，由宿主居中分配宽度；`input-dock` 仍用 `.dqp-dock-inset` 对齐卡片。宽度拟合改用小数内容盒宽度（`getBoundingClientRect().width` 减左右 padding，不可用或为 0 时回退 `clientWidth`），并在按钮组（`joined`）拟合时扣除 `.dqp-group .dqp-chip` 的 `-.5px` 相邻重叠，消除行自身宽度反馈给测量的问题；主会话有 / 无 ContextMeter、embedded 会话变体（百分比 card-max token）都能稳定显示并正确舍弃。

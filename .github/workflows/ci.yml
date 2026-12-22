@@ -1,4 +1,5 @@
-# 冒烟流水线：纯 JS 客户端插件，无构建、无运行时依赖，所以不装依赖，也不配缓存。
+# 冒烟流水线：无构建步骤；客户端无运行时依赖，Host 侧只用 DSH 自带的 schemastery，
+# 所以不装依赖，也不配缓存。
 # test/smoke.mjs 用 import.meta.url 相对定位 client.js，检出到任意目录都能直接跑。
 name: CI
 
@@ -34,4 +35,4 @@ jobs:
         run: node test/smoke.mjs
 
       - name: Validate JSON
-        run: node -e "for (const f of ['package.json','locale/zh.json','locale/en.json']) JSON.parse(require('fs').readFileSync(f,'utf8')); console.log('JSON OK')"
+        run: node -e "const fs=require('fs');const files=['package.json','index.json',...fs.readdirSync('locale').filter(f=>f.endsWith('.json')).map(f=>'locale/'+f)];for(const f of files) JSON.parse(fs.readFileSync(f,'utf8'));console.log('JSON OK', files.length)"

@@ -219,7 +219,7 @@ main ──> hotfix/vX.Y.Z ──PR──> main          （打 SSH 签名 tag�
 - **纯 JS，无构建**：`client.js` 由宿主直接加载，跟随文件现有写法（保守语法、`var` / 函数声明），不要引入 TypeScript、打包器或 npm 运行时依赖。
 - **只通过 slots 贡献 UI**：`conversation.composer.dock`、`conversation.input.dock`、`conversation.input.right`、`settings.section`、`settings.section.icon`。不要往 `document.body` 追加节点，不要读写别的插件的 DOM。
 - **主题 token 必须用**：颜色、圆角、焦点环走宿主的 `--dsw-alias-*`（以及 `--dsw-radius-*`、`--dsw-focus-*`）。不要写死颜色，不要用 `prefers-color-scheme` 判断深浅色——DSH 用 `data-ds-dark-theme` 切换，硬编码会两边都对不上。
-- **不得 require 宿主私有包**：客户端只 `require('react')`（宿主注入），不要 import DSH 内部路径或未公开模块。Host 侧 `index.js` 保持空壳，除非确有需要并先在 issue 里讨论。
+- **不得 require 宿主私有包**：客户端只 `require('react')`（宿主注入），不要 import DSH 内部路径或未公开模块。Host 侧 `index.js` 只做配置校验与只读配置路由，不承载界面逻辑；确有需要先在 issue 里讨论。
 - **文案走 locale 服务**：`ctx.locale.register(NS, DICTS)` + `t(...)`，`zh` / `en` 键一一对应；不要把中文或英文字符串硬编码进组件。
 - **hooks 顺序稳定**：三个位置组件先跑完所有 hook，再判断当前选中的是不是自己；不是就 `return null`，不要提前返回。
 - **存储向后兼容**：改数据结构要升版本键（`…v1` → `…v2`）并写迁移 / 回退，读不出来时用默认值，不要让页面崩掉。

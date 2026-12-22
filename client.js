@@ -35,6 +35,8 @@ window.__ModuleLoader__.load({
     var SECTION_ID = 'quick-phrases'
     var DOCK_ORDER = 5
     var SECTION_ORDER = 26
+    var HINT_TIMEOUT_MS = 3600
+    var CONFIRM_TIMEOUT_MS = 4000
 
     /**
      * Where the phrase row lives. Each value is one composer slot; the manager
@@ -154,9 +156,7 @@ window.__ModuleLoader__.load({
         'dock.manage': '管理',
         'dock.openFailed': '请在「设置 — 快捷短语」中管理',
         'dock.tooltip': '写入输入框',
-        'dock.collapse': '收起',
         'dock.collapseHint': '收起这一排短语，只留一个小胶囊',
-        'dock.expand': '快捷短语',
         'dock.expandHint': '展开快捷短语',
         'manager.add': '新增短语',
         'manager.phrases': '短语',
@@ -250,9 +250,9 @@ window.__ModuleLoader__.load({
         'manager.iconNone': '不显示图标',
         'manager.iconHint': '图标只影响按钮外观：内置图标随主题变色，也可以粘一个 emoji 进去。选了图标后，按钮上只显示图标，完整内容仍可在悬停提示里看到。',
         'manager.iconEmojiPlaceholder': '粘贴一个 emoji',
-        'manager.newPhrase': '新短语',
         'manager.empty': '列表是空的，先新增一条短语。',
         'manager.savedHint': '改动会自动保存并立即生效，无需重启。',
+        'manager.saveFailed': '保存失败：浏览器存储不可用或已满，本次改动没有生效。',
         'manager.tip': '拖动手柄或 ↑↓ 都能调整顺序，改动会自动保存。',
         'default.continue.label': '继续',
         'default.continue.text': '继续',
@@ -271,9 +271,7 @@ window.__ModuleLoader__.load({
         'dock.manage': 'Manage',
         'dock.openFailed': 'Manage them in Settings — Quick phrases',
         'dock.tooltip': 'Insert into the composer',
-        'dock.collapse': 'Hide',
         'dock.collapseHint': 'Fold the row into a small pill',
-        'dock.expand': 'Quick phrases',
         'dock.expandHint': 'Show the quick phrases',
         'manager.add': 'Add phrase',
         'manager.phrases': 'Phrases',
@@ -367,9 +365,9 @@ window.__ModuleLoader__.load({
         'manager.iconNone': 'No icon',
         'manager.iconHint': 'The icon only changes how the chip looks: built-in icons follow the theme, and a pasted emoji works too. With an icon the chip shows just the icon — the full text stays in the tooltip.',
         'manager.iconEmojiPlaceholder': 'Paste one emoji',
-        'manager.newPhrase': 'New phrase',
         'manager.empty': 'The list is empty. Add one phrase to start.',
         'manager.savedHint': 'Changes save automatically and apply immediately.',
+        'manager.saveFailed': 'Could not save: browser storage is unavailable or full, so this change was not applied.',
         'manager.tip': 'Drag the handle or use ↑↓ to reorder; edits are saved automatically.',
         'default.continue.label': 'Continue',
         'default.continue.text': 'Continue',
@@ -388,9 +386,7 @@ window.__ModuleLoader__.load({
         'dock.manage': 'Gestionar',
         'dock.openFailed': 'Gestiona las frases en Ajustes → Frases rápidas',
         'dock.tooltip': 'Insertar en el campo de texto',
-        'dock.collapse': 'Ocultar',
         'dock.collapseHint': 'Plegar la fila en una pequeña píldora',
-        'dock.expand': 'Frases rápidas',
         'dock.expandHint': 'Mostrar las frases rápidas',
         'manager.add': 'Añadir frase',
         'manager.phrases': 'Frases',
@@ -484,9 +480,9 @@ window.__ModuleLoader__.load({
         'manager.iconNone': 'Sin icono',
         'manager.iconHint': 'El icono solo cambia el aspecto del botón: los iconos integrados siguen el tema y también puedes pegar un emoji. Con icono, el botón muestra solo el icono; el texto completo sigue en la información emergente.',
         'manager.iconEmojiPlaceholder': 'Pega un emoji',
-        'manager.newPhrase': 'Nueva frase',
         'manager.empty': 'La lista está vacía. Añade una frase para empezar.',
         'manager.savedHint': 'Los cambios se guardan automáticamente y se aplican al instante.',
+        'manager.saveFailed': 'No se pudo guardar: el almacenamiento del navegador no está disponible o está lleno; el cambio no se aplicó.',
         'manager.tip': 'Arrastra el control o usa ↑↓ para reordenar; los cambios se guardan automáticamente.',
         'default.continue.label': 'Continuar',
         'default.continue.text': 'Continuar',
@@ -505,9 +501,7 @@ window.__ModuleLoader__.load({
         'dock.manage': 'Gérer',
         'dock.openFailed': 'Gérez-les dans Paramètres → Phrases rapides',
         'dock.tooltip': 'Insérer dans le champ de saisie',
-        'dock.collapse': 'Replier',
         'dock.collapseHint': 'Replier la rangée en une petite pastille',
-        'dock.expand': 'Phrases rapides',
         'dock.expandHint': 'Afficher les phrases rapides',
         'manager.add': 'Ajouter une phrase',
         'manager.phrases': 'Phrases',
@@ -601,9 +595,9 @@ window.__ModuleLoader__.load({
         'manager.iconNone': 'Aucune icône',
         'manager.iconHint': 'L’icône ne change que l’apparence du bouton : les icônes intégrées suivent le thème et un emoji collé fonctionne aussi. Avec une icône, le bouton n’affiche que l’icône ; le texte complet reste dans l’infobulle.',
         'manager.iconEmojiPlaceholder': 'Coller un emoji',
-        'manager.newPhrase': 'Nouvelle phrase',
         'manager.empty': 'La liste est vide. Ajoutez une phrase pour commencer.',
         'manager.savedHint': 'Les modifications sont enregistrées et appliquées immédiatement.',
+        'manager.saveFailed': 'Échec de l’enregistrement : le stockage du navigateur est indisponible ou plein ; la modification n’a pas été appliquée.',
         'manager.tip': 'Glissez la poignée ou utilisez ↑↓ pour réorganiser ; les modifications sont enregistrées automatiquement.',
         'default.continue.label': 'Continuer',
         'default.continue.text': 'Continuer',
@@ -622,9 +616,7 @@ window.__ModuleLoader__.load({
         'dock.manage': 'Verwalten',
         'dock.openFailed': 'In Einstellungen → Schnellphrasen verwalten',
         'dock.tooltip': 'In das Eingabefeld einfügen',
-        'dock.collapse': 'Einklappen',
         'dock.collapseHint': 'Die Reihe zu einer kleinen Pille einklappen',
-        'dock.expand': 'Schnellphrasen',
         'dock.expandHint': 'Schnellphrasen einblenden',
         'manager.add': 'Phrase hinzufügen',
         'manager.phrases': 'Phrasen',
@@ -718,9 +710,9 @@ window.__ModuleLoader__.load({
         'manager.iconNone': 'Kein Symbol',
         'manager.iconHint': 'Das Symbol ändert nur das Aussehen: Eingebaute Symbole folgen dem Theme, ein eingefügtes Emoji funktioniert ebenfalls. Mit Symbol zeigt die Schaltfläche nur das Symbol – der volle Text bleibt im Tooltip.',
         'manager.iconEmojiPlaceholder': 'Emoji einfügen',
-        'manager.newPhrase': 'Neue Phrase',
         'manager.empty': 'Die Liste ist leer. Fügen Sie eine Phrase hinzu.',
         'manager.savedHint': 'Änderungen werden automatisch gespeichert und sofort übernommen.',
+        'manager.saveFailed': 'Speichern fehlgeschlagen: Browser-Speicher nicht verfügbar oder voll; die Änderung wurde nicht übernommen.',
         'manager.tip': 'Ziehen Sie den Griff oder nutzen Sie ↑↓ zum Sortieren; Änderungen werden automatisch gespeichert.',
         'default.continue.label': 'Weiter',
         'default.continue.text': 'Weiter',
@@ -739,9 +731,7 @@ window.__ModuleLoader__.load({
         'dock.manage': 'Управление',
         'dock.openFailed': 'Управляйте фразами в «Настройки → Быстрые фразы»',
         'dock.tooltip': 'Вставить в поле ввода',
-        'dock.collapse': 'Свернуть',
         'dock.collapseHint': 'Свернуть ряд в небольшую пилюлю',
-        'dock.expand': 'Быстрые фразы',
         'dock.expandHint': 'Показать быстрые фразы',
         'manager.add': 'Добавить фразу',
         'manager.phrases': 'Фразы',
@@ -835,9 +825,9 @@ window.__ModuleLoader__.load({
         'manager.iconNone': 'Без значка',
         'manager.iconHint': 'Значок влияет только на внешний вид: встроенные значки следуют теме, а вставленный эмодзи тоже работает. Со значком кнопка показывает только его — полный текст остаётся в подсказке.',
         'manager.iconEmojiPlaceholder': 'Вставьте один эмодзи',
-        'manager.newPhrase': 'Новая фраза',
         'manager.empty': 'Список пуст. Добавьте фразу, чтобы начать.',
         'manager.savedHint': 'Изменения сохраняются автоматически и применяются сразу.',
+        'manager.saveFailed': 'Не удалось сохранить: хранилище браузера недоступно или переполнено; изменение не применено.',
         'manager.tip': 'Перетащите маркер или используйте ↑↓ для изменения порядка; изменения сохраняются автоматически.',
         'default.continue.label': 'Продолжить',
         'default.continue.text': 'Продолжить',
@@ -856,9 +846,7 @@ window.__ModuleLoader__.load({
         'dock.manage': 'Gerenciar',
         'dock.openFailed': 'Gerencie em Configurações → Frases rápidas',
         'dock.tooltip': 'Inserir no campo de texto',
-        'dock.collapse': 'Recolher',
         'dock.collapseHint': 'Recolher a linha em uma pequena pílula',
-        'dock.expand': 'Frases rápidas',
         'dock.expandHint': 'Mostrar as frases rápidas',
         'manager.add': 'Adicionar frase',
         'manager.phrases': 'Frases',
@@ -952,9 +940,9 @@ window.__ModuleLoader__.load({
         'manager.iconNone': 'Sem ícone',
         'manager.iconHint': 'O ícone só muda a aparência do botão: os ícones integrados seguem o tema e um emoji colado também funciona. Com ícone, o botão mostra apenas o ícone; o texto completo continua na dica.',
         'manager.iconEmojiPlaceholder': 'Cole um emoji',
-        'manager.newPhrase': 'Nova frase',
         'manager.empty': 'A lista está vazia. Adicione uma frase para começar.',
         'manager.savedHint': 'As alterações são salvas automaticamente e entram em vigor na hora.',
+        'manager.saveFailed': 'Não foi possível salvar: o armazenamento do navegador está indisponível ou cheio; a alteração não foi aplicada.',
         'manager.tip': 'Arraste a alça ou use ↑↓ para reordenar; as alterações são salvas automaticamente.',
         'default.continue.label': 'Continuar',
         'default.continue.text': 'Continuar',
@@ -982,6 +970,9 @@ window.__ModuleLoader__.load({
     var placement = null
     var clickMode = null
     var listeners = new Set()
+    // Set by readStorage() when the stored JSON could not be parsed, so a
+    // corrupt value is not mistaken for "no data" and overwritten.
+    var storageReadFailed = false
 
     function uniqueId() {
       return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
@@ -991,7 +982,11 @@ window.__ModuleLoader__.load({
       if (item === null || typeof item !== 'object') return null
       var label = typeof item.label === 'string' ? item.label : ''
       var text = typeof item.text === 'string' ? item.text : ''
-      if (label === '' && text === '') return null
+      var icon = typeof item.icon === 'string' ? item.icon : ''
+      // An entry with no caption, no sent text and no icon carries no user
+      // data; keep it out so a focus/storage refresh does not resurrect junk.
+      // A row with an icon survives even while it is still empty.
+      if (label === '' && text === '' && icon === '') return null
       var fallbackId = (typeof idPrefix === 'string' ? idPrefix : '') + 'p' + index
       var id = typeof item.id === 'string' && item.id !== '' ? item.id : fallbackId
       // `icon` is a built-in icon name or one emoji/pictograph; old records
@@ -1000,25 +995,32 @@ window.__ModuleLoader__.load({
         id: id,
         label: label,
         text: text,
-        icon: typeof item.icon === 'string' ? item.icon : '',
+        icon: icon,
         hidden: item.hidden === true,
       }
     }
 
     function readStorage() {
+      storageReadFailed = false
       try {
         var raw = window.localStorage.getItem(STORAGE_KEY)
         if (raw === null) return null
         var parsed = JSON.parse(raw)
         if (!Array.isArray(parsed)) return null
         var out = []
+        var seen = new Set()
         parsed.forEach(function (item, index) {
           var next = normalize(item, index)
-          if (next !== null) out.push(next)
+          // One id per row: duplicates would collide as React keys and make
+          // row-scoped actions (delete confirm, icon picker) hit two rows.
+          if (next === null || seen.has(next.id)) return
+          seen.add(next.id)
+          out.push(next)
         })
         return out
       } catch (error) {
         console.warn('[quick-phrases] could not read stored phrases', error)
+        storageReadFailed = true
         return null
       }
     }
@@ -1080,8 +1082,13 @@ window.__ModuleLoader__.load({
     function ensureSeeded(t) {
       if (state !== null) return state
       var stored = readStorage()
+      if (stored === null && storageReadFailed) {
+        // Unreadable stored value: render the built-in list from memory and
+        // leave the raw value untouched so it can still be recovered by hand.
+        state = seededPhrases(t)
+        return state
+      }
       state = stored === null ? seededPhrases(t) : stored
-      if (stored === null) writeStoredPhrases(state)
       return state
     }
 
@@ -1142,10 +1149,10 @@ window.__ModuleLoader__.load({
     }
 
     function updatePhrase(index, patch) {
-      if (state === null) return
+      if (state === null) return false
       var next = updatedPhraseList(state, index, patch)
-      if (next === null) return
-      replacePhrases(next)
+      if (next === null) return false
+      return replacePhrases(next)
     }
 
     function insertPhrase() {
@@ -1221,6 +1228,9 @@ window.__ModuleLoader__.load({
         if (typeof document !== 'undefined' && document !== null && typeof document.addEventListener === 'function') {
           document.addEventListener('visibilitychange', onVisibility)
         }
+        // Persist the seeded defaults from the effect, never during render;
+        // an unreadable stored value still exists, so it is left untouched.
+        if (state !== null && !hasStored(STORAGE_KEY)) writeStoredPhrases(state)
         refresh()
         return function () {
           unsubscribe()
@@ -1247,39 +1257,45 @@ window.__ModuleLoader__.load({
     var projectRegistrations = []
     var projectListeners = new Set()
     var activeProjectCache = null
+    // Set by readProjectsStorage() on a parse failure, so a corrupt map is
+    // neither discarded from memory nor overwritten by the next edit.
+    var projectsReadFailed = false
 
     function readProjectsStorage() {
+      projectsReadFailed = false
       try {
         var raw = window.localStorage.getItem(PROJECTS_KEY)
         if (raw === null) return {}
         var parsed = JSON.parse(raw)
         if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
-        var out = {}
+        // Null-prototype map: a project path named "__proto__" must stay an
+        // ordinary key instead of hitting the Object prototype setter.
+        var out = Object.create(null)
+        var seenByKey = Object.create(null)
         Object.keys(parsed).forEach(function (rawKey) {
           if (!Array.isArray(parsed[rawKey])) return
           var key = normalizeProjectPath(rawKey)
           if (key === '') return
           var list = []
           parsed[rawKey].forEach(function (item, index) {
+            // Fallback ids are namespaced so they never collide with the
+            // global list's ids.
             var next = normalize(item, index, 'project:')
             if (next !== null) list.push(next)
           })
           if (list.length === 0) return
           if (!Array.isArray(out[key])) out[key] = []
+          if (seenByKey[key] === undefined) seenByKey[key] = new Set()
           for (var i = 0; i < list.length; i += 1) {
-            var duplicate = false
-            for (var j = 0; j < out[key].length; j += 1) {
-              if (out[key][j].id === list[i].id) {
-                duplicate = true
-                break
-              }
-            }
-            if (!duplicate) out[key].push(list[i])
+            if (seenByKey[key].has(list[i].id)) continue
+            seenByKey[key].add(list[i].id)
+            out[key].push(list[i])
           }
         })
         return out
       } catch (error) {
         console.warn('[quick-phrases] could not read stored project phrases', error)
+        projectsReadFailed = true
         return {}
       }
     }
@@ -1301,7 +1317,7 @@ window.__ModuleLoader__.load({
       var projects = readProjectsStorage()
       if (projectState === null) {
         projectState = projects
-      } else if (!sameProjectMap(projectState, projects)) {
+      } else if (!projectsReadFailed && !sameProjectMap(projectState, projects)) {
         projectState = projects
         projectsChanged = true
       }
@@ -1335,8 +1351,14 @@ window.__ModuleLoader__.load({
 
     function replaceProjectPhrases(key, next) {
       if (typeof key !== 'string' || key === '') return false
+      if (projectsReadFailed) {
+        // Writing now would rebuild the map from an empty fallback and wipe
+        // every other project's phrases; keep the corrupt value for recovery.
+        console.warn('[quick-phrases] stored project phrases are unreadable; refusing to overwrite them')
+        return false
+      }
       var all = ensureProjects()
-      var out = {}
+      var out = Object.create(null)
       Object.keys(all).forEach(function (name) {
         if (Array.isArray(all[name]) && all[name].length > 0) out[name] = all[name]
       })
@@ -1349,10 +1371,10 @@ window.__ModuleLoader__.load({
     }
 
     function updateProjectPhrase(key, index, patch) {
-      if (typeof key !== 'string' || key === '') return
+      if (typeof key !== 'string' || key === '') return false
       var next = updatedPhraseList(projectPhrases(key), index, patch)
-      if (next === null) return
-      replaceProjectPhrases(key, next)
+      if (next === null) return false
+      return replaceProjectPhrases(key, next)
     }
 
     function insertProjectPhrase(key) {
@@ -1427,7 +1449,7 @@ window.__ModuleLoader__.load({
             document.removeEventListener('visibilitychange', onVisibility)
           }
         }
-      }, [])
+      }, [projectKey])
       return projectPhrases(projectKey)
     }
 
@@ -1592,12 +1614,13 @@ window.__ModuleLoader__.load({
 
     function setPlacement(next) {
       if (!isPlacement(next) || next === ensurePlacement()) return
-      placement = next
       try {
         window.localStorage.setItem(PLACEMENT_KEY, next)
       } catch (error) {
         console.warn('[quick-phrases] could not persist the placement', error)
+        return
       }
+      placement = next
       emit()
     }
 
@@ -1666,12 +1689,13 @@ window.__ModuleLoader__.load({
 
     function setClickMode(next) {
       if (!isClickMode(next) || next === ensureClickMode()) return
-      clickMode = next
       try {
         window.localStorage.setItem(CLICK_KEY, next)
       } catch (error) {
         console.warn('[quick-phrases] could not persist the click mode', error)
+        return
       }
+      clickMode = next
       emit()
     }
 
@@ -1749,12 +1773,13 @@ window.__ModuleLoader__.load({
 
       function set(next) {
         if (!isValue(next) || next === ensure()) return
-        current = next
         try {
           window.localStorage.setItem(key, next)
         } catch (error) {
           console.warn('[quick-phrases] could not persist the ' + label, error)
+          return
         }
+        current = next
         emit()
       }
 
@@ -1933,7 +1958,10 @@ window.__ModuleLoader__.load({
       try {
         return window.localStorage.getItem(key) !== null
       } catch (error) {
-        return true
+        // Unreadable storage: treat the key as absent so Host defaults still
+        // seed into memory (seeding never writes storage itself).
+        console.warn('[quick-phrases] could not inspect stored settings', error)
+        return false
       }
     }
 
@@ -2257,7 +2285,6 @@ window.__ModuleLoader__.load({
       '.dqp-chip:active{background:var(--dsw-alias-interactive-bg-hover-solid,rgba(255,255,255,.12))}' +
       '.dqp-chip:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-brand-primary,#4c6fff));outline-offset:2px}' +
       '.dqp-chip-manage{color:var(--dsw-alias-label-tertiary,#9a9a9a);border-style:dashed;background:transparent}' +
-      '.dqp-chip-manage-icon{padding:0;width:24px}' +
       '.dqp-chip-manage svg{display:block}' +
       '.dqp-chip-collapse{color:var(--dsw-alias-label-caption,#7d7d7d);border-style:dashed;background:transparent}' +
       '.dqp-chip-collapse:hover{color:var(--dsw-alias-label-secondary,#b9b9b9)}' +
@@ -2269,7 +2296,7 @@ window.__ModuleLoader__.load({
       'border-color:var(--dsw-alias-border-l3,#5a5a5a)}' +
       '.dqp-chip-icon svg{display:block;flex:0 0 auto}' +
       '.dqp-chip-icon:active svg{transform:scale(.9)}' +
-      '.dqp-dock-tool .dqp-chip-icon,.dqp-dock-tool .dqp-chip-manage-icon{width:22px;height:22px}' +
+      '.dqp-dock-tool .dqp-chip-icon{width:22px;height:22px}' +
       '.dqp-chip-icon svg,.dqp-dock-tool .dqp-chip-icon svg{transition:transform .12s ease}' +
       // Segmented (button-group) row: one contiguous control. The group is a
       // single flex child so the row keeps exactly one gap before the trailing
@@ -2302,9 +2329,9 @@ window.__ModuleLoader__.load({
       '.dqp-density-comfortable .dqp-chip{height:28px;max-width:240px;padding:0 12px;font-size:12px}' +
       '.dqp-density-comfortable.dqp-dock-tool .dqp-chip{height:24px;max-width:160px;padding:0 10px}' +
       '.dqp-density-compact .dqp-chip-icon{width:22px}' +
-      '.dqp-density-compact.dqp-dock-tool .dqp-chip-icon,.dqp-density-compact.dqp-dock-tool .dqp-chip-manage-icon{width:20px;height:20px}' +
+      '.dqp-density-compact.dqp-dock-tool .dqp-chip-icon{width:20px;height:20px}' +
       '.dqp-density-comfortable .dqp-chip-icon{width:26px}' +
-      '.dqp-density-comfortable.dqp-dock-tool .dqp-chip-icon,.dqp-density-comfortable.dqp-dock-tool .dqp-chip-manage-icon{width:24px;height:24px}' +
+      '.dqp-density-comfortable.dqp-dock-tool .dqp-chip-icon{width:24px;height:24px}' +
       '.dqp-density-compact .dqp-group .dqp-seg-icon{width:22px}' +
       '.dqp-density-compact.dqp-dock-tool .dqp-group .dqp-seg-icon{width:20px}' +
       '.dqp-density-comfortable .dqp-group .dqp-seg-icon{width:26px}' +
@@ -2652,7 +2679,10 @@ window.__ModuleLoader__.load({
     function phraseCaption(phrase) {
       if (phrase.label !== '') return phrase.label
       var firstLine = phrase.text.split('\n')[0]
-      return firstLine.length > 24 ? firstLine.slice(0, 24) + '…' : firstLine
+      // Count code points, not UTF-16 units: slicing a surrogate pair would
+      // render a replacement character.
+      var chars = Array.from(firstLine)
+      return chars.length > 24 ? chars.slice(0, 24).join('') + '…' : firstLine
     }
 
     /** Inline 24px-grid glyphs — hairline strokes, square caps, no font dependency. */
@@ -2874,6 +2904,7 @@ window.__ModuleLoader__.load({
         var widthTickState = React.useState(0)
         var bumpWidth = widthTickState[1]
         var rowRef = React.useRef(null)
+        var measureRef = React.useRef(null)
         var metricsRef = React.useRef({ available: null, phrases: {}, signature: null })
         var hasDraft = draft.trim() !== '' || attachments > 0
         var folded = collapsed || (autoHide === 'fold' && hasDraft && !peeked)
@@ -3011,8 +3042,18 @@ window.__ModuleLoader__.load({
             }
           }
           measure()
+          measureRef.current = measure
+        })
+
+        // The observer and the bounded first-paint chain only need rebuilding
+        // when the row's shape or visibility changes; the synchronous measure
+        // above still runs after every render.
+        React.useEffect(function () {
           var node = rowRef.current
           if (node === null || node === undefined) return undefined
+          function measureNow() {
+            if (measureRef.current !== null) measureRef.current()
+          }
 
           var disposed = false
           var deferredId = null
@@ -3020,7 +3061,7 @@ window.__ModuleLoader__.load({
           function later() {
             if (disposed) return
             deferredId = null
-            measure()
+            measureNow()
             scheduleDeferred()
           }
           function scheduleDeferred() {
@@ -3041,7 +3082,7 @@ window.__ModuleLoader__.load({
 
           var observer = null
           if (typeof window.ResizeObserver === 'function') {
-            observer = new window.ResizeObserver(measure)
+            observer = new window.ResizeObserver(measureNow)
             observer.observe(node)
           }
           return function () {
@@ -3052,7 +3093,7 @@ window.__ModuleLoader__.load({
             }
             if (observer !== null) observer.disconnect()
           }
-        })
+        }, [current, hidden, folded, groupMode])
 
         if (current !== spec.value) return null
 
@@ -3091,7 +3132,12 @@ window.__ModuleLoader__.load({
               }
               return
             }
-            if (!insertIntoCaret(phrase)) inputActions.setDraft(phrase.text)
+            // Fall back to setDraft only when there is nothing to lose: a
+            // failed caret insertion must never replace what the user wrote.
+            if (!insertIntoCaret(phrase)) {
+              if (draft === '' && attachments === 0) inputActions.setDraft(phrase.text)
+              else console.warn('[quick-phrases] caret insertion unavailable; keeping the existing draft')
+            }
           } catch (error) {
             console.warn('[quick-phrases] could not use the phrase', error)
           }
@@ -3108,7 +3154,7 @@ window.__ModuleLoader__.load({
           if (!opened) {
             setShowHint(true)
             if (hintTimer.current !== null) window.clearTimeout(hintTimer.current)
-            hintTimer.current = window.setTimeout(function () { setShowHint(false) }, 3600)
+            hintTimer.current = window.setTimeout(function () { setShowHint(false) }, HINT_TIMEOUT_MS)
           }
         }
 
@@ -3190,7 +3236,6 @@ window.__ModuleLoader__.load({
             }, dockIcon('expand')),
           ))
         } else {
-          var lastSegment = visibleEntries.length - 1
           var segments = visibleEntries.map(function (entry, index) {
             var phrase = entry.phrase
             var mark = phraseMark(phrase)
@@ -3209,8 +3254,6 @@ window.__ModuleLoader__.load({
             if (groupMode) {
               segmentClass += ' dqp-seg'
               if (showMark && !showLabel) segmentClass += ' dqp-seg-icon'
-              if (index === 0) segmentClass += ' dqp-seg-first'
-              if (index === lastSegment) segmentClass += ' dqp-seg-last'
             }
             var content = []
             if (showMark) content.push(h('span', { key: 'mark', className: 'dqp-chip-mark' }, mark))
@@ -3242,6 +3285,9 @@ window.__ModuleLoader__.load({
           var manageNode = plan.manage && manageEntry !== 'hidden' ? h('button', {
             key: 'manage',
             type: 'button',
+            // `dqp-chip-manage-icon` is a legacy marker kept for the smoke
+            // test (and any user CSS); the gear look itself comes from
+            // `dqp-chip-icon`, so the two manage modes render identically.
             className: 'dqp-chip dqp-chip-manage dqp-chip-icon' + (manageEntry === 'text' ? ' dqp-chip-manage-icon' : ''),
             title: t('dock.manage'),
             'aria-label': t('dock.manage'),
@@ -3324,6 +3370,9 @@ window.__ModuleLoader__.load({
       var maxCountNow = useMaxCount()
       var overflowNow = useOverflowMode()
       var collapseEntryNow = useCollapseEntry()
+      var saveErrorState = React.useState(false)
+      var saveError = saveErrorState[0]
+      var setSaveError = saveErrorState[1]
 
       var resetState = React.useState(null)
       var pendingAction = resetState[0]
@@ -3357,9 +3406,16 @@ window.__ModuleLoader__.load({
       // A pending delete forgets itself so a stray click cannot remove a phrase later.
       React.useEffect(function () {
         if (pendingDelete === null) return undefined
-        var timer = window.setTimeout(function () { setPendingDelete(null) }, 4000)
+        var timer = window.setTimeout(function () { setPendingDelete(null) }, CONFIRM_TIMEOUT_MS)
         return function () { window.clearTimeout(timer) }
       }, [pendingDelete])
+
+      // The other two-step confirmations expire the same way.
+      React.useEffect(function () {
+        if (pendingAction === null) return undefined
+        var timer = window.setTimeout(function () { setPendingAction(null) }, CONFIRM_TIMEOUT_MS)
+        return function () { window.clearTimeout(timer) }
+      }, [pendingAction])
 
       React.useEffect(function () {
         if (focusId !== null) setFocusId(null)
@@ -3377,8 +3433,13 @@ window.__ModuleLoader__.load({
       }, [scope, projectAvailable, projectKey])
 
       function updateCurrentPhrase(index, patch) {
-        if (effectiveScope === 'project') updateProjectPhrase(projectKey, index, patch)
-        else updatePhrase(index, patch)
+        var ok = effectiveScope === 'project'
+          ? updateProjectPhrase(projectKey, index, patch)
+          : updatePhrase(index, patch)
+        // A blocked write rolls the controlled input back silently otherwise.
+        if (!ok) setSaveError(true)
+        else if (saveError) setSaveError(false)
+        return ok
       }
 
       function insertCurrentPhrase() {
@@ -3511,7 +3572,11 @@ window.__ModuleLoader__.load({
               if (event && event.dataTransfer) {
                 event.dataTransfer.effectAllowed = 'move'
                 // Firefox only starts a drag when the payload is set.
-                try { event.dataTransfer.setData('text/plain', phrase.id) } catch (error) { /* ignore */ }
+                try {
+                  event.dataTransfer.setData('text/plain', phrase.id)
+                } catch (error) {
+                  console.warn('[quick-phrases] could not set the drag payload', error)
+                }
               }
             },
             onDragEnd: endDrag,
@@ -3636,7 +3701,7 @@ window.__ModuleLoader__.load({
                     h('input', {
                       type: 'text',
                       className: 'dqp-input dqp-icon-emoji',
-                      defaultValue: emojiValue,
+                      value: emojiValue,
                       placeholder: t('manager.iconEmojiPlaceholder'),
                       'aria-label': t('manager.iconEmojiPlaceholder'),
                       spellCheck: false,
@@ -3904,6 +3969,9 @@ window.__ModuleLoader__.load({
               : h('div', { className: 'dqp-list' },
                   h('div', { className: 'dqp-empty' }, t('manager.empty')),
                 ),
+            saveError
+              ? h('p', { className: 'dqp-field-hint dqp-field-hint-warn', role: 'alert' }, t('manager.saveFailed'))
+              : null,
           ),
           h('p', { className: 'dqp-foot' }, t('manager.savedHint') + ' ' + t('manager.tip')),
           h('p', { className: 'dqp-star' }, t('manager.starHint'),

@@ -220,7 +220,7 @@ export const CONFIG_PATH = '/plugins/dsh-quick-phrases/config'
  */
 export function apply(ctx, config) {
   if (!ctx || typeof ctx.inject !== 'function') return
-  var row = config !== null && typeof config === 'object' ? config : {}
+  const row = config !== null && typeof config === 'object' ? config : {}
   ctx.inject(['webServer'], (webCtx) => {
     webCtx.effect(() => {
       const dispose = webCtx.webServer.register({
@@ -229,6 +229,7 @@ export function apply(ctx, config) {
         handler: (req, res) => {
           if (req.method !== 'GET') {
             res.statusCode = 405
+            res.setHeader('allow', 'GET')
             res.end()
             return
           }

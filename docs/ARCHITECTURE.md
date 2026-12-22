@@ -28,7 +28,7 @@ DSH 插件以 **bundle** 形式交付：一个 npm 包加一行 Cordis patch。�
 
 | 文件 | 作用 |
 | --- | --- |
-| `index.js` | `export function apply() {}` —— Host 侧不注册任何东西 |
+| `index.js` | Host 侧入口：`Config` schema + `/plugins/dsh-quick-phrases/config` 只读配置路由 |
 | `cordis.patch.yml` | 把 `dsh-quick-phrases` 插入 bundle 列表 |
 | `client.js` | 客户端插件：`window.__ModuleLoader__.load({ id, factory })` |
 | `locale/{zh,en,es,fr,de,ru,pt}.json` | 插件管理器详情页的标题 / 描述 / 详情文档路径 |
@@ -47,7 +47,7 @@ DSH 插件以 **bundle** 形式交付：一个 npm 包加一行 Cordis patch。�
 return {
   inject: ['slots', 'locale'],
   apply(ctx) {
-    ctx.effect(() => ctx.locale.register(NS, DICTS))   // 中英文字典，返回清理函数
+    ctx.effect(() => ctx.locale.register(NS, DICTS))   // 七语言字典，返回清理函数
     ctx.slots.inject('conversation.composer.dock', () => ctx.slots.register({...}, Component))
     ...
   },
@@ -223,7 +223,7 @@ margin: 0 auto;
 
 - 插件只依赖 `slots` / `locale` 两个宿主服务，以及会话组件自带的标准 props；宿主升级时优先检查这两个契约。
 - 存储结构一旦变更要升版本键（`…v1` → `…v2`）并写迁移，别原地改字段含义。
-- 组件文案必须走字典（`DICTS.zh` / `DICTS.en`），中文英文键要一一对称；测试会读到 `t` 座位缺失的情况。
+- 组件文案必须走字典（`DICTS` 的七种语言），各语言键要一一对称；测试会读到 `t` 座位缺失的情况。
 
 ## 相关
 

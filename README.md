@@ -35,13 +35,13 @@
 - **自适应窄屏**：按真实可用宽度依次舍弃「收起 → 管理 → 末尾短语」，极窄只保留第一条；也可改为换行或横向滚动（按钮组形态下「换行」按横向滚动处理）。
 - **按钮可定制**：每条短语可配内置图标或 emoji；按钮密度、仅文字 / 图标优先 / 图标+文字、最多显示条数均可调。
 - **十一项设置**：位置、形态、边框、密度、内容、容量等，选中即生效，无需重启；支持 Host Config 作为初始值。
-- **零依赖**：纯前端一个 `client.js`，不访问外部网络、不读写文件、不引入 npm 包，数据只存在本机 `localStorage`。
+- **客户端零依赖**：纯前端一个 `client.js`，不访问外部网络、不读写文件、不引入 npm 包，数据只存在本机 `localStorage`（Host 侧只用 DSH 自带的 schemastery 校验配置）。
 
 细节见 [显示参考](docs/DISPLAY.md) 与 [配置参考](docs/CONFIGURATION.md)。
 
 ## 安装
 
-前置：DSH 桌面端或 Web 端，支持版本 `^0.2.2-rc.3 || ^0.3.0-rc.1`（0.2.2-rc.3–0.2.x 及 0.3.0-rc.1–0.3.x）——与包内 `engines.dsh` 及市场索引 `versions[].engines.dsh` 一致。分类为**界面增强（UI Enhancements）**。插件没有运行时依赖，也没有构建步骤。
+前置：DSH 桌面端或 Web 端，支持版本 `^0.2.2-rc.3 || ^0.3.0-rc.1`（0.2.2-rc.3–0.2.x 及 0.3.0-rc.1–0.3.x）——与包内 `engines.dsh` 及市场索引 `versions[].engines.dsh` 一致。分类为**界面增强（UI Enhancements）**。客户端没有构建步骤；Host 侧只依赖 DSH 自带的 `@deepseek-ai/schemastery`（已在 `dependencies` 声明）。
 
 **方式 A（npm，推荐）**
 
@@ -94,7 +94,7 @@ Plugins → Add plugin → 选择本仓库目录；或让 DSH 里的 agent 执�
 
 短语与设置全部存在本机浏览器 `localStorage`（按 DSH Web 端站点隔离），换机器或清空站点数据会丢失。15 个存储键及其取值见 [配置参考 · 存储键](docs/CONFIGURATION.md#存储键)：全局短语沿用 `dsh.quick-phrases.v1`，项目短语按当前项目路径另存 `dsh.quick-phrases.projects.v1`（只保留非空项目数组）。
 
-插件没有网络请求、没有 `eval`、不读写文件，也不向 Host 注册任何服务；唯一外部读取是从 Host 取一次本地配置作为初始值。短语是纯文本，不解析变量、不执行命令。
+客户端没有网络请求、没有 `eval`、不读写文件；Host 侧只注册一个只读配置路由（`/plugins/dsh-quick-phrases/config`），客户端启动时读一次作为初始值。短语是纯文本，不解析变量、不执行命令。
 
 ## 开发
 
@@ -111,7 +111,7 @@ node test/preview.mjs --shot      # 再用无头 Chromium 截图
 
 ```text
 client.js             客户端插件全部逻辑（ModuleLoader 工厂 + 三个插槽组件）
-index.js              Host 侧空壳（export function apply() {}）
+index.js              Host 侧：Config schema + 只读配置路由（apply）
 cordis.patch.yml      bundle 插入行
 locale/*.json         插件管理器里的标题/描述/详情（七种语言）
 docs/DETAIL*.md       使用说明（插件详情页展示，七语言）

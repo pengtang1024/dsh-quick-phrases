@@ -7,6 +7,7 @@
         placement: composer-dock
         click: send
         rowMode: full
+        border: line
         manage: text
         autoHide: fold
         density: standard

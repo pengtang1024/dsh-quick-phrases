@@ -166,7 +166,16 @@ window.__ModuleLoader__.load({
         'manager.scopeProjectName': '当前项目：{name}',
         'manager.scopeHint': '尚未识别当前项目；请先打开一个带工作目录的会话。',
         'manager.groupDisplay': '显示与形态',
-        'manager.groupCapacity': '容量与交互',
+        'manager.groupCapacity': '交互与行为',
+        'manager.previewTitle': '行预览',
+        'manager.previewHidden': '短语行已彻底隐藏',
+        'manager.previewEmpty': '还没有可显示的短语',
+        'manager.advanced': '高级设置',
+        'manager.advancedCount': '{n} 项',
+        'manager.advancedCustom': '已自定义 {n} 项',
+        'manager.inactiveNotice': '当前形态下，部分按钮细节不生效。',
+        'manager.inactiveAction': '改回整排',
+        'manager.maintenance': '维护',
         'manager.count': '{n} 条',
         'manager.preview': '按钮预览',
         'manager.untitled': '未命名',
@@ -281,7 +290,16 @@ window.__ModuleLoader__.load({
         'manager.scopeProjectName': 'Current project: {name}',
         'manager.scopeHint': 'No current project yet — open a session with a working directory first.',
         'manager.groupDisplay': 'Display & shape',
-        'manager.groupCapacity': 'Capacity & interaction',
+        'manager.groupCapacity': 'Interaction & behaviour',
+        'manager.previewTitle': 'Row preview',
+        'manager.previewHidden': 'The phrase row is completely hidden',
+        'manager.previewEmpty': 'No phrases to show yet',
+        'manager.advanced': 'Advanced settings',
+        'manager.advancedCount': '{n} options',
+        'manager.advancedCustom': '{n} customised',
+        'manager.inactiveNotice': 'Some button details have no effect in the current row form.',
+        'manager.inactiveAction': 'Back to full row',
+        'manager.maintenance': 'Maintenance',
         'manager.count': '{n}',
         'manager.preview': 'Chip preview',
         'manager.untitled': 'Untitled',
@@ -396,7 +414,16 @@ window.__ModuleLoader__.load({
         'manager.scopeProjectName': 'Proyecto actual: {name}',
         'manager.scopeHint': 'Aún no se ha detectado un proyecto; abre primero una sesión con un directorio de trabajo.',
         'manager.groupDisplay': 'Visualización y forma',
-        'manager.groupCapacity': 'Capacidad e interacción',
+        'manager.groupCapacity': 'Interacción y comportamiento',
+        'manager.previewTitle': 'Vista previa de la fila',
+        'manager.previewHidden': 'La fila de frases está totalmente oculta',
+        'manager.previewEmpty': 'Aún no hay frases que mostrar',
+        'manager.advanced': 'Ajustes avanzados',
+        'manager.advancedCount': '{n} opciones',
+        'manager.advancedCustom': '{n} personalizadas',
+        'manager.inactiveNotice': 'Algunos detalles de los botones no surten efecto con la forma actual de la fila.',
+        'manager.inactiveAction': 'Volver a la fila completa',
+        'manager.maintenance': 'Mantenimiento',
         'manager.count': '{n}',
         'manager.preview': 'Vista previa',
         'manager.untitled': 'Sin título',
@@ -511,7 +538,16 @@ window.__ModuleLoader__.load({
         'manager.scopeProjectName': 'Projet actuel : {name}',
         'manager.scopeHint': 'Aucun projet détecté pour l’instant ; ouvrez d’abord une session avec un répertoire de travail.',
         'manager.groupDisplay': 'Affichage et forme',
-        'manager.groupCapacity': 'Capacité et interaction',
+        'manager.groupCapacity': 'Interaction et comportement',
+        'manager.previewTitle': 'Aperçu de la ligne',
+        'manager.previewHidden': 'La ligne de phrases est entièrement masquée',
+        'manager.previewEmpty': 'Aucune phrase à afficher pour l’instant',
+        'manager.advanced': 'Réglages avancés',
+        'manager.advancedCount': '{n} options',
+        'manager.advancedCustom': '{n} personnalisées',
+        'manager.inactiveNotice': 'Certains détails des boutons sont sans effet avec la forme actuelle de la ligne.',
+        'manager.inactiveAction': 'Revenir à la ligne complète',
+        'manager.maintenance': 'Maintenance',
         'manager.count': '{n}',
         'manager.preview': 'Aperçu du bouton',
         'manager.untitled': 'Sans titre',
@@ -626,7 +662,16 @@ window.__ModuleLoader__.load({
         'manager.scopeProjectName': 'Aktuelles Projekt: {name}',
         'manager.scopeHint': 'Noch kein Projekt erkannt – öffnen Sie zuerst eine Sitzung mit Arbeitsverzeichnis.',
         'manager.groupDisplay': 'Anzeige & Form',
-        'manager.groupCapacity': 'Kapazität & Interaktion',
+        'manager.groupCapacity': 'Interaktion & Verhalten',
+        'manager.previewTitle': 'Zeilenvorschau',
+        'manager.previewHidden': 'Die Phrasenzeile ist vollständig ausgeblendet',
+        'manager.previewEmpty': 'Noch keine Phrasen zum Anzeigen',
+        'manager.advanced': 'Erweiterte Einstellungen',
+        'manager.advancedCount': '{n} Optionen',
+        'manager.advancedCustom': '{n} angepasst',
+        'manager.inactiveNotice': 'Einige Schaltflächen-Details wirken in der aktuellen Zeilenform nicht.',
+        'manager.inactiveAction': 'Zurück zur vollen Zeile',
+        'manager.maintenance': 'Wartung',
         'manager.count': '{n}',
         'manager.preview': 'Schaltflächenvorschau',
         'manager.untitled': 'Ohne Titel',
@@ -741,7 +786,16 @@ window.__ModuleLoader__.load({
         'manager.scopeProjectName': 'Текущий проект: {name}',
         'manager.scopeHint': 'Проект ещё не определён — сначала откройте сессию с рабочей папкой.',
         'manager.groupDisplay': 'Вид и форма',
-        'manager.groupCapacity': 'Ёмкость и взаимодействие',
+        'manager.groupCapacity': 'Взаимодействие и поведение',
+        'manager.previewTitle': 'Предпросмотр строки',
+        'manager.previewHidden': 'Строка фраз полностью скрыта',
+        'manager.previewEmpty': 'Пока нет фраз для отображения',
+        'manager.advanced': 'Дополнительные настройки',
+        'manager.advancedCount': 'Параметров: {n}',
+        'manager.advancedCustom': 'Изменено: {n}',
+        'manager.inactiveNotice': 'Некоторые детали кнопок не действуют при текущей форме строки.',
+        'manager.inactiveAction': 'Вернуть полную строку',
+        'manager.maintenance': 'Обслуживание',
         'manager.count': '{n}',
         'manager.preview': 'Предпросмотр кнопки',
         'manager.untitled': 'Без названия',
@@ -856,7 +910,16 @@ window.__ModuleLoader__.load({
         'manager.scopeProjectName': 'Projeto atual: {name}',
         'manager.scopeHint': 'Nenhum projeto atual ainda — abra primeiro uma sessão com um diretório de trabalho.',
         'manager.groupDisplay': 'Exibição e forma',
-        'manager.groupCapacity': 'Capacidade e interação',
+        'manager.groupCapacity': 'Interação e comportamento',
+        'manager.previewTitle': 'Prévia da linha',
+        'manager.previewHidden': 'A linha de frases está totalmente oculta',
+        'manager.previewEmpty': 'Ainda não há frases para mostrar',
+        'manager.advanced': 'Configurações avançadas',
+        'manager.advancedCount': '{n} opções',
+        'manager.advancedCustom': '{n} personalizadas',
+        'manager.inactiveNotice': 'Alguns detalhes dos botões não têm efeito na forma atual da linha.',
+        'manager.inactiveAction': 'Voltar à linha completa',
+        'manager.maintenance': 'Manutenção',
         'manager.count': '{n}',
         'manager.preview': 'Prévia do botão',
         'manager.untitled': 'Sem título',
@@ -2377,6 +2440,30 @@ window.__ModuleLoader__.load({
       'border:.5px solid var(--dsw-alias-border-l2,#494949);' +
       'background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.05));color:var(--dsw-alias-label-tertiary,#9a9a9a);' +
       'font-size:11px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}' +
+      /* Live preview: the dock's own chip vocabulary on a quiet inset stage.
+         The row is read-only (pointer-events:none) so it never competes with
+         the real controls around it. */
+      '.dqp-preview-card{display:flex;flex-direction:column;gap:6px;padding:8px 10px 9px;' +
+      'border:.5px solid var(--dsw-alias-border-l2,#494949);border-radius:var(--dsw-radius-md,10px);' +
+      'background:var(--dsw-alias-settings-card-fill,transparent)}' +
+      '.dqp-preview-head{display:flex;align-items:center;gap:8px;min-width:0}' +
+      '.dqp-preview-title{flex:0 0 auto;font-size:10px;line-height:14px;font-weight:650;letter-spacing:.06em;' +
+      'color:var(--dsw-alias-label-caption,#7d7d7d)}' +
+      '.dqp-preview-mode{flex:1 1 auto;min-width:0;text-align:right;font-size:10px;line-height:14px;' +
+      'color:var(--dsw-alias-label-caption,#7d7d7d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '.dqp-preview-stage{display:flex;align-items:center;min-height:38px;min-width:0;padding:7px 10px;overflow:hidden;' +
+      'border:.5px solid var(--dsw-alias-border-l1,#3a3a3a);border-radius:var(--dsw-radius-sm,8px);' +
+      'background:var(--dsw-alias-bg-layer-1,rgba(255,255,255,.03))}' +
+      '.dqp-preview-row{flex:1 1 auto;min-width:0;max-width:100%;flex-wrap:nowrap;pointer-events:none}' +
+      '.dqp-preview-row.dqp-dock-tool{max-width:100%}' +
+      '.dqp-preview-row.dqp-overflow-wrap{flex-wrap:wrap}' +
+      '.dqp-preview-row.dqp-overflow-scroll{overflow-x:auto}' +
+      '.dqp-preview-row .dqp-chip{cursor:default}' +
+      '.dqp-preview-more{flex:0 0 auto;padding:0 4px;font-size:10px;line-height:1;' +
+      'color:var(--dsw-alias-label-caption,#7d7d7d)}' +
+      '.dqp-preview-off{display:flex;align-items:center;gap:6px;font-size:11px;line-height:16px;' +
+      'color:var(--dsw-alias-label-tertiary,#9a9a9a)}' +
+      '.dqp-preview-empty{margin:0;font-size:10px;line-height:14px;color:var(--dsw-alias-label-caption,#7d7d7d)}' +
       /* Settings: two labelled cards side by side. Each field keeps its
          dropdown beside the label and its explanation on the line below, so
          six options fit in about the height of three old rows. */
@@ -2388,6 +2475,24 @@ window.__ModuleLoader__.load({
       'background:var(--dsw-alias-bg-layer-1,rgba(255,255,255,.03));color:var(--dsw-alias-label-secondary,#b9b9b9)}' +
       '.dqp-card-title{margin:0;font-size:11px;line-height:16px;font-weight:650;letter-spacing:.04em}' +
       '.dqp-card-body{display:flex;flex-direction:column;min-width:0}' +
+      '.dqp-card-glyph{display:inline-flex;flex:0 0 auto;color:var(--dsw-alias-label-caption,#7d7d7d)}' +
+      '.dqp-card-meta{margin-left:auto;font-size:10px;line-height:14px;font-weight:500;letter-spacing:.01em;' +
+      'color:var(--dsw-alias-label-caption,#7d7d7d);font-variant-numeric:tabular-nums;white-space:nowrap}' +
+      /* Advanced card: one disclosure spanning both columns. The header is the
+         toggle, so it keeps the card-head rhythm and loses the divider when
+         closed (an inner rule with no body under it reads as a mistake). */
+      '.dqp-card-advanced{grid-column:1/-1}' +
+      '.dqp-advanced-body-closed{display:none}' +
+      '.dqp-advanced-toggle{width:100%;border:0;border-radius:0;font:inherit;text-align:left;cursor:pointer;' +
+      'transition:background-color .14s ease,color .14s ease}' +
+      '.dqp-advanced-toggle:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.05));' +
+      'color:var(--dsw-alias-label-primary,#eee)}' +
+      '.dqp-advanced-toggle:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-brand-primary,#4c6fff));outline-offset:-2px}' +
+      '.dqp-card-open .dqp-advanced-toggle{border-bottom:.5px solid var(--dsw-alias-border-l1,#3a3a3a)}' +
+      '.dqp-chevron{flex:0 0 auto;width:5px;height:5px;margin-right:1px;' +
+      'border-right:1.4px solid currentColor;border-bottom:1.4px solid currentColor;' +
+      'transform:rotate(-45deg);transition:transform .16s ease}' +
+      '.dqp-chevron-on{transform:rotate(45deg)}' +
       '.dqp-field{display:flex;flex-direction:column;gap:1px;min-width:0;padding:4px 10px 5px;' +
       'transition:background-color .14s ease}' +
       '.dqp-field + .dqp-field{border-top:.5px solid var(--dsw-alias-border-l1,#3a3a3a)}' +
@@ -2464,10 +2569,32 @@ window.__ModuleLoader__.load({
       '.dqp-btn-warn{color:var(--dsw-alias-state-warn-primary,#e0a33a);border-color:var(--dsw-alias-state-warn-primary,#e0a33a)}' +
       '.dqp-btn:disabled{opacity:.45;cursor:default}' +
       '.dqp-groups-foot{display:flex;justify-content:flex-end;min-width:0;margin-top:-2px}' +
+      /* Dependency notice: one honest sentence plus the way out, instead of
+         leaving the disabled fields to explain themselves. */
+      '.dqp-notice{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:6px 10px;' +
+      'border:.5px solid var(--dsw-alias-state-warn-primary,#e0a33a);' +
+      'border-radius:var(--dsw-radius-sm,8px);background:transparent}' +
+      '.dqp-notice-text{flex:1 1 auto;min-width:0;font-size:11px;line-height:15px;' +
+      'color:var(--dsw-alias-state-warn-primary,#e0a33a);overflow-wrap:anywhere}' +
+      '.dqp-notice-action{flex:0 0 auto;min-height:22px;padding:2px 9px;' +
+      'border:.5px solid var(--dsw-alias-state-warn-primary,#e0a33a);border-radius:5px;background:transparent;' +
+      'color:var(--dsw-alias-state-warn-primary,#e0a33a);font:inherit;font-size:11px;line-height:1;cursor:pointer;' +
+      'transition:background-color .14s ease,color .14s ease}' +
+      '.dqp-notice-action:hover{background:var(--dsw-alias-state-warn-primary,#e0a33a);' +
+      'color:var(--dsw-alias-label-on-color,#fff)}' +
       '.dqp-linkbtn{appearance:none;border:0;background:transparent;min-height:22px;padding:2px 4px;border-radius:4px;' +
       'color:var(--dsw-alias-label-caption,#7d7d7d);font:inherit;font-size:10px;line-height:14px;cursor:pointer}' +
       '.dqp-linkbtn:hover{color:var(--dsw-alias-label-primary,#eee);background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.06))}' +
       '.dqp-linkbtn-warn{color:var(--dsw-alias-state-warn-primary,#e0a33a)}' +
+      '.dqp-linkbtn:disabled{opacity:.45;cursor:default;background:transparent;' +
+      'color:var(--dsw-alias-label-caption,#7d7d7d)}' +
+      /* Maintenance strip: the destructive actions live with the list they
+         act on, not beside the primary "add" button. */
+      '.dqp-list-foot{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;padding:4px 10px;' +
+      'border-top:.5px solid var(--dsw-alias-border-l1,#3a3a3a);' +
+      'background:var(--dsw-alias-bg-layer-1,rgba(255,255,255,.02))}' +
+      '.dqp-list-foot-label{flex:0 0 auto;font-size:10px;line-height:14px;letter-spacing:.04em;' +
+      'color:var(--dsw-alias-label-caption,#7d7d7d)}' +
       '.dqp-list{display:flex;flex-direction:column;min-width:0;border:.5px solid var(--dsw-alias-border-l2,#494949);' +
       'border-radius:var(--dsw-radius-md,10px);background:var(--dsw-alias-settings-card-fill,transparent);overflow:hidden}' +
       /* Each row: handle, editable body, hairline divider. Hover/focus light up
@@ -2501,6 +2628,8 @@ window.__ModuleLoader__.load({
       'border-color:var(--dsw-alias-brand-primary,#4c6fff);box-shadow:0 0 0 2px rgba(0,0,0,.12)}' +
       '.dqp-label-input::placeholder{color:var(--dsw-alias-label-caption,#7d7d7d);font-weight:400}' +
       '.dqp-row-actions{display:flex;align-items:center;gap:1px;flex:0 0 auto;margin-left:auto}' +
+      '.dqp-actions-sep{flex:0 0 auto;width:.5px;height:14px;margin:0 2px;' +
+      'background:var(--dsw-alias-border-l2,#494949)}' +
       '.dqp-icon{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;' +
       'border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-tertiary,#9a9a9a);' +
       'font:inherit;font-size:12px;line-height:1;cursor:pointer;transition:background-color .14s ease,color .14s ease,transform .14s ease}' +
@@ -2572,8 +2701,10 @@ window.__ModuleLoader__.load({
       '.dqp-icon-hint{margin:0;font-size:10px;line-height:14px;' +
       'color:var(--dsw-alias-label-caption,#7d7d7d);overflow-wrap:anywhere}' +
       /* Empty state: a quiet message inside the phrases panel. */
-      '.dqp-empty{padding:22px 16px;text-align:center;font-size:12px;line-height:18px;' +
-      'color:var(--dsw-alias-label-tertiary,#9a9a9a)}' +
+      '.dqp-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px 16px;' +
+      'text-align:center;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary,#9a9a9a)}' +
+      '.dqp-empty-glyph{display:inline-flex;color:var(--dsw-alias-label-caption,#7d7d7d)}' +
+      '.dqp-empty-text{margin:0;max-width:46ch;overflow-wrap:anywhere}' +
       /* Footer: top rule, caption type — a closing instrument label. */
       '.dqp-foot{margin:0;padding-top:6px;border-top:.5px solid var(--dsw-alias-border-l1,#3a3a3a);' +
       'font-size:10px;line-height:14px;color:var(--dsw-alias-label-caption,#7d7d7d)}' +
@@ -2645,7 +2776,18 @@ window.__ModuleLoader__.load({
       '.dqp-icon-clear{min-height:36px;padding:0 12px;font-size:12px}' +
       '.dqp-foot,.dqp-star{line-height:17px;overflow-wrap:anywhere}' +
       '.dqp-star-link{min-height:36px;padding:6px 10px}' +
-      '}'
+      '.dqp-preview-head{flex-wrap:wrap}' +
+      '.dqp-preview-mode{flex:1 1 100%;text-align:left;white-space:normal;overflow:visible}' +
+      '.dqp-preview-stage{overflow-x:auto}' +
+      '.dqp-card-head{flex-wrap:wrap}' +
+      '.dqp-advanced-toggle{min-height:36px}' +
+      '.dqp-card-meta{flex:1 1 100%;margin-left:0;white-space:normal;text-align:left}' +
+      '.dqp-notice-action{min-height:36px;padding:0 12px;font-size:12px}' +
+      '.dqp-list-foot{padding:6px 10px}' +
+      '.dqp-list-foot .dqp-linkbtn{min-height:36px;padding:0 8px;font-size:11px}' +
+      '.dqp-empty{padding:22px 12px}' +
+      '}' +
+      '@media (prefers-reduced-motion:reduce){.dqp-page *{transition:none!important;animation:none!important}}'
 
     /* ------------------------------------------------------------------ *
      * Dock chips
@@ -2698,6 +2840,31 @@ window.__ModuleLoader__.load({
           strokeLinejoin: 'round',
         }),
         name === 'manage' ? h('circle', { cx: 12, cy: 12, r: 3, stroke: 'currentColor', strokeWidth: 1.6 }) : null)
+    }
+
+    /** Eye / eye-off glyph shared by the phrase row and the settings preview. */
+    function eyeIcon(off) {
+      return h('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true },
+        h('path', { d: 'M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z', stroke: 'currentColor', strokeWidth: 1.7 }),
+        h('circle', { cx: 12, cy: 12, r: 2.6, stroke: 'currentColor', strokeWidth: 1.7 }),
+        off
+          ? h('path', { d: 'M4 20 20 4', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round' })
+          : null)
+    }
+
+    /** Sliders glyph for the behaviour card head. */
+    function slidersIcon() {
+      return h('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true },
+        h('path', { d: 'M4 7h9M19 7h1M4 17h1M11 17h9', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' }),
+        h('circle', { cx: 16, cy: 7, r: 2.2, stroke: 'currentColor', strokeWidth: 1.6 }),
+        h('circle', { cx: 8, cy: 17, r: 2.2, stroke: 'currentColor', strokeWidth: 1.6 }))
+    }
+
+    /** Empty-list illustration: a phrase card with a plus. */
+    function emptyGlyph() {
+      return h('svg', { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true },
+        h('rect', { x: 3.5, y: 4.5, width: 17, height: 15, rx: 4, stroke: 'currentColor', strokeWidth: 1.4 }),
+        h('path', { d: 'M12 9v6M9 12h6', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round' }))
     }
 
     /**
@@ -2810,6 +2977,25 @@ window.__ModuleLoader__.load({
       var svg = phraseIcon(icon)
       if (svg !== null) return svg
       return h('span', { className: 'dqp-emoji', 'aria-hidden': true }, icon)
+    }
+
+    /**
+     * DOM-free chip width estimate, used until a real measurement exists.
+     * Shared by the dock's fitter and the settings preview so both agree on
+     * what a chip of a given caption/density roughly costs.
+     */
+    function estimateChipWidth(phrase, chipContent, densitySpec, compact) {
+      var mark = phraseMark(phrase)
+      var iconPx = compact ? densitySpec.toolIcon : densitySpec.icon
+      // Icon-only chips are fixed squares, not labels.
+      if (mark !== null && chipContent === 'icon') return iconPx
+      var caption = phraseCaption(phrase)
+      var units = 0
+      for (var i = 0; i < caption.length; i += 1) {
+        units += caption.charCodeAt(i) > 255 ? 12 : 7
+      }
+      var extra = mark !== null && chipContent === 'both' ? iconPx + 6 : 0
+      return Math.min(compact ? densitySpec.toolMax : densitySpec.chipMax, units + extra + densitySpec.pad)
     }
 
     /** Narrow selectors so the row only re-renders when these two change. */
@@ -3181,17 +3367,7 @@ window.__ModuleLoader__.load({
           if (measured !== null && finitePx(measured[index]) !== null) return widthOf(measured[index])
           var fromDom = finitePx(metricsRef.current.phrases[entry.cacheId])
           if (fromDom !== null) return widthOf(fromDom)
-          var mark = phraseMark(phrase)
-          var iconPx = spec.compact ? densitySpec.toolIcon : densitySpec.icon
-          // Icon-only chips are fixed squares, not labels.
-          if (mark !== null && chipContent === 'icon') return iconPx
-          var caption = phraseCaption(phrase)
-          var units = 0
-          for (var ci = 0; ci < caption.length; ci += 1) {
-            units += caption.charCodeAt(ci) > 255 ? 12 : 7
-          }
-          var extra = mark !== null && chipContent === 'both' ? iconPx + 6 : 0
-          return Math.min(spec.compact ? densitySpec.toolMax : densitySpec.chipMax, units + extra + densitySpec.pad)
+          return estimateChipWidth(phrase, chipContent, densitySpec, spec.compact)
         })
         var collapseWidth = probeActive && widthFitProbe.collapseWidth !== null
           ? widthFitProbe.collapseWidth
@@ -3339,10 +3515,195 @@ window.__ModuleLoader__.load({
     function settingGroup(props) {
       return h('section', { className: 'dqp-card' },
         h('div', { className: 'dqp-card-head' },
+          props.glyph ? h('span', { className: 'dqp-card-glyph', 'aria-hidden': true }, props.glyph) : null,
           h('h3', { className: 'dqp-card-title' }, props.title)),
         h('div', { className: 'dqp-card-body' }, props.children),
       )
     }
+
+    /**
+     * One editable phrase row. Kept hook-free so both the page and the test
+     * sandboxes can render it as a plain function, and memoized so typing in
+     * one row does not reconcile every other row: untouched phrases keep
+     * their object identity in the store, and every callback arrives through
+     * a stable ref.
+     */
+    var PhraseRow = React.memo(function PhraseRow(props) {
+      var phrase = props.phrase
+      var index = props.index
+      var t = props.tRef.current
+      var ctxRef = props.ctxRef
+      var mark = phraseMark(phrase)
+      // The preview follows the live button-content setting so the manager
+      // shows the same thing the dock will show.
+      var previewShowsMark = mark !== null && props.content !== 'text'
+      var previewShowsLabel = props.content !== 'icon' || mark === null
+      // An emoji stays in the text field so it can be edited by hand again.
+      var emojiValue = phrase.icon !== '' && phraseIcon(phrase.icon) === null ? phrase.icon : ''
+      // Rough height hint: one row per line, plus one per ~72 characters.
+      var textRows = phrase.text === ''
+        ? 2
+        : Math.min(8, Math.max(2, phrase.text.split('\n').length + Math.floor(phrase.text.length / 72)))
+
+      return h('div', {
+        className: 'dqp-row' + (props.dragging ? ' dqp-row-dragging' : '') + (props.dropTarget ? ' dqp-row-over' : '') +
+          (phrase.hidden === true ? ' dqp-row-muted' : ''),
+        onDragOver: function (event) {
+          event.preventDefault()
+          ctxRef.current.over(index)
+        },
+        onDragLeave: function () { ctxRef.current.leave(index) },
+        onDrop: function (event) {
+          event.preventDefault()
+          ctxRef.current.drop(index)
+        },
+      },
+        h('button', {
+          type: 'button',
+          className: 'dqp-grip',
+          draggable: true,
+          title: t('manager.drag'),
+          'aria-label': t('manager.drag'),
+          onDragStart: function (event) { ctxRef.current.startDrag(index, event) },
+          onDragEnd: function () { ctxRef.current.endDrag() },
+        }, '\u283f'),
+
+        h('div', { className: 'dqp-body' },
+          h('div', { className: 'dqp-row-head' },
+            h('button', {
+              type: 'button',
+              className: 'dqp-slot' + (mark === null ? ' dqp-slot-empty' : '') +
+                (props.picking ? ' dqp-slot-open' : ''),
+              title: t('manager.icon'),
+              'aria-label': t('manager.icon'),
+              'aria-expanded': props.picking,
+              onClick: function () { ctxRef.current.setIconPick(props.picking ? null : phrase.id) },
+            }, mark === null ? '+' : mark),
+            h('input', {
+              type: 'text',
+              className: 'dqp-label-input',
+              value: phrase.label,
+              placeholder: t('manager.labelPlaceholder'),
+              'aria-label': t('manager.label'),
+              spellCheck: false,
+              autoFocus: props.focused,
+              onChange: function (event) { ctxRef.current.update(index, { label: event.target.value }) },
+            }),
+            phrase.hidden === true
+              ? h('span', { className: 'dqp-badge dqp-badge-hidden' }, t('manager.hiddenBadge'))
+              : null,
+            h('div', { className: 'dqp-row-actions' },
+              h('button', {
+                type: 'button',
+                className: 'dqp-icon dqp-eye' + (phrase.hidden === true ? ' dqp-eye-off' : ''),
+                title: phrase.hidden === true ? t('manager.show') : t('manager.hide'),
+                'aria-label': phrase.hidden === true ? t('manager.show') : t('manager.hide'),
+                'aria-pressed': phrase.hidden === true,
+                onClick: function () { ctxRef.current.update(index, { hidden: !(phrase.hidden === true) }) },
+              }, eyeIcon(phrase.hidden === true)),
+              h('button', {
+                type: 'button',
+                className: 'dqp-icon',
+                title: t('manager.moveUp'),
+                'aria-label': t('manager.moveUp'),
+                disabled: index === 0,
+                onClick: function () { ctxRef.current.move(index, -1) },
+              }, '\u2191'),
+              h('button', {
+                type: 'button',
+                className: 'dqp-icon',
+                title: t('manager.moveDown'),
+                'aria-label': t('manager.moveDown'),
+                disabled: index === props.total - 1,
+                onClick: function () { ctxRef.current.move(index, 1) },
+              }, '\u2193'),
+              h('span', { className: 'dqp-actions-sep', 'aria-hidden': true }),
+              h('button', {
+                type: 'button',
+                className: 'dqp-icon dqp-icon-danger' + (props.deleting ? ' dqp-icon-confirm' : ''),
+                title: props.deleting ? t('manager.deleteConfirm') : t('manager.delete'),
+                'aria-label': props.deleting ? t('manager.deleteConfirm') : t('manager.delete'),
+                onClick: function () {
+                  if (!props.deleting) {
+                    ctxRef.current.setPendingDelete(phrase.id)
+                    return
+                  }
+                  ctxRef.current.setPendingDelete(null)
+                  ctxRef.current.remove(index)
+                },
+              }, props.deleting ? t('manager.deleteShort') : '\u2715'),
+            ),
+          ),
+
+          h('textarea', {
+            className: 'dqp-textarea',
+            value: phrase.text,
+            rows: textRows,
+            placeholder: t('manager.textPlaceholder'),
+            'aria-label': t('manager.text'),
+            spellCheck: false,
+            onChange: function (event) { ctxRef.current.update(index, { text: event.target.value }) },
+          }),
+
+          h('div', { className: 'dqp-row-meta' },
+            h('span', null, t('manager.preview')),
+            h('span', {
+              className: 'dqp-preview dqp-density-' + props.density +
+                (previewShowsMark ? ' dqp-preview-mark' : '') +
+                ((phraseCaption(phrase) === '' && !previewShowsMark) ? ' dqp-preview-empty' : '') +
+                (props.border === 'none' ? ' dqp-flat' : ''),
+              title: phrase.text,
+            },
+            previewShowsMark ? h('span', { key: 'mark', className: 'dqp-chip-mark' }, mark) : null,
+            previewShowsLabel ? (phraseCaption(phrase) || t('manager.untitled')) : null),
+            h('span', { className: 'dqp-meta-grow' }),
+            // Count code points, not UTF-16 units: an emoji is one character
+            // to the user even though it occupies a surrogate pair.
+            h('span', null, t('manager.chars').replace('{n}', String(Array.from(phrase.text).length))),
+          ),
+
+          props.picking
+            ? h('div', { className: 'dqp-icon-pop' },
+                h('div', { className: 'dqp-icon-grid' },
+                  PHRASE_ICONS.map(function (item) {
+                    var chosen = phrase.icon === item.id
+                    return h('button', {
+                      key: item.id,
+                      type: 'button',
+                      className: 'dqp-icon-choice' + (chosen ? ' dqp-icon-choice-on' : ''),
+                      title: item.id,
+                      'aria-label': item.id,
+                      'aria-pressed': chosen,
+                      onClick: function () { ctxRef.current.update(index, { icon: item.id }) },
+                    }, phraseIcon(item.id))
+                  }),
+                ),
+                h('div', { className: 'dqp-icon-pop-foot' },
+                  h('input', {
+                    type: 'text',
+                    className: 'dqp-input dqp-icon-emoji',
+                    value: emojiValue,
+                    placeholder: t('manager.iconEmojiPlaceholder'),
+                    'aria-label': t('manager.iconEmojiPlaceholder'),
+                    spellCheck: false,
+                    // Emoji are several code points long: keep the whole first
+                    // glyph (grapheme), not just its first code point.
+                    onChange: function (event) {
+                      ctxRef.current.update(index, { icon: firstGrapheme(event.target.value) })
+                    },
+                  }),
+                  h('button', {
+                    type: 'button',
+                    className: 'dqp-icon-clear',
+                    onClick: function () { ctxRef.current.update(index, { icon: '' }) },
+                  }, t('manager.iconNone')),
+                ),
+                h('p', { className: 'dqp-icon-hint' }, t('manager.iconHint')),
+              )
+            : null,
+        ),
+      )
+    })
 
     function ManagerPage(props) {
       var t = resolveT(props)
@@ -3395,7 +3756,22 @@ window.__ModuleLoader__.load({
       var iconPickState = React.useState(null)
       var iconPick = iconPickState[0]
       var setIconPick = iconPickState[1]
+      // Advanced options open by default when any of them was customised, so
+      // a returning user sees their changes without an extra click.
+      var advancedCustomCount = (borderNow !== DEFAULT_BORDER ? 1 : 0) +
+        (maxCountNow !== DEFAULT_MAX_COUNT ? 1 : 0) +
+        (overflowNow !== DEFAULT_OVERFLOW ? 1 : 0) +
+        (collapseEntryNow !== DEFAULT_COLLAPSE_ENTRY ? 1 : 0) +
+        (manageNow !== DEFAULT_MANAGE ? 1 : 0)
+      var advancedState = React.useState(advancedCustomCount > 0)
+      var advancedOpen = advancedState[0]
+      var setAdvancedOpen = advancedState[1]
       var lastProjectKeyRef = React.useRef(projectKey)
+      // Stable channels for the memoized rows: these refs never change
+      // identity, their contents are refreshed on every render.
+      var tRef = React.useRef(t)
+      var rowCtxRef = React.useRef(null)
+      tRef.current = t
       var scopeState = React.useState('global')
       var scope = scopeState[0]
       var setScope = scopeState[1]
@@ -3504,6 +3880,20 @@ window.__ModuleLoader__.load({
         endDrag()
       }
 
+      function startDrag(index, event) {
+        dragRef.current = index
+        setDragFrom(index)
+        if (event && event.dataTransfer) {
+          event.dataTransfer.effectAllowed = 'move'
+          // Firefox only starts a drag when the payload is set.
+          try {
+            event.dataTransfer.setData('text/plain', phrases[index].id)
+          } catch (error) {
+            console.warn('[quick-phrases] could not set the drag payload', error)
+          }
+        }
+      }
+
       function endDrag() {
         dragRef.current = null
         setDragFrom(null)
@@ -3526,202 +3916,45 @@ window.__ModuleLoader__.load({
         resetTransientState()
       }
 
-      var rows = phrases.map(function (phrase, index) {
-        var deleting = pendingDelete === phrase.id
-        var isDragging = dragFrom === index
-        var isDropTarget = dragOver === index && dragFrom !== null && dragFrom !== index
-        var isHidden = phrase.hidden === true
-        var mark = phraseMark(phrase)
-        // The preview follows the live button-content setting so the manager
-        // shows the same thing the dock will show.
-        var previewShowsMark = mark !== null && contentNow !== 'text'
-        var previewShowsLabel = contentNow !== 'icon' || mark === null
-        // An emoji stays in the text field so it can be edited by hand again.
-        var emojiValue = phrase.icon !== '' && phraseIcon(phrase.icon) === null ? phrase.icon : ''
-        var picking = iconPick === phrase.id
-        // Rough height hint: one row per line, plus one per ~72 characters.
-        var textRows = phrase.text === ''
-          ? 2
-          : Math.min(8, Math.max(2, phrase.text.split('\n').length + Math.floor(phrase.text.length / 72)))
-
-        return h('div', {
-          key: phrase.id,
-          className: 'dqp-row' + (isDragging ? ' dqp-row-dragging' : '') + (isDropTarget ? ' dqp-row-over' : '') +
-            (isHidden ? ' dqp-row-muted' : ''),
-          onDragOver: function (event) {
-            event.preventDefault()
-            if (dragFrom !== null) setDragOver(index)
-          },
-          onDragLeave: function () {
-            if (dragOver === index) setDragOver(null)
-          },
-          onDrop: function (event) {
-            event.preventDefault()
-            handleDrop(index)
-          },
+      // Every callback the rows need, behind one stable ref so a row's props
+      // stay referentially equal when nothing about that row changed.
+      rowCtxRef.current = {
+        update: updateCurrentPhrase,
+        remove: removeCurrentPhrase,
+        move: moveCurrentPhrase,
+        setPendingDelete: setPendingDelete,
+        setIconPick: setIconPick,
+        startDrag: startDrag,
+        endDrag: endDrag,
+        over: function (index) {
+          if (dragFrom !== null) setDragOver(index)
         },
-          h('button', {
-            type: 'button',
-            className: 'dqp-grip',
-            draggable: true,
-            title: t('manager.drag'),
-            'aria-label': t('manager.drag'),
-            onDragStart: function (event) {
-              dragRef.current = index
-              setDragFrom(index)
-              if (event && event.dataTransfer) {
-                event.dataTransfer.effectAllowed = 'move'
-                // Firefox only starts a drag when the payload is set.
-                try {
-                  event.dataTransfer.setData('text/plain', phrase.id)
-                } catch (error) {
-                  console.warn('[quick-phrases] could not set the drag payload', error)
-                }
-              }
-            },
-            onDragEnd: endDrag,
-          }, '\u283f'),
+        leave: function (index) {
+          if (dragOver === index) setDragOver(null)
+        },
+        drop: handleDrop,
+      }
 
-          h('div', { className: 'dqp-body' },
-            h('div', { className: 'dqp-row-head' },
-              h('button', {
-                type: 'button',
-                className: 'dqp-slot' + (mark === null ? ' dqp-slot-empty' : '') +
-                  (picking ? ' dqp-slot-open' : ''),
-                title: t('manager.icon'),
-                'aria-label': t('manager.icon'),
-                'aria-expanded': picking,
-                onClick: function () { setIconPick(picking ? null : phrase.id) },
-              }, mark === null ? '+' : mark),
-              h('input', {
-                type: 'text',
-                className: 'dqp-label-input',
-                value: phrase.label,
-                placeholder: t('manager.labelPlaceholder'),
-                'aria-label': t('manager.label'),
-                spellCheck: false,
-                autoFocus: focusId === phrase.id,
-                onChange: function (event) { updateCurrentPhrase(index, { label: event.target.value }) },
-              }),
-              isHidden
-                ? h('span', { className: 'dqp-badge dqp-badge-hidden' }, t('manager.hiddenBadge'))
-                : null,
-              h('div', { className: 'dqp-row-actions' },
-                h('button', {
-                  type: 'button',
-                  className: 'dqp-icon dqp-eye' + (isHidden ? ' dqp-eye-off' : ''),
-                  title: isHidden ? t('manager.show') : t('manager.hide'),
-                  'aria-label': isHidden ? t('manager.show') : t('manager.hide'),
-                  'aria-pressed': isHidden,
-                  onClick: function () { updateCurrentPhrase(index, { hidden: !isHidden }) },
-                },
-                isHidden
-                  ? h('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true },
-                      h('path', { d: 'M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z', stroke: 'currentColor', strokeWidth: 1.7 }),
-                      h('circle', { cx: 12, cy: 12, r: 2.6, stroke: 'currentColor', strokeWidth: 1.7 }),
-                      h('path', { d: 'M4 20 20 4', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round' }))
-                  : h('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true },
-                      h('path', { d: 'M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z', stroke: 'currentColor', strokeWidth: 1.7 }),
-                      h('circle', { cx: 12, cy: 12, r: 2.6, stroke: 'currentColor', strokeWidth: 1.7 }))),
-                h('button', {
-                  type: 'button',
-                  className: 'dqp-icon',
-                  title: t('manager.moveUp'),
-                  'aria-label': t('manager.moveUp'),
-                  disabled: index === 0,
-                  onClick: function () { moveCurrentPhrase(index, -1) },
-                }, '\u2191'),
-                h('button', {
-                  type: 'button',
-                  className: 'dqp-icon',
-                  title: t('manager.moveDown'),
-                  'aria-label': t('manager.moveDown'),
-                  disabled: index === phrases.length - 1,
-                  onClick: function () { moveCurrentPhrase(index, 1) },
-                }, '\u2193'),
-                h('button', {
-                  type: 'button',
-                  className: 'dqp-icon dqp-icon-danger' + (deleting ? ' dqp-icon-confirm' : ''),
-                  title: deleting ? t('manager.deleteConfirm') : t('manager.delete'),
-                  'aria-label': deleting ? t('manager.deleteConfirm') : t('manager.delete'),
-                  onClick: function () {
-                    if (!deleting) {
-                      setPendingDelete(phrase.id)
-                      return
-                    }
-                    setPendingDelete(null)
-                    removeCurrentPhrase(index)
-                  },
-                }, deleting ? t('manager.deleteShort') : '\u2715'),
-              ),
-            ),
-
-            h('textarea', {
-              className: 'dqp-textarea',
-              value: phrase.text,
-              rows: textRows,
-              placeholder: t('manager.textPlaceholder'),
-              'aria-label': t('manager.text'),
-              spellCheck: false,
-              onChange: function (event) { updateCurrentPhrase(index, { text: event.target.value }) },
-            }),
-
-            h('div', { className: 'dqp-row-meta' },
-              h('span', null, t('manager.preview')),
-              h('span', {
-                className: 'dqp-preview dqp-density-' + densityNow +
-                  (previewShowsMark ? ' dqp-preview-mark' : '') +
-                  ((phraseCaption(phrase) === '' && !previewShowsMark) ? ' dqp-preview-empty' : '') +
-                  (borderNow === 'none' ? ' dqp-flat' : ''),
-                title: phrase.text,
-              },
-              previewShowsMark ? h('span', { key: 'mark', className: 'dqp-chip-mark' }, mark) : null,
-              previewShowsLabel ? (phraseCaption(phrase) || t('manager.untitled')) : null),
-              h('span', { className: 'dqp-meta-grow' }),
-              h('span', null, t('manager.chars').replace('{n}', String(phrase.text.length))),
-            ),
-
-            picking
-              ? h('div', { className: 'dqp-icon-pop' },
-                  h('div', { className: 'dqp-icon-grid' },
-                    PHRASE_ICONS.map(function (item) {
-                      var chosen = phrase.icon === item.id
-                      return h('button', {
-                        key: item.id,
-                        type: 'button',
-                        className: 'dqp-icon-choice' + (chosen ? ' dqp-icon-choice-on' : ''),
-                        title: item.id,
-                        'aria-label': item.id,
-                        'aria-pressed': chosen,
-                        onClick: function () { updateCurrentPhrase(index, { icon: item.id }) },
-                      }, phraseIcon(item.id))
-                    }),
-                  ),
-                  h('div', { className: 'dqp-icon-pop-foot' },
-                    h('input', {
-                      type: 'text',
-                      className: 'dqp-input dqp-icon-emoji',
-                      value: emojiValue,
-                      placeholder: t('manager.iconEmojiPlaceholder'),
-                      'aria-label': t('manager.iconEmojiPlaceholder'),
-                      spellCheck: false,
-                      // Emoji are several code points long: keep the whole first
-                      // glyph (grapheme), not just its first code point.
-                      onChange: function (event) {
-                        updateCurrentPhrase(index, { icon: firstGrapheme(event.target.value) })
-                      },
-                    }),
-                    h('button', {
-                      type: 'button',
-                      className: 'dqp-icon-clear',
-                      onClick: function () { updateCurrentPhrase(index, { icon: '' }) },
-                    }, t('manager.iconNone')),
-                  ),
-                  h('p', { className: 'dqp-icon-hint' }, t('manager.iconHint')),
-                )
-              : null,
-          ),
-        )
+      var rows = phrases.map(function (phrase, index) {
+        return h(PhraseRow, {
+          key: phrase.id,
+          phrase: phrase,
+          index: index,
+          total: phrases.length,
+          density: densityNow,
+          content: contentNow,
+          border: borderNow,
+          dragging: dragFrom === index,
+          dropTarget: dragOver === index && dragFrom !== null && dragFrom !== index,
+          deleting: pendingDelete === phrase.id,
+          picking: iconPick === phrase.id,
+          focused: focusId === phrase.id,
+          tRef: tRef,
+          ctxRef: rowCtxRef,
+          // Locale-sensitive memo key: a language switch re-renders every
+          // row even though the phrase objects themselves are unchanged.
+          localeTag: t('manager.add'),
+        })
       })
 
       var placementOption = settingField({
@@ -3771,6 +4004,9 @@ window.__ModuleLoader__.load({
         label: t('manager.border'),
         hint: t('manager.borderHint'),
         value: borderNow,
+        // A completely hidden row renders no buttons, so the border has no
+        // visible effect there; the pill still has one, so only `hidden`.
+        disabled: rowHidden,
         onChange: setChipBorder,
         options: BORDER_MODES.map(function (value) {
           return { value: value, label: t(value === 'line' ? 'manager.borderLine' : 'manager.borderNone') }
@@ -3879,8 +4115,101 @@ window.__ModuleLoader__.load({
         }),
       })
 
+      // The advanced card is one disclosure over exactly these fields; the
+      // count in its header derives from the list so it cannot drift.
+      var advancedOptions = [borderOption, maxCountOption, overflowOption, collapseEntryOption, manageOption]
+
+      /* ---------------- live row preview ---------------- *
+       * Same merge order, filters and chip vocabulary as the dock, rendered
+       * read-only so every dropdown above shows its effect at once. Width
+       * shedding stays in the real dock; here CSS wraps, scrolls or clips. */
+      var previewEntries = []
+      projectPhrases.forEach(function (phrase) { previewEntries.push(phrase) })
+      globalPhrases.forEach(function (phrase) { previewEntries.push(phrase) })
+      previewEntries = previewEntries.filter(function (phrase) {
+        return phrase.text.trim() !== '' && phrase.hidden !== true
+      })
+      if (maxCountNow !== 'all') previewEntries = previewEntries.slice(0, Math.max(0, Number(maxCountNow) || 0))
+      // The preview is a glance, not a second dock: cap the rendered chips and
+      // report the rest, so a hundred phrases never rebuild on every keystroke.
+      var previewMoreCount = 0
+      if (previewEntries.length > 6) {
+        previewMoreCount = previewEntries.length - 6
+        previewEntries = previewEntries.slice(0, 6)
+      }
+
+      function previewChip(phrase, index, groupMode) {
+        var mark = phraseMark(phrase)
+        var caption = phraseCaption(phrase)
+        var showMark = mark !== null && contentNow !== 'text'
+        var showLabel = contentNow !== 'icon' || mark === null
+        var className = 'dqp-chip'
+        if (showMark && showLabel) className += ' dqp-chip-both'
+        if (showMark && !showLabel && !groupMode) className += ' dqp-chip-icon'
+        if (groupMode) {
+          className += ' dqp-seg'
+          if (showMark && !showLabel) className += ' dqp-seg-icon'
+        }
+        return h('span', {
+          key: phrase.id + ':' + index,
+          className: className,
+          title: phrase.text,
+        },
+          showMark ? h('span', { key: 'mark', className: 'dqp-chip-mark' }, mark) : null,
+          showLabel ? h('span', { key: 'label', className: 'dqp-chip-label' }, caption) : null)
+      }
+
+      var placementSpec = PLACEMENTS.filter(function (item) {
+        return item.value === placementNow
+      })[0] || PLACEMENTS[0]
+      var previewRowClass = 'dqp-dock dqp-preview-row dqp-density-' + densityNow
+      // The tool-row placement is the compact variant; mirror it so density
+      // and chip sizes in the preview match what the composer will show.
+      if (placementSpec.compact) previewRowClass += ' dqp-dock-tool'
+      if (borderNow === 'none') previewRowClass += ' dqp-flat'
+      if (rowMode === 'group') previewRowClass += ' dqp-overflow-scroll'
+      else if (overflowNow === 'wrap') previewRowClass += ' dqp-overflow-wrap'
+      else if (overflowNow === 'scroll') previewRowClass += ' dqp-overflow-scroll'
+
+      var previewNode = null
+      if (rowMode === 'hidden') {
+        previewNode = h('div', { className: 'dqp-preview-off' },
+          eyeIcon(true),
+          h('span', null, t('manager.previewHidden')))
+      } else if (rowMode === 'pill') {
+        previewNode = h('div', { className: previewRowClass },
+          h('span', { className: 'dqp-chip dqp-chip-icon dqp-pill' }, dockIcon('expand')))
+      } else {
+        var previewGroup = rowMode === 'group'
+        var previewSegments = previewEntries.map(function (phrase, index) {
+          return previewChip(phrase, index, previewGroup)
+        })
+        if (previewMoreCount > 0) {
+          previewSegments.push(h('span', { key: 'more', className: 'dqp-preview-more' }, '+' + previewMoreCount))
+        }
+        var previewCollapse = collapseEntryNow === 'show'
+          ? h('span', { key: 'collapse', className: 'dqp-chip dqp-chip-icon dqp-chip-collapse' }, dockIcon('collapse'))
+          : null
+        var previewManage = manageNow !== 'hidden'
+          ? h('span', { key: 'manage', className: 'dqp-chip dqp-chip-manage dqp-chip-icon' }, dockIcon('manage'))
+          : null
+        var previewChildren = previewSegments
+          .concat(previewCollapse ? [previewCollapse] : [])
+          .concat(previewManage ? [previewManage] : [])
+        previewNode = h('div', { className: previewRowClass },
+          previewGroup ? h('div', { className: 'dqp-group' }, previewChildren) : previewChildren)
+      }
+
+      var placementLabel = t(placementSpec.key)
+      var rowModeLabel = t(rowMode === 'full' ? 'manager.rowModeFull'
+        : rowMode === 'group' ? 'manager.rowModeGroup'
+          : rowMode === 'pill' ? 'manager.rowModePill' : 'manager.rowModeHidden')
+
       return h('div', { className: 'dqp-page' },
-        h('style', null, MANAGER_CSS),
+        // Dock styles come first so the manager rules below can override them
+        // (the live preview borrows the dock's chip vocabulary verbatim).
+        h('style', { key: 'dock-css' }, DOCK_CSS),
+        h('style', { key: 'manager-css', 'data-dqp-style': 'manager' }, MANAGER_CSS),
         h('div', { className: 'dqp-inner' },
           h('div', { className: 'dqp-head' },
             h('div', { className: 'dqp-head-text' },
@@ -3888,15 +4217,61 @@ window.__ModuleLoader__.load({
               h('p', { className: 'dqp-desc' }, t('section.description')),
             ),
           ),
+          h('section', { className: 'dqp-preview-card', 'aria-label': t('manager.previewTitle') },
+            h('div', { className: 'dqp-preview-head' },
+              h('span', { className: 'dqp-preview-title' }, t('manager.previewTitle')),
+              h('span', { className: 'dqp-preview-mode' }, placementLabel + ' · ' + rowModeLabel),
+            ),
+            h('div', { className: 'dqp-preview-stage' }, previewNode),
+            (rowMode === 'full' || rowMode === 'group') && previewEntries.length === 0
+              ? h('p', { className: 'dqp-preview-empty' }, t('manager.previewEmpty'))
+              : null,
+          ),
+          chipsInactive
+            ? h('div', { className: 'dqp-notice', role: 'status' },
+                h('span', { className: 'dqp-notice-text' }, t('manager.inactiveNotice')),
+                h('button', {
+                  type: 'button',
+                  className: 'dqp-notice-action',
+                  onClick: function () { setRowMode('full') },
+                }, t('manager.inactiveAction')))
+            : null,
           h('div', { className: 'dqp-groups' },
             settingGroup({
               title: t('manager.groupDisplay'),
-              children: [placementOption, rowModeOption, densityOption, contentOption, borderOption],
+              glyph: eyeIcon(false),
+              children: [placementOption, rowModeOption, densityOption, contentOption],
             }),
             settingGroup({
               title: t('manager.groupCapacity'),
-              children: [maxCountOption, overflowOption, collapseEntryOption, clickOption, autoHideOption, manageOption],
+              glyph: slidersIcon(),
+              children: [clickOption, autoHideOption],
             }),
+            h('section', { className: 'dqp-card dqp-card-advanced' + (advancedOpen ? ' dqp-card-open' : '') },
+              h('button', {
+                type: 'button',
+                className: 'dqp-card-head dqp-advanced-toggle',
+                'aria-expanded': advancedOpen,
+                'aria-controls': 'dqp-advanced-body',
+                onClick: function () { setAdvancedOpen(!advancedOpen) },
+              },
+                h('span', { className: 'dqp-chevron' + (advancedOpen ? ' dqp-chevron-on' : ''), 'aria-hidden': true }),
+                // A span, not an h3: a button may only contain phrasing content.
+                h('span', { className: 'dqp-card-title' }, t('manager.advanced')),
+                h('span', { className: 'dqp-card-meta' },
+                  t('manager.advancedCount').replace('{n}', String(advancedOptions.length)) +
+                  (advancedCustomCount > 0
+                    ? ' · ' + t('manager.advancedCustom').replace('{n}', String(advancedCustomCount))
+                    : '')),
+              ),
+              // Kept mounted and hidden with CSS: the collapsed card still
+              // owns its fields, so their DOM ids, state and a11y wiring do
+              // not disappear when the disclosure is closed.
+              h('div', {
+                id: 'dqp-advanced-body',
+                className: 'dqp-card-body' + (advancedOpen ? '' : ' dqp-advanced-body-closed'),
+              }, advancedOptions),
+            ),
           ),
           h('div', { className: 'dqp-groups-foot' },
             h('button', {
@@ -3947,28 +4322,40 @@ window.__ModuleLoader__.load({
                 h('h3', { className: 'dqp-section-title' }, t('manager.phrases')),
                 h('span', { className: 'dqp-badge' }, t('manager.count').replace('{n}', String(phrases.length))),
               ),
-              effectiveScope === 'global' ? h('button', {
-                type: 'button',
-                className: 'dqp-btn' + (pendingAction === 'phrases' ? ' dqp-btn-warn' : ''),
-                onClick: handleReset,
-              }, pendingAction === 'phrases' ? t('manager.resetConfirm') : t('manager.reset')) : null,
-              h('button', {
-                type: 'button',
-                className: 'dqp-btn' + (pendingAction === 'clear' ? ' dqp-btn-warn' : ''),
-                disabled: phrases.length === 0,
-                onClick: handleClear,
-              }, pendingAction === 'clear' ? t('manager.clearConfirm') : t('manager.clear')),
-              h('button', {
+              // The empty state owns the call to action when there is nothing
+              // to list; two identical primary buttons would just compete.
+              rows.length > 0 ? h('button', {
                 type: 'button',
                 className: 'dqp-btn dqp-btn-primary',
                 onClick: handleAdd,
-              }, '+ ' + t('manager.add')),
+              }, '+ ' + t('manager.add')) : null,
             ),
-            rows.length > 0
-              ? h('div', { className: 'dqp-list' }, rows)
-              : h('div', { className: 'dqp-list' },
-                  h('div', { className: 'dqp-empty' }, t('manager.empty')),
-                ),
+            h('div', { className: 'dqp-list' },
+              rows.length > 0
+                ? rows
+                : h('div', { className: 'dqp-empty' },
+                    h('span', { className: 'dqp-empty-glyph', 'aria-hidden': true }, emptyGlyph()),
+                    h('p', { className: 'dqp-empty-text' }, t('manager.empty')),
+                    h('button', {
+                      type: 'button',
+                      className: 'dqp-btn dqp-btn-primary',
+                      onClick: handleAdd,
+                    }, '+ ' + t('manager.add'))),
+              h('div', { className: 'dqp-list-foot' },
+                h('span', { className: 'dqp-list-foot-label' }, t('manager.maintenance')),
+                effectiveScope === 'global' ? h('button', {
+                  type: 'button',
+                  className: 'dqp-linkbtn' + (pendingAction === 'phrases' ? ' dqp-linkbtn-warn' : ''),
+                  onClick: handleReset,
+                }, pendingAction === 'phrases' ? t('manager.resetConfirm') : t('manager.reset')) : null,
+                h('button', {
+                  type: 'button',
+                  className: 'dqp-linkbtn' + (pendingAction === 'clear' ? ' dqp-linkbtn-warn' : ''),
+                  disabled: phrases.length === 0,
+                  onClick: handleClear,
+                }, pendingAction === 'clear' ? t('manager.clearConfirm') : t('manager.clear')),
+              ),
+            ),
             saveError
               ? h('p', { className: 'dqp-field-hint dqp-field-hint-warn', role: 'alert' }, t('manager.saveFailed'))
               : null,

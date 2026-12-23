@@ -89,7 +89,11 @@ A single phrase can be hidden with the **eye** toggle on its card in the manager
 
 ## Managing phrases
 
-Open **Settings → Quick phrases**. The page has two layers: eleven behaviour options on top (two groups — display and shape, capacity and interaction), and one unified phrase panel below.
+Open **Settings → Quick phrases**. From top to bottom the page shows a row preview card, the eleven behaviour options and the phrase panel. The options are layered: the “Display & shape” base card (Position, Phrase row, Chip density, Chip content) and “Interaction & behaviour” (On click, When the composer has text), plus an “Advanced settings” card that starts collapsed (Border, Maximum visible, Overflow, Collapse button, Manage button). Once any advanced option is customised, its header shows “N customised” and the card opens by default when the page loads. There are still eleven options, and the storage keys and defaults are unchanged.
+
+The **row preview** renders the phrase row live from the current settings and labels it “position · shape”: all four shapes (show the full row, button group, fold into a pill, hide completely) are reflected; phrases are merged project-first, global-after, then truncated by “Maximum visible”. It is read-only and does not do width-based shedding (the real row beside the composer handles that) — when space runs out, CSS wraps, scrolls or clips according to “Overflow”.
+
+When “Phrase row” is “Fold into a pill” or “Hide completely”, a notice under the preview explains that some button details have no effect and offers a one-click “Back to full row”.
 
 > **Tip · Small-screen design polish**: on narrow screens (≤560px) the manager only refines layout — labels sit beside their dropdowns, explanations stay complete, touch targets grow (textarea 44px), section buttons share a row, margins tighten and long text wraps anywhere; **no element is removed and no behaviour changes** (a different mechanism from the row's width-based shedding above).
 
@@ -128,7 +132,7 @@ Phrases have two levels, **Global** and the **current project**, switched by the
 - **Chip preview**: each card shows the resulting chip and its character count, so a too-wide label is obvious before you send anything.
 - **Eye**: hide or restore that phrase. A hidden phrase leaves the row while its card stays in the manager with a "Hidden" badge.
 - **✕**: the first click only arms the delete ("Confirm"), a second click within four seconds removes the phrase.
-- **Add phrase** appends an empty card to the current level and focuses its caption. There are three maintenance actions — **Restore default phrases** (global tab only; restores the two built-ins), **Clear phrases** (removes the current level only; greyed out when that list is empty) and **Restore all settings** (returns the eleven options to Host Config / built-in defaults without touching phrases at either level). Each arms on the first click and runs on the second.
+- **Add phrase** is the only primary button in the panel header: it appends an empty card to the current level and focuses its caption. When the list is empty, the empty state offers the same action. The **Maintenance** strip at the bottom of the list holds **Restore default phrases** (global tab only; restores the two built-ins) and **Clear phrases** (removes the current level only; greyed out when that list is empty); both arm on the first click and run on the second. **Restore all settings** stays at the bottom of the settings area and returns the eleven options to Host Config / built-in defaults without touching phrases at either level, also in two steps.
 
 Changes save and apply immediately, no restart. The list lives in local browser storage (`localStorage`), scoped to the DSH Web origin — a different machine or cleared site data loses it. Each state maps to a key:
 

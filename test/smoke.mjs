@@ -2036,6 +2036,13 @@ assert.ok(rowsOf(managerWithoutT).length >= 1, 'manager renders without a t prop
     textOf(previewOf(pvTree)).includes('继续') && textOf(previewOf(pvTree)).includes('发布'),
     'the preview mirrors the phrase captions',
   )
+  assert.equal(byClass(pvTree, 'dqp-btn-primary').length, 1, 'the list keeps one primary add action')
+  managerSelect('dqp-placement').props.onChange({ target: { value: 'tool-right' } })
+  assert.ok(
+    has(previewOf(managerTree()), 'dqp-dock-tool'),
+    'the tool-row placement previews the compact row',
+  )
+  managerSelect('dqp-placement').props.onChange({ target: { value: 'composer-dock' } })
 
   managerSelect('dqp-border').props.onChange({ target: { value: 'none' } })
   pvTree = managerTree()
@@ -2055,6 +2062,9 @@ assert.ok(rowsOf(managerWithoutT).length >= 1, 'manager renders without a t prop
   assert.ok(walk(pillTree).some((n) => has(n, 'dqp-notice')), 'the pill mode explains the inactive options')
   buttonByText(pillTree, t('manager.inactiveAction')).props.onClick()
   assert.equal(managerSelect('dqp-rowmode').props.value, 'full', 'the notice action restores the full row')
+  managerSelect('dqp-rowmode').props.onChange({ target: { value: 'hidden' } })
+  assert.equal(managerSelect('dqp-border').props.disabled, true, 'the border is inactive while the row is hidden')
+  managerSelect('dqp-rowmode').props.onChange({ target: { value: 'full' } })
 
   let advTree = managerTree()
   const advToggle = () => walk(advTree).find((n) => n.type === 'button' && has(n, 'dqp-advanced-toggle'))
@@ -2069,10 +2079,17 @@ assert.ok(rowsOf(managerWithoutT).length >= 1, 'manager renders without a t prop
   walk(managerTree()).find((n) => n.type === 'button' && textOf(n).trim() === t('manager.clearConfirm')).props.onClick()
   const emptyTree = managerTree()
   assert.ok(walk(emptyTree).some((n) => has(n, 'dqp-empty')), 'an empty list shows the empty state')
+  assert.equal(byClass(emptyTree, 'dqp-btn-primary').length, 1, 'the empty state keeps one primary add action')
   assert.ok(
     walk(emptyTree).some((n) => has(n, 'dqp-empty') &&
       walk(n).some((child) => child.type === 'button' && textOf(child).includes(t('manager.add')))),
     'the empty state offers to add the first phrase',
+  )
+  setPhrases([{ id: 'p0-emoji', label: '表情', text: '🙂', icon: '', hidden: false }])
+  const emojiRow = rowsOf(managerTree())[0]
+  assert.ok(
+    textOf(emojiRow).includes(t('manager.chars').replace('{n}', '1')),
+    'the character count uses code points, so one emoji counts as one',
   )
 
   // Hand the shared state back for the sections that follow.

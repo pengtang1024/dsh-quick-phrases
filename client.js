@@ -2455,6 +2455,7 @@ window.__ModuleLoader__.load({
       'border:.5px solid var(--dsw-alias-border-l1,#3a3a3a);border-radius:var(--dsw-radius-sm,8px);' +
       'background:var(--dsw-alias-bg-layer-1,rgba(255,255,255,.03))}' +
       '.dqp-preview-row{flex:1 1 auto;min-width:0;max-width:100%;flex-wrap:nowrap;pointer-events:none}' +
+      '.dqp-preview-row.dqp-dock-tool{max-width:100%}' +
       '.dqp-preview-row.dqp-overflow-wrap{flex-wrap:wrap}' +
       '.dqp-preview-row.dqp-overflow-scroll{overflow-x:auto}' +
       '.dqp-preview-row .dqp-chip{cursor:default}' +
@@ -2785,7 +2786,8 @@ window.__ModuleLoader__.load({
       '.dqp-list-foot{padding:6px 10px}' +
       '.dqp-list-foot .dqp-linkbtn{min-height:36px;padding:0 8px;font-size:11px}' +
       '.dqp-empty{padding:22px 12px}' +
-      '}'
+      '}' +
+      '@media (prefers-reduced-motion:reduce){.dqp-page *{transition:none!important;animation:none!important}}'
 
     /* ------------------------------------------------------------------ *
      * Dock chips
@@ -3655,7 +3657,9 @@ window.__ModuleLoader__.load({
             previewShowsMark ? h('span', { key: 'mark', className: 'dqp-chip-mark' }, mark) : null,
             previewShowsLabel ? (phraseCaption(phrase) || t('manager.untitled')) : null),
             h('span', { className: 'dqp-meta-grow' }),
-            h('span', null, t('manager.chars').replace('{n}', String(phrase.text.length))),
+            // Count code points, not UTF-16 units: an emoji is one character
+            // to the user even though it occupies a surrogate pair.
+            h('span', null, t('manager.chars').replace('{n}', String(Array.from(phrase.text).length))),
           ),
 
           props.picking
@@ -4000,6 +4004,9 @@ window.__ModuleLoader__.load({
         label: t('manager.border'),
         hint: t('manager.borderHint'),
         value: borderNow,
+        // A completely hidden row renders no buttons, so the border has no
+        // visible effect there; the pill still has one, so only `hidden`.
+        disabled: rowHidden,
         onChange: setChipBorder,
         options: BORDER_MODES.map(function (value) {
           return { value: value, label: t(value === 'line' ? 'manager.borderLine' : 'manager.borderNone') }
@@ -4152,7 +4159,13 @@ window.__ModuleLoader__.load({
           showLabel ? h('span', { key: 'label', className: 'dqp-chip-label' }, caption) : null)
       }
 
+      var placementSpec = PLACEMENTS.filter(function (item) {
+        return item.value === placementNow
+      })[0] || PLACEMENTS[0]
       var previewRowClass = 'dqp-dock dqp-preview-row dqp-density-' + densityNow
+      // The tool-row placement is the compact variant; mirror it so density
+      // and chip sizes in the preview match what the composer will show.
+      if (placementSpec.compact) previewRowClass += ' dqp-dock-tool'
       if (borderNow === 'none') previewRowClass += ' dqp-flat'
       if (rowMode === 'group') previewRowClass += ' dqp-overflow-scroll'
       else if (overflowNow === 'wrap') previewRowClass += ' dqp-overflow-wrap'
@@ -4187,9 +4200,7 @@ window.__ModuleLoader__.load({
           previewGroup ? h('div', { className: 'dqp-group' }, previewChildren) : previewChildren)
       }
 
-      var placementLabel = t((PLACEMENTS.filter(function (item) {
-        return item.value === placementNow
-      })[0] || PLACEMENTS[0]).key)
+      var placementLabel = t(placementSpec.key)
       var rowModeLabel = t(rowMode === 'full' ? 'manager.rowModeFull'
         : rowMode === 'group' ? 'manager.rowModeGroup'
           : rowMode === 'pill' ? 'manager.rowModePill' : 'manager.rowModeHidden')
@@ -4311,11 +4322,13 @@ window.__ModuleLoader__.load({
                 h('h3', { className: 'dqp-section-title' }, t('manager.phrases')),
                 h('span', { className: 'dqp-badge' }, t('manager.count').replace('{n}', String(phrases.length))),
               ),
-              h('button', {
+              // The empty state owns the call to action when there is nothing
+              // to list; two identical primary buttons would just compete.
+              rows.length > 0 ? h('button', {
                 type: 'button',
                 className: 'dqp-btn dqp-btn-primary',
                 onClick: handleAdd,
-              }, '+ ' + t('manager.add')),
+              }, '+ ' + t('manager.add')) : null,
             ),
             h('div', { className: 'dqp-list' },
               rows.length > 0

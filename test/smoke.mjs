@@ -241,6 +241,9 @@ const React = {
     }
     return el
   },
+  // The production rows use React.memo; identity keeps the sandbox honest
+  // about rendering the component while skipping the memo bookkeeping.
+  memo: (component) => component,
   useState(init) {
     const store = cells
     const index = cursor++
@@ -412,6 +415,11 @@ function walk(node, out = []) {
   if (typeof node !== 'object') {
     out.push(node)
     return out
+  }
+  // Hook-free function components (the memoized phrase row) are expanded
+  // inline so assertions keep seeing the real elements they render.
+  if (typeof node.type === 'function') {
+    return walk(node.type({ ...node.props, children: node.children }), out)
   }
   out.push(node)
   ;(node.children || []).forEach((child) => walk(child, out))
@@ -2015,6 +2023,58 @@ assert.ok(rowsOf(managerWithoutT).length >= 1, 'manager renders without a t prop
   assert.deepEqual(stored(), [], 'clearing removes every phrase')
   assert.equal(phraseChips().length, 0, 'the dock renders no chips after clearing')
 
+  // ---- settings page: live preview, disclosure, notice, maintenance ----
+  managerSelect('dqp-content').props.onChange({ target: { value: 'text' } })
+  setPhrases([
+    { id: 'p0-preview-a', label: '继续', text: 'continue', icon: '', hidden: false },
+    { id: 'p0-preview-b', label: '发布', text: 'release', icon: '', hidden: false },
+  ])
+  const previewOf = (tree) => walk(tree).find((n) => has(n, 'dqp-preview-row'))
+  let pvTree = managerTree()
+  assert.ok(previewOf(pvTree), 'the manager renders a live row preview')
+  assert.ok(
+    textOf(previewOf(pvTree)).includes('继续') && textOf(previewOf(pvTree)).includes('发布'),
+    'the preview mirrors the phrase captions',
+  )
+
+  managerSelect('dqp-border').props.onChange({ target: { value: 'none' } })
+  pvTree = managerTree()
+  assert.ok(has(previewOf(pvTree), 'dqp-flat'), 'no border reaches the preview row')
+  managerSelect('dqp-border').props.onChange({ target: { value: 'line' } })
+
+  managerSelect('dqp-manage').props.onChange({ target: { value: 'hidden' } })
+  assert.ok(
+    !walk(previewOf(managerTree())).some((n) => has(n, 'dqp-chip-manage')),
+    'the hidden manage entry leaves the preview',
+  )
+  managerSelect('dqp-manage').props.onChange({ target: { value: 'text' } })
+
+  managerSelect('dqp-rowmode').props.onChange({ target: { value: 'pill' } })
+  const pillTree = managerTree()
+  assert.ok(walk(previewOf(pillTree)).some((n) => has(n, 'dqp-pill')), 'the pill mode previews the pill')
+  assert.ok(walk(pillTree).some((n) => has(n, 'dqp-notice')), 'the pill mode explains the inactive options')
+  buttonByText(pillTree, t('manager.inactiveAction')).props.onClick()
+  assert.equal(managerSelect('dqp-rowmode').props.value, 'full', 'the notice action restores the full row')
+
+  let advTree = managerTree()
+  const advToggle = () => walk(advTree).find((n) => n.type === 'button' && has(n, 'dqp-advanced-toggle'))
+  assert.equal(advToggle().props['aria-expanded'], false, 'advanced starts collapsed with default values')
+  advToggle().props.onClick()
+  advTree = managerTree()
+  assert.equal(advToggle().props['aria-expanded'], true, 'advanced opens on click')
+  assert.ok(!walk(advTree).some((n) => has(n, 'dqp-advanced-body-closed')), 'the open disclosure loses its closed class')
+
+  assert.ok(walk(managerTree()).some((n) => has(n, 'dqp-list-foot')), 'the phrases panel has a maintenance strip')
+  walk(managerTree()).find((n) => n.type === 'button' && textOf(n).trim() === t('manager.clear')).props.onClick()
+  walk(managerTree()).find((n) => n.type === 'button' && textOf(n).trim() === t('manager.clearConfirm')).props.onClick()
+  const emptyTree = managerTree()
+  assert.ok(walk(emptyTree).some((n) => has(n, 'dqp-empty')), 'an empty list shows the empty state')
+  assert.ok(
+    walk(emptyTree).some((n) => has(n, 'dqp-empty') &&
+      walk(n).some((child) => child.type === 'button' && textOf(child).includes(t('manager.add')))),
+    'the empty state offers to add the first phrase',
+  )
+
   // Hand the shared state back for the sections that follow.
   setPhrases([
     { id: 'p0-restore-a', label: '继续', text: 'continue', icon: '', hidden: false },
@@ -2031,7 +2091,9 @@ assert.ok(rowsOf(managerWithoutT).length >= 1, 'manager renders without a t prop
  * lays those elements out. Key selectors only — no brittle whole-block string. */
 
 const cssStyleNodes = (tree) => walk(tree).filter((n) => n.type === 'style')
-const style = cssStyleNodes(render('manager-css', sectionReg.component, { t }))[0]
+// The page now embeds the dock styles too (live preview); pick the manager one.
+const style = cssStyleNodes(render('manager-css', sectionReg.component, { t }))
+  .find((n) => n.props?.['data-dqp-style'] === 'manager')
 assert.ok(style, 'the manager embeds its own stylesheet')
 const managerCss = String(style.children.join(''))
 assert.ok(managerCss.includes('.dqp-card{'), 'the manager styles its setting groups with .dqp-card')
@@ -2079,23 +2141,27 @@ const narrowTree = render('narrow-manager', sectionReg.component, { t })
 const nodes = walk(narrowTree)
 const classesOf = (node) => String(node.props?.className ?? '').split(/\s+/)
 const hasClass = (node, cls) => classesOf(node).includes(cls)
-const legacyManagerGroupClasses = nodes.filter((node) =>
-  classesOf(node).some((cls) => cls === 'dqp-group' || cls.indexOf('dqp-group-') === 0),
-)
-assert.equal(legacyManagerGroupClasses.length, 0, 'the manager tree no longer uses the dock .dqp-group* classes')
+// The live preview intentionally borrows the dock vocabulary, so the
+// naming-collision check is scoped to the settings cards themselves.
+const legacyManagerGroupClasses = nodes
+  .filter((node) => hasClass(node, 'dqp-card'))
+  .flatMap((node) => walk(node))
+  .filter((node) => classesOf(node).some((cls) => cls === 'dqp-group' || cls.indexOf('dqp-group-') === 0))
+assert.equal(legacyManagerGroupClasses.length, 0, 'the settings cards do not use the dock .dqp-group* classes')
 for (const cls of ['dqp-card', 'dqp-card-head', 'dqp-card-title', 'dqp-card-body']) {
   assert.ok(nodes.some((node) => hasClass(node, cls)), 'the manager tree uses ' + cls)
 }
 
 const optionBlocks = nodes.filter((n) => hasClass(n, 'dqp-field'))
 assert.equal(optionBlocks.length, 11, 'all eleven setting fields render on a narrow screen')
-const optionIds = ['dqp-placement', 'dqp-rowmode', 'dqp-density', 'dqp-content', 'dqp-border',
-  'dqp-maxcount', 'dqp-overflow', 'dqp-collapseentry', 'dqp-click', 'dqp-autohide', 'dqp-manage']
+// Basic display card, basic behaviour card, then the advanced disclosure.
+const optionIds = ['dqp-placement', 'dqp-rowmode', 'dqp-density', 'dqp-content', 'dqp-click',
+  'dqp-autohide', 'dqp-border', 'dqp-maxcount', 'dqp-overflow', 'dqp-collapseentry', 'dqp-manage']
 const optionIdOrder = optionBlocks.map((b) => {
   const sel = walk(b).find((n) => n.type === 'select' && optionIds.includes(n.props.id))
   return sel ? sel.props.id : null
 })
-assert.deepEqual(optionIdOrder, optionIds, 'setting fields render in display-then-behavior order')
+assert.deepEqual(optionIdOrder, optionIds, 'setting fields render in display, behavior, then advanced order')
 for (const id of optionIds) {
   const select = nodes.find((n) => n.type === 'select' && n.props.id === id)
   assert.ok(select, 'dropdown #' + id + ' is present in the narrow render tree')

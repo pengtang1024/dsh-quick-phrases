@@ -59,6 +59,8 @@ const React = {
   createElement(type, props, ...children) {
     return { type, props: props ?? {}, children }
   },
+  // Production rows are memoized; the sandbox only needs the component itself.
+  memo: (component) => component,
   useState(init) {
     const index = cursor++
     if (!(index in cells)) cells[index] = typeof init === 'function' ? init() : init
@@ -132,6 +134,8 @@ function serialize(node) {
   if (typeof node === 'string' || typeof node === 'number') return esc(node)
   if (Array.isArray(node)) return node.map(serialize).join('')
   const { type, props, children } = node
+  // Hook-free function components (the memoized phrase row) render inline.
+  if (typeof type === 'function') return serialize(type({ ...props, children }))
   const attrs = []
   let value = null
   for (const [k, v] of Object.entries(props)) {
@@ -161,6 +165,11 @@ function collectNodes(node, out = []) {
   if (node == null || typeof node !== 'object') return out
   if (Array.isArray(node)) {
     node.forEach((child) => collectNodes(child, out))
+    return out
+  }
+  // Hook-free function components (the memoized phrase row) render inline.
+  if (typeof node.type === 'function') {
+    collectNodes(node.type({ ...node.props, children: node.children }), out)
     return out
   }
   out.push(node)

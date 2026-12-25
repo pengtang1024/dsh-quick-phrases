@@ -81,15 +81,15 @@ return {
 
 各设置项的取值与默认值见 [配置参考](CONFIGURATION.md)，形态与窄屏行为见 [显示参考](DISPLAY.md)；本节只讲实现机制。
 
-十五个 store 都是模块级状态 + `localStorage`，不经过 Host（Host Config 只作为内存初始值，见下文）。各设置项对应的**存储键、取值与默认值**详见 [CONFIGURATION.md 的存储键一节](CONFIGURATION.md#存储键)。
+十六个 store 都是模块级状态 + `localStorage`，不经过 Host（Host Config 只作为内存初始值，见下文）。各设置项对应的**存储键、取值与默认值**详见 [CONFIGURATION.md 的存储键一节](CONFIGURATION.md#存储键)。
 
 ### 存储与订阅
 
-`usePhrases()` / `usePlacement()` / `useClickMode()` / `useCollapsed()` / `useAutoHide()` / `useHidden()` / `useManageEntry()` / `useRowStyle()` / `useChipBorder()` / `useChipDensity()` / `useChipContent()` / `useMaxCount()` / `useOverflowMode()` / `useCollapseEntry()` 是 `useState` + `subscribe` 的小包装，同时监听 `storage` 事件，多窗口之间也能同步。全局短语仍由 `usePhrases()` 读取；项目短语由 `useProjectPhrases(projectKey)` 读取，两者各自维护 store、`useState` + `subscribe` 包装并监听 `storage` 事件。首次使用时按当前界面语言写入两条默认短语。
+`usePhrases()` / `usePlacement()` / `useClickMode()` / `useCollapsed()` / `useAutoHide()` / `useHidden()` / `useManageEntry()` / `useRowStyle()` / `useChipBorder()` / `useChipDensity()` / `useChipContent()` / `useMaxCount()` / `useOverflowMode()` / `useCollapseEntry()` 是 `useState` + `subscribe` 的小包装，同时监听 `storage` 事件，多窗口之间也能同步。全局短语仍由 `usePhrases()` 读取；项目短语由 `useProjectPhrases(projectKey)` 读取，项目生效方式由 `useProjectMode(projectKey)` 读取，三者各自维护 store、`useState` + `subscribe` 包装并监听 `storage` 事件。首次使用时按当前界面语言写入两条默认短语。
 
 全局与项目短语 hook 在挂载和页面重新聚焦（`focus` / `visibilitychange`）时从 `localStorage` 重读并与缓存比较，发现差异就更新 store 并通知订阅；`storage` 事件除各自的具体键外也处理 `key === null`（`localStorage.clear`）。短语写入采用事务顺序：先 `localStorage.setItem`，成功后才更新内存并通知订阅；写入失败（配额不足、存储被禁用等）只告警并保持原状态，不把未落盘的值显示出来。
 
-短语条目里除了 `id` / `label` / `text` 还有一个 `hidden` 布尔值（`normalize()` 缺成 `false`）和一个 `icon` 字符串（`normalize()` 缺成 `''`，见下文「短语图标」）。全局与项目短语共用同一套条目结构、`normalize()` 与过滤规则。短语行渲染前会滤掉 `hidden === true` 的条目，管理页则照常渲染并用 `dqp-row-muted` 变暗、加「已隐藏」徽标。
+短语条目里除了 `id` / `label` / `text` 还有一个 `hidden` 布尔值（`normalize()` 缺成 `false`）、一个 `pinned` 布尔值（`normalize()` 缺成 `false`，表示「常显」）和一个 `icon` 字符串（`normalize()` 缺成 `''`，见下文「短语图标」）。`hidden` 与 `pinned` 互斥：`normalize()` 在 `hidden === true` 时把 `pinned` 归 `false`，`updatedPhraseList()` 在显式写入其中一个为 `true` 时清掉另一个。全局与项目短语共用同一套条目结构、`normalize()` 与过滤规则。短语行渲染前会滤掉 `hidden === true` 的条目，管理页则照常渲染并用 `dqp-row-muted` 变暗、加「已隐藏」徽标；常显条目在管理页加「常显」徽标。
 
 可见性判断也在 `DockChips` 里，顺序固定：先把 hook 全部跑完（数量不随状态变化），再依次判断位置、彻底隐藏、折叠、最多显示条数、溢出策略与宽度降级；`shed` 走 `fitRowToWidth`，`wrap` / `scroll`（按钮组形态下 `wrap` 按 `scroll`）保留全部允许项交给容器 CSS。
 
@@ -100,7 +100,9 @@ return {
 - 全局短语沿用 `dsh.quick-phrases.v1`，格式不变，原有短语升级后自动视为全局；默认两条「继续」「发版」也是全局。
 - 项目短语存 `dsh.quick-phrases.projects.v1`（`PROJECTS_KEY`），值为 `{ "<项目路径>": Phrase[] }`；写入时只保留非空项目数组，某个项目被清空后从对象里移除该键。读取时先把旧存储键规范化并合并到规范键，旧数据不丢，下次写入迁移为规范键。
 
-全局与项目是两个独立的 store，各自订阅 `storage` 事件；`usePhrases()` 与 `useProjectPhrases()` 的 `storage` 监听同时覆盖 `STORAGE_KEY`、`PROJECTS_KEY` 与 `key === null`。任一窗口改动全局或某个项目的短语、或调用 `localStorage.clear`，其他窗口读到的对应级别会同步更新。
+全局与项目是两个独立的 store，各自订阅 `storage` 事件；`usePhrases()` 与 `useProjectPhrases()` 的 `storage` 监听同时覆盖 `STORAGE_KEY`、`PROJECTS_KEY`、`PROJECT_MODES_KEY` 与 `key === null`。任一窗口改动全局或某个项目的短语、项目生效方式、或调用 `localStorage.clear`，其他窗口读到的对应级别会同步更新。
+
+项目生效方式存在 `dsh.quick-phrases.project-modes.v1`（`PROJECT_MODES_KEY`），值为 `{ "<项目路径>": "project" }`。默认 `merge` 不落盘；只有选「项目优先」才写入 `project`，选回「合并」时删除该项目的覆盖项，空对象时整个键被移除。读取时项目键同样经 `normalizeProjectPath()` 规范化，未知值一律按默认 `merge` 处理；JSON 损坏时保留原值、拒绝覆盖（与项目短语相同）。`setProjectMode(key, mode)` 先写 `localStorage` 成功再更新内存并 `emit()`；`projectModeOf(key)` 返回 `'merge'` 或 `'project'`。
 
 ### 项目识别与 active project
 
@@ -110,9 +112,13 @@ return {
 
 ### 短语合并与显示
 
-短语行取当前项目级短语在前、全局短语在后，合并后同一级内保持自己的列表顺序；随后两级统一经过原有的 text 非空与单条 `hidden` 过滤，再进入既有的最多显示、溢出策略（舍弃末尾 / 换行 / 横向滚动；按钮组形态下「换行」按「横向滚动」处理，存储值不变）、宽度拟合、自动收起与整排隐藏判断。`Chips` 里就是 `projectPhrases.concat(phrases)` 后再过滤；没有识别到当前项目时只有全局短语。合并只发生在渲染读取阶段，不合并写入存储，也不新增显示设置项。
+短语行按当前项目的生效方式取数：`resolveScope(projectEntries, globalEntries, projectMode)` 在 `merge`（默认）下返回 `projectEntries.concat(globalEntries)`（项目在前、全局在后），在 `project` 下返回 `projectEntries.length > 0 ? projectEntries : globalEntries`（只用项目短语，项目为空时回退全局）。同一级内保持自己的列表顺序；随后统一经过原有的 text 非空与单条 `hidden` 过滤，再进入最多显示、溢出策略（舍弃末尾 / 换行 / 横向滚动；按钮组形态下「换行」按「横向滚动」处理，存储值不变）、宽度拟合、自动收起与整排隐藏判断。没有识别到当前项目时只有全局短语。取数只发生在渲染读取阶段，不合并写入存储，也不新增显示设置项。
 
-管理页中新增、删除、隐藏、图标、拖动 / ↑ / ↓ 排序与清空只作用于当前选中的级别；「恢复默认短语」只在全局档提供，项目档不提供该按钮；「恢复全部设置」仍只重置十一项全局设置，不动任何级别的短语。
+最多显示由 `limitByPinned(items, limit, isPinned)` 应用：先统计常显条目数，常显条目全部保留并占用名额，其余条目按列表顺序补足 `limit - 常显数`；常显条目本身超过上限时全部保留。宽度拟合把每条是否常显作为 `pinned` 数组传给 `fitRowToWidth()`，常显条目与第一条可用短语受保护，舍弃时先丢未常显的末尾条目；只剩受保护条目仍超宽时停止舍弃（整排可能换行 / 溢出，而不是隐藏常显短语）。`wrap` / `scroll` 模式保留全部允许项，常显条目同样包含在内。整排折叠（`folded`）与彻底隐藏（`hidden`）仍优先于常显，常显只影响「最多显示」与宽度舍弃。
+
+管理页中新增、删除、隐藏、常显、图标、拖动 / ↑ / ↓ 排序与清空只作用于当前选中的级别；「恢复默认短语」只在全局档提供，项目档不提供该按钮；「恢复全部设置」仍只重置十一项全局设置，不动任何级别的短语，也不重置项目生效方式。
+
+逐条复制 / 转移由 `copyPhraseToOtherScope(scope, index, projectKey)` 与 `movePhraseToOtherScope(scope, index, projectKey)` 完成：复制总是生成新 id 并追加到目标级；转移保留 id（目标级已有同 id 时换新 id），先写目标级、再写源级，源级写入失败时回滚目标级。两者都保留 `label` / `text` / `icon` / `hidden` / `pinned`，目标级是当前项目或全局；没有当前项目时 `projectKey` 为空，复制 / 转移到项目直接返回 `false`。
 
 ### 枚举开关工厂
 
@@ -174,8 +180,8 @@ plan     = fitRowToWidth(available, {...}) // 只在未折叠时按可用宽度�
 
 - `measure()` 用 `contentWidthOf(node)` 取小数内容盒宽度：优先用 `getBoundingClientRect().width`（保留小数，避免 `clientWidth` 取整；不可用或为 0 时回退 `clientWidth`），再减去 `getComputedStyle` 的左右 padding；样式不可用或 padding 值非法时直接返回测量到的宽度。同时缓存每个胶囊的实测宽度（`metricsRef`），每次渲染同步测一遍。`ResizeObserver` 存在时再观察整行节点，容器无 React 更新地变化时补一次测量。没有 DOM 或拿不到宽度就渲染整排（安全降级）。
 - **首帧兜底**：首帧常报宽度为 0（真机 WebView 尤其常见），单靠 `ResizeObserver` 不保证补测。首次挂载时若宽度仍为 0，用 `requestAnimationFrame`（缺失时降级 `setTimeout(0)`）排有界延迟补测——只在宽度仍不可用时重试，最多 3 次；即使 `ResizeObserver` 不存在也会完成二次测量。只有测量值（available / 尾部宽度 / 短语宽度）真变化才更新 `metricsRef` 并 `bumpWidth` 触发重渲染，避免假变化抖动；组件卸载时置 `disposed` 并清掉待执行的 rAF / timeout 与 observer，防止跨会话残留。
-- **按作用域与 `phrase.id` 缓存**：短语 chip 带 `data-dqp-phrase-id`（仍是原始 id）；全局短语的宽度缓存键为 `phrase.id`，项目短语另加 `project:<id>` 前缀，并额外写 `data-dqp-cache-id`，测量时优先读它、缺失再回退 `data-dqp-phrase-id`；跨作用域缺失 id 的 fallback 也不冲突。被舍弃的短语保留其缓存宽度，否则丢一个后下一帧估算成 0px 会让行来回抖动；cache signature 覆盖密度、按钮内容、紧凑位置、按钮组状态、项目键与每条可用短语的 id / 标签 / 图标 / 发送内容，任一变化就清空 `metricsRef.current.phrases` 并重测，避免被舍弃的短语长期沿用旧宽度。测量遍历子节点时按类名分流：`.dqp-chip-collapse` / `.dqp-chip-manage` 的宽度单独记到 `collapseWidth` / `manageWidth`，`.dqp-pill` 与非 `.dqp-chip` 子节点直接跳过，没有有效缓存 id 的不写入短语缓存——避免按下标缓存时被折叠 pill 与空洞污染，导致同一宽度下舍弃结果漂移。
-- 无 DOM 的纯函数 `fitRowToWidth(available, options)` 计算存活方案 `{ phraseCount, collapse, manage }`：先算当前总占用（各胶囊宽 + 间距）；`joined: true`（按钮组）时短语与尾控件同在一个 `.dqp-group` 内、相邻无 gap，且 `.dqp-group .dqp-chip` 通过 `margin-left:-.5px` 相邻重叠，拟合时不再累加 gap 并扣除每对相邻段 `0.5px` 的重叠；只有非 joined 行才按 `数量 - 1` 计 gap。拟合带 `0.25px` 容差（`FIT_TOLERANCE`），只吸收子像素求和误差；超宽时仍按固定优先级舍弃——**收起按钮（`.dqp-chip-collapse`）→ 管理按钮（`.dqp-chip-manage`）→ 短语从末尾往前逐个（`phraseCount--`）**；**第一条可用短语永不丢弃**，一条短语都没有时收起与管理仍可达。管理入口设为 `hidden` 时 `manage` 从一开始就是 `false`。
+- **按作用域与 `phrase.id` 缓存**：短语 chip 带 `data-dqp-phrase-id`（仍是原始 id）；全局短语的宽度缓存键为 `phrase.id`，项目短语另加 `project:<id>` 前缀，并额外写 `data-dqp-cache-id`，测量时优先读它、缺失再回退 `data-dqp-phrase-id`；跨作用域缺失 id 的 fallback 也不冲突。被舍弃的短语保留其缓存宽度，否则丢一个后下一帧估算成 0px 会让行来回抖动；cache signature 覆盖密度、按钮内容、紧凑位置、按钮组状态、项目键、项目生效方式与每条可用短语的 id / 标签 / 图标 / 发送内容，任一变化就清空 `metricsRef.current.phrases` 并重测，避免被舍弃的短语长期沿用旧宽度。测量遍历子节点时按类名分流：`.dqp-chip-collapse` / `.dqp-chip-manage` 的宽度单独记到 `collapseWidth` / `manageWidth`，`.dqp-pill` 与非 `.dqp-chip` 子节点直接跳过，没有有效缓存 id 的不写入短语缓存——避免按下标缓存时被折叠 pill 与空洞污染，导致同一宽度下舍弃结果漂移。
+- 无 DOM 的纯函数 `fitRowToWidth(available, options)` 计算存活方案 `{ phraseCount, collapse, manage }`；传入 `pinned` 数组时额外返回 `keep`（每条是否保留），`phraseCount` 为保留条数。先算当前总占用（各胶囊宽 + 间距）；`joined: true`（按钮组）时短语与尾控件同在一个 `.dqp-group` 内、相邻无 gap，且 `.dqp-group .dqp-chip` 通过 `margin-left:-.5px` 相邻重叠，拟合时不再累加 gap 并扣除每对相邻段 `0.5px` 的重叠；只有非 joined 行才按 `数量 - 1` 计 gap。拟合带 `0.25px` 容差（`FIT_TOLERANCE`），只吸收子像素求和误差；超宽时仍按固定优先级舍弃——**收起按钮（`.dqp-chip-collapse`）→ 管理按钮（`.dqp-chip-manage`）→ 未常显的短语从末尾往前逐个**；**第一条可用短语与所有常显短语永不丢弃**，只剩受保护条目仍超宽时停止舍弃（整排可能换行 / 溢出，而不是隐藏常显短语）。一条短语都没有时收起与管理仍可达。管理入口设为 `hidden` 时 `manage` 从一开始就是 `false`。
 - 宽度来源：生产渲染只读真实 DOM 测量（`metricsRef.current.available` / 按作用域缓存键记录的短语缓存）；测试探针仅在显式启用后才参与（见下文「测试」）。短语宽度依次取探针（启用时，按可用位置下标，属测试契约）→ DOM 缓存（按作用域缓存键）→ 按标题字数估算（工具行封顶 130px，普通行 200px）。窗口变宽后同一套规则会把控件自动加回来。
 - 窄屏自动舍弃是纯渲染层行为，不写任何 `localStorage` 键、不新增设置项；四态 full/group/pill/hidden、自动收起 / peek、单条隐藏、管理入口的「齿轮图标 / 隐藏入口」两态（历史 `text` 视为 `icon`）等既有行为不变。「收起」在窄屏不可见时，仍可通过草稿自动收起或设置页「短语行显示 = 收成胶囊」折叠整排，管理入口不可见时仍可从设置页进入。
 
@@ -185,15 +191,17 @@ plan     = fitRowToWidth(available, {...}) // 只在未折叠时按可用宽度�
 
 ### 行预览
 
-预览按与短语行相同的顺序合并当前项目与全局短语，做 text 非空 / 单条 `hidden` 过滤并按「最多显示」截断，再按四态渲染：整排与按钮组显示 chip 和尾部控件，「收成胶囊」只画胶囊，「彻底隐藏」画一条带眼睛图标的说明。标题右侧显示「位置 · 形态」。预览是只读渲染（chip 均为 `span`），不跑 `fitRowToWidth` 的宽度测量与逐级舍弃；宽度不够时只按 CSS 换行、滚动或裁切。选到「收成胶囊」或「彻底隐藏」时，预览卡只展示对应形态。
+预览按与短语行相同的生效方式取数（`resolveScope`），做 text 非空 / 单条 `hidden` 过滤并按「最多显示」截断（`limitByPinned`，常显短语始终保留），再按四态渲染：整排与按钮组显示 chip 和尾部控件，「收成胶囊」只画胶囊，「彻底隐藏」画一条带眼睛图标的说明。标题右侧显示「位置 · 形态」，有当前项目时追加生效方式（合并 / 项目优先）。预览是只读渲染（chip 均为 `span`），不跑 `fitRowToWidth` 的宽度测量与逐级舍弃；宽度不够时只按 CSS 换行、滚动或裁切。选到「收成胶囊」或「彻底隐藏」时，预览卡只展示对应形态。
 
 ### 设置分层与短语面板
 
-页面编排固定为：页头 → `.dqp-preview-card` 行预览卡 → 短语面板（作用域分段标签 + 列表 + 维护条）→ `.dqp-settings`「显示与交互」设置区（标题行右侧放两步确认的「恢复全部设置」）→ 页脚提示与 star 行。`chipsInactive` 时，提示条（`.dqp-notice`，含「改回整排」并调用 `setRowMode('full')`）渲染在设置区标题行下方、`.dqp-groups` 两张设置卡之前；预览卡只继续展示对应形态。
+页面编排固定为：页头 → `.dqp-preview-card` 行预览卡 → 短语面板（作用域分段标签 + 当前项目生效方式卡 + 列表 + 维护条）→ `.dqp-settings`「显示与交互」设置区（标题行右侧放两步确认的「恢复全部设置」）→ 页脚提示与 star 行。`chipsInactive` 时，提示条（`.dqp-notice`，含「改回整排」并调用 `setRowMode('full')`）渲染在设置区标题行下方、`.dqp-groups` 两张设置卡之前；预览卡只继续展示对应形态。
 
 `settingField` 渲染 `.dqp-field`：标签在左、`.dqp-choices` 分段选项组在右，每项是带 `aria-pressed` 与 `data-value` 的 `.dqp-choice` 按钮，组带 `role=group` 与 `aria-labelledby`，不再生成原生 `<select>`；字段始终一眼可见、一次点选。DOM id 仍为 `dqp-placement` 等，并落在选项组上。两张常驻设置卡由 `settingGroup` 生成：「显示与形态」含显示位置、短语行显示、按钮密度、按钮内容、边框（5 项）；「交互与行为」含点按短语时、输入框有内容时、管理入口、收起按钮（4 项）。「高级设置」是一张跨两列的 disclosure 卡，卡头本身是带 `aria-expanded` 的 `<button>`，只含最多显示与超出时（2 项）；两字段始终挂载、收起时只加 `dqp-advanced-body-closed` 隐藏，因此 DOM id、状态与无障碍关联不会消失；任一偏离默认值时标题追加「已自定义 N 项」，进入页面时默认展开。所有设置仍为十一项，存储键、默认值与 Host Config 机制不变。
 
 短语面板标题栏只保留「新增短语」一个主按钮；「恢复默认短语」（仅全局档）与「清空短语」（空列表禁用）收在列表底部的维护条里，两步确认不变；空列表显示带「新增短语」按钮的空状态。管理入口字段只渲染「齿轮图标 / 隐藏入口」两个分段选项：值取 `manageNow === 'hidden' ? 'hidden' : 'icon'`，所以历史 `text` 在界面上映射成选中的「齿轮图标」；`setManageEntry` 只写 `icon` / `hidden`，默认不写键。
+
+短语面板在作用域分段标签下方、列表上方渲染 `.dqp-mode-card`（仅当前项目可用时）：内含 `#dqp-project-mode` 分段选项（`merge` / `project`），提示文案在项目短语为空且选 `project` 时追加回退说明；切换只写 `PROJECT_MODES_KEY`，不触碰短语。每条短语卡片的操作区依次为眼睛、常显（`.dqp-pin`）、上移、下移、复制（`.dqp-copy`）、转移（`.dqp-transfer`）与删除；复制 / 转移的目标级由当前作用域决定，没有当前项目时目标为项目的按钮禁用。操作成功后列表下方短暂显示 `.dqp-status`（`role=status`），失败时显示保存失败提示；转移成功会清空未完成的删除 / 图标 / 焦点 / 拖拽状态。
 
 ### 短语行的 memo 化
 
@@ -238,6 +246,7 @@ margin: 0 auto;
 - **管理入口与单条隐藏**：`#dqp-manage` 只提供 `icon` 与 `hidden` 两个分段选项（历史 `text` 映射为选中的 `icon`）；默认不写 `manage.v1`，`text` 与 `icon` 都渲染同一个齿轮 `svg` 且无文字、`aria-label` 都是「管理」；点选 `hidden` 持久化 `hidden` 且行尾没有管理 chip（短语 chips 照常渲染），点选 `icon` 写回 `icon` 并恢复管理 chip。隐藏一条后短语行少一个 chip，管理页的短语卡片仍保留并带 `dqp-row-muted`；字典还有一条 zh/en 键集合完全对称的断言。
 - **按钮组与图标（0.11.0 追加）**：`#dqp-rowmode` 的选项组经 `selectById` 依次提供 `full` / `group` / `pill` / `hidden` 四项；选 `group` 写 `rowstyle.v1='group'`、把 `collapsed` 归 `'0'` 且不写 `hidden`，dock 里渲染出唯一一个 `.dqp-group` 容器、容器内短语按钮带 `data-dqp-phrase-id` 且可点击写入草稿，同时「收起」与管理齿轮也在同一分段容器内并按宽度拟合出现；从 group 切到 `full` / `pill` 会把 `rowstyle` 写回 `'row'`；短语 `icon` 是内置名时渲染 `svg`、是 emoji 时作为按钮文本渲染、内联编辑标签时保留原 `icon` 字段；管理页图标选择器点开后恰好有 30 个 `dqp-icon-choice`，分 6 个 `.dqp-icon-group`，选项名称走本地化字典，旧 selector id（如 `bolt`、`rocket`）不在面板里但仍可渲染。
 - **全局 / 项目两级（0.14.0 追加）**：覆盖全局键格式不变且原有短语视为全局、默认两条属于全局；项目键只保留非空项目数组、项目键的 cwd 回退与去尾部斜杠、显示名的 workspace 标题回退；短语行按项目在前、全局在后合并并继续应用 text 非空 / 单条 hidden 过滤与既有显示规则；管理页切换只作用于当前档、「恢复默认短语」仅全局档提供、项目档清空不影响全局；未识别到项目时项目档禁用并提示、只有全局可用；全局与项目分别订阅 `storage` 事件。
+- **项目生效方式、逐条复制 / 转移与常显（0.17.0 追加）**：smoke 覆盖默认合并（项目在前、全局在后）、项目优先（项目为空回退全局）、按项目隔离与 `project-modes.v1` 只存非默认值、未知值回落合并、`storage` 事件刷新与无项目时隐藏选项；逐条复制 / 转移覆盖双向、新 id、目标追加、保留字段、无项目禁用、存储失败不落盘与转移回滚；常显覆盖 `pinned` 持久化、与 `hidden` 互斥、最多显示优先保留、宽度舍弃保护、预览同步与 `fitRowToWidth` 的 `pinned` / `keep` 返回；七语字典补齐新键。
 - **手机端按钮组、宽度与状态（0.14.1/0.14.2 修复追加）**：smoke 的假 DOM 递归展开数组子节点，修正原有宽度 fixture 的期望并真正断言测量缓存；提供卸载 / 清理避免 `storage` 监听残留与假阳性。断言默认下方行不套 `.dqp-dock-inset`（也不再使用固定宽度类）、上方行保留 `.dqp-dock-inset`；`contentWidthOf` 用小数内容盒宽度（含 padding 扣除与回退）；`fitRowToWidth` 的 `joined` 拟合无 gap 并扣除 `-.5px` 重叠；管理页 CSS 与渲染树使用 `.dqp-card*` 且不含 `.dqp-group*`（含窄屏 `@media` 段）；`activeProject` 随会话注册 / 卸载、管理页无项目时禁用并在项目变化时清理临时状态；存储挂载重读 / 重新聚焦刷新 / `key=null` / 事务写入失败；Windows 路径规范化与旧键合并；按钮组 + 换行按滚动；`project:<id>` 缓存作用域与标签 / 图标 / 密度 / 内容 / 按钮组 / 短语集合变化时清空缓存。
 
 与宽度降级相关的断言走测试探针 `window.__DQP_WIDTH_FIT__`（`fit` 纯函数 + `setAvailableWidth` / `setChipWidths` / `setTrailingWidths` 注入宽度 + `reset` 复位；沙箱没有 DOM / ResizeObserver，由探针代替真实测量）：纯函数 `fit` 依次覆盖**四级**——够宽全部保留 → 稍窄先丢 `collapse` → 更窄丢 `manage` → 再窄短语从末尾往前逐个减少 → 极窄只剩 1 个短语且两个尾部控件都没了；另测 `manage:false` 入参恒不渲染管理、无短语时收起与管理仍可达。DOM 渲染段用探针固定每个胶囊宽度，按几个宽度档位（渲染名前缀 `wf-`）断言存活 chip 的数量与顺序，末尾 `reset()` 恢复真实测量。
@@ -252,6 +261,7 @@ margin: 0 auto;
 
 - 插件只依赖 `slots` / `locale` 两个宿主服务，以及会话组件自带的标准 props；宿主升级时优先检查这两个契约。
 - 存储结构一旦变更要升版本键（`…v1` → `…v2`）并写迁移，别原地改字段含义。
+- 短语条目新增可选字段 `pinned`（常显），旧数据缺省为 `false`，不改变 `dsh.quick-phrases.v1` / `projects.v1` 的既有字段含义；项目生效方式使用新键 `dsh.quick-phrases.project-modes.v1`，只保存非默认的 `project`，不影响既有键。
 - 组件文案必须走字典（`DICTS` 的七种语言），各语言键要一一对称；测试会读到 `t` 座位缺失的情况。
 
 ## 相关

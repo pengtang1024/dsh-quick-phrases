@@ -159,8 +159,9 @@ const themeCss = fs.existsSync(THEME_CSS)
   : '/* theme tokens not found — set DQP_ASAR to the host app.asar node_modules/@deepseek-ai */'
 const managerHtml = serialize(render('manager', manager, { t }))
 
-/* The completely hidden row must leave the page empty; the manager dropdown is
-   the only way back, so render that state too instead of trusting it blind. */
+/* The completely hidden row must leave the page empty; the manager's row-mode
+   control is the only way back, so render that state too instead of trusting
+   it blind. */
 function collectNodes(node, out = []) {
   if (node == null || typeof node !== 'object') return out
   if (Array.isArray(node)) {
@@ -177,14 +178,41 @@ function collectNodes(node, out = []) {
   return out
 }
 const manageProps = { t }
-const selectById = (id) =>
-  collectNodes(render('preview-manager', manager, manageProps)).find(
-    (n) => n.type === 'select' && n.props.id === id,
+// Settings are segmented buttons now; this adapter exposes value / onChange
+// for the static preview's state setup (same shape as the old <select>).
+const selectById = (id) => {
+  const tree = render('preview-manager', manager, manageProps)
+  const group = collectNodes(tree).find(
+    (n) =>
+      n.props?.id === id &&
+      String(n.props?.className ?? '').split(/\s+/).includes('dqp-choices'),
   )
+  if (!group) return undefined
+  const buttons = collectNodes(group).filter(
+    (n) => n.type === 'button' && String(n.props?.className ?? '').split(/\s+/).includes('dqp-choice'),
+  )
+  return {
+    props: {
+      id,
+      get value() {
+        const on = buttons.find((b) => b.props['aria-pressed'] === true)
+        return on ? on.props['data-value'] : undefined
+      },
+      get disabled() {
+        return buttons.length > 0 && buttons.every((b) => b.props.disabled === true)
+      },
+      onChange: (event) => {
+        const target = buttons.find((b) => b.props['data-value'] === event.target.value)
+        assert.ok(target, 'choice ' + event.target.value + ' exists in #' + id)
+        if (target.props['aria-pressed'] !== true && target.props.disabled !== true) target.props.onClick()
+      },
+    },
+  }
+}
 const rowModeSelect = () => selectById('dqp-rowmode')
 const manageSelect = () => selectById('dqp-manage')
-assert.ok(rowModeSelect(), 'the manager offers a row-mode dropdown')
-assert.ok(manageSelect(), 'the manager offers a manage-entry dropdown')
+assert.ok(rowModeSelect(), 'the manager offers a row-mode segmented control')
+assert.ok(manageSelect(), 'the manager offers a manage-entry segmented control')
 const dockStub = { t, inputActions: { setDraft() {} }, openManager: () => true }
 
 rowModeSelect().props.onChange({ target: { value: 'hidden' } })
@@ -192,7 +220,7 @@ const hiddenManagerHtml = serialize(render('preview-manager-hidden', manager, ma
 const hiddenDockHtml = serialize(render('preview-dock-hidden', dock, dockStub))
 assert.equal(hiddenDockHtml, '', 'a completely hidden row renders nothing at all')
 
-// The three row modes and the three manage entries each get a state to look at.
+// The row-mode and manage-entry states each get a render to look at.
 const buttonsByClass = (tree, className) =>
   collectNodes(tree).filter(
     (n) => n.type === 'button' && String(n.props?.className ?? '').includes(className),
@@ -213,8 +241,7 @@ assert.equal(collapseBtn.props['aria-label'], t('dock.collapseHint'), 'the fold 
 assert.ok(collectNodes(collapseBtn).some((n) => n.type === 'svg'), 'the fold chip renders an svg')
 const fullDockHtml = serialize(fullDockTree)
 
-assert.equal(manageSelect().props.value, 'text', 'the manage entry defaults to the stored text value')
-manageSelect().props.onChange({ target: { value: 'icon' } })
+assert.equal(manageSelect().props.value, 'icon', 'the manage entry defaults to the gear (legacy text maps to icon)')
 const manageIconTree = render('preview-dock-manage-icon', dock, dockStub)
 assert.equal(buttonsByClass(manageIconTree, 'dqp-chip-manage').length, 1, 'the icon manage entry keeps one button')
 assert.ok(collectNodes(manageIconTree).some((n) => n.type === 'svg'), 'the icon manage entry renders an svg')
@@ -229,7 +256,7 @@ const manageHiddenTree = render('preview-dock-manage-hidden', dock, dockStub)
 assert.equal(buttonsByClass(manageHiddenTree, 'dqp-chip-manage').length, 0, 'the hidden manage entry renders no manage chip')
 assert.equal(buttonsByClass(manageHiddenTree, 'dqp-chip').length, 3, 'the two phrases and the fold chip still render')
 const manageHiddenDockHtml = serialize(manageHiddenTree)
-manageSelect().props.onChange({ target: { value: 'text' } }) // back to the default for the pages below
+manageSelect().props.onChange({ target: { value: 'icon' } }) // back to the default for the pages below
 
 const PAGE_CSS = `
   html, body { margin: 0; padding: 0; }
@@ -269,8 +296,8 @@ ${hiddenManagerHtml}
   console.log('wrote', file, html.length + ' bytes')
 }
 
-/* Row-mode / manage-entry showcase: the three visibility states of the row and
-   the three manage entries, so the new dropdowns can be eyeballed. */
+/* Row-mode / manage-entry showcase: the visibility states of the row and both
+   manage entries, so the segmented options can be eyeballed. */
 for (const dark of [true, false]) {
   const html = `<!doctype html><html><head><meta charset="utf-8"><style>${themeCss}</style><style>${PAGE_CSS}
     body { padding: 16px; }
@@ -428,15 +455,17 @@ ${tierHtml.join('\n')}
   // Only the selected placement renders, so switch it through the manager's own
   // control instead of poking at module state.
   const managerTree = render('preview-manager', managerReg.component, { t })
-  let placementSelect = null
-  ;(function walk(node) {
-    if (node == null || typeof node !== 'object') return
-    if (Array.isArray(node)) return node.forEach(walk)
-    if (node.type === 'select' && node.props?.id === 'dqp-placement') placementSelect = node
-    ;(node.children ?? []).forEach(walk)
-  })(managerTree)
-  assert.ok(placementSelect, 'the manager offers a position dropdown')
-  placementSelect.props.onChange({ target: { value: 'input-dock' } })
+  const placementChoices = collectNodes(managerTree).find(
+    (n) =>
+      n.props?.id === 'dqp-placement' &&
+      String(n.props?.className ?? '').split(/\s+/).includes('dqp-choices'),
+  )
+  assert.ok(placementChoices, 'the manager offers a position segmented control')
+  const inputDockChoice = collectNodes(placementChoices).find(
+    (n) => n.type === 'button' && n.props['data-value'] === 'input-dock',
+  )
+  assert.ok(inputDockChoice, 'the position control offers the above-composer option')
+  inputDockChoice.props.onClick()
   const topTree = render('top', topReg.component, props)
   const topHtml = serialize(topTree)
   assert.ok(hasDockClass(topTree, 'dqp-dock-inset'), 'the above-composer row keeps the card-inset geometry')
@@ -482,9 +511,9 @@ ${tierHtml.join('\n')}
 
 /* Narrow-screen manager preview: the real manager HTML at phone widths (390px and
    320px), so the compact @media (max-width:560px) layout can be eyeballed —
-   labels beside dropdowns, full explanation lines, 36px controls, wrapped
-   previews, and no horizontal overflow. The --shot sizes below set the device
-   width so the stylesheet's media query actually applies. */
+   labels above full-width segmented choices, full explanation lines, 36px
+   controls, wrapped previews, and no horizontal overflow. The --shot sizes
+   below set the device width so the stylesheet's media query actually applies. */
 for (const width of [390, 320]) {
   for (const dark of [true, false]) {
     const narrowCss = `
@@ -531,7 +560,7 @@ ${managerHtml}
   const dockReg = registrations.find((r) => r.options.id === 'quick-phrases-dock')
   const setSelect = (id, value) => {
     const select = selectById(id)
-    assert.ok(select, 'the manager offers the ' + id + ' dropdown')
+    assert.ok(select, 'the manager offers the ' + id + ' segmented control')
     select.props.onChange({ target: { value } })
   }
   setSelect('dqp-placement', 'composer-dock')

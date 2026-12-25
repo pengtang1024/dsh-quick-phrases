@@ -26,6 +26,7 @@ window.__ModuleLoader__.load({
     var NS = 'dsh-quick-phrases'
     var STORAGE_KEY = 'dsh.quick-phrases.v1'
     var PROJECTS_KEY = 'dsh.quick-phrases.projects.v1'
+    var PROJECT_MODES_KEY = 'dsh.quick-phrases.project-modes.v1'
     var PLACEMENT_KEY = 'dsh.quick-phrases.placement.v1'
     var CLICK_KEY = 'dsh.quick-phrases.click.v1'
     var COLLAPSE_KEY = 'dsh.quick-phrases.collapsed.v1'
@@ -37,6 +38,7 @@ window.__ModuleLoader__.load({
     var SECTION_ORDER = 26
     var HINT_TIMEOUT_MS = 3600
     var CONFIRM_TIMEOUT_MS = 4000
+    var STATUS_TIMEOUT_MS = 2400
 
     /**
      * Where the phrase row lives. Each value is one composer slot; the manager
@@ -65,6 +67,16 @@ window.__ModuleLoader__.load({
      */
     var CLICK_MODES = ['send', 'fill']
     var DEFAULT_CLICK = 'send'
+
+    /**
+     * How a project's phrases combine with the global list. `merge` (default)
+     * shows project phrases first and global phrases after; `project` shows
+     * only the project phrases and falls back to global when the project list
+     * is empty. Stored per project; only the non-default `project` value is
+     * persisted, so an absent entry means the default merge mode.
+     */
+    var PROJECT_MODES = ['merge', 'project']
+    var DEFAULT_PROJECT_MODE = 'merge'
 
     /**
      * What happens to the row while the composer already holds text or files.
@@ -165,6 +177,11 @@ window.__ModuleLoader__.load({
         'manager.scopeProject': '项目',
         'manager.scopeProjectName': '当前项目：{name}',
         'manager.scopeHint': '尚未识别当前项目；请先打开一个带工作目录的会话。',
+        'manager.projectMode': '当前项目生效方式',
+        'manager.projectModeHint': '合并：项目短语在前、全局短语在后（默认）；项目优先：只用项目短语，项目为空时回退到全局短语。',
+        'manager.projectModeMerge': '合并',
+        'manager.projectModeProject': '项目优先',
+        'manager.projectModeFallback': '项目短语为空，短语行当前回退显示全局短语。',
         'manager.groupDisplay': '显示与形态',
         'manager.groupCapacity': '交互与行为',
         'manager.settings': '显示与交互',
@@ -251,6 +268,18 @@ window.__ModuleLoader__.load({
         'manager.hide': '隐藏这条短语',
         'manager.show': '显示这条短语',
         'manager.hiddenBadge': '已隐藏',
+        'manager.pin': '常显',
+        'manager.unpin': '取消常显',
+        'manager.pinnedBadge': '常显',
+        'manager.pinHint': '常显的短语不会被「最多显示」或窄屏舍弃隐藏；与「隐藏」互斥。',
+        'manager.copyToGlobal': '复制到全局',
+        'manager.copyToProject': '复制到项目',
+        'manager.moveToGlobal': '转移到全局',
+        'manager.moveToProject': '转移到项目',
+        'manager.copiedToGlobal': '已复制到全局',
+        'manager.copiedToProject': '已复制到项目',
+        'manager.movedToGlobal': '已转移到全局',
+        'manager.movedToProject': '已转移到项目',
         'manager.label': '显示名称',
         'manager.text': '发送内容',
         'manager.labelPlaceholder': '按钮上显示的文字，例如：提交',
@@ -260,6 +289,42 @@ window.__ModuleLoader__.load({
         'manager.iconNone': '不显示图标',
         'manager.iconHint': '图标只影响按钮外观：内置图标随主题变色，也可以粘一个 emoji 进去。选了图标后，按钮上只显示图标，完整内容仍可在悬停提示里看到。',
         'manager.iconEmojiPlaceholder': '粘贴一个 emoji',
+        'manager.iconGroupFlow': '流程',
+        'manager.iconGroupShip': '交付',
+        'manager.iconGroupVersion': '版本',
+        'manager.iconGroupDevelop': '开发',
+        'manager.iconGroupCollaborate': '协作',
+        'manager.iconGroupOperate': '运行',
+        'manager.iconPlay': '继续',
+        'manager.iconStop': '结束',
+        'manager.iconCheck': '完成',
+        'manager.iconHandoff': '交接',
+        'manager.iconRollback': '回滚',
+        'manager.iconTag': '发版',
+        'manager.iconDeploy': '部署',
+        'manager.iconSend': '发布',
+        'manager.iconFlame': '热修',
+        'manager.iconBranch': '分支',
+        'manager.iconCommit': '提交',
+        'manager.iconPush': '推送',
+        'manager.iconPull': '拉取',
+        'manager.iconMerge': '合并',
+        'manager.iconBug': '修复',
+        'manager.iconFlask': '测试',
+        'manager.iconWrench': '重构',
+        'manager.iconPackage': '构建',
+        'manager.iconBook': '文档',
+        'manager.iconTerminal': '终端',
+        'manager.iconCode': '代码',
+        'manager.iconConfig': '配置',
+        'manager.iconSearch': '搜索',
+        'manager.iconTodo': '待办',
+        'manager.iconEye': '审查',
+        'manager.iconDiscuss': '讨论',
+        'manager.iconServer': '服务',
+        'manager.iconDatabase': '数据库',
+        'manager.iconShield': '安全',
+        'manager.iconAlert': '告警',
         'manager.empty': '列表是空的，先新增一条短语。',
         'manager.savedHint': '改动会自动保存并立即生效，无需重启。',
         'manager.saveFailed': '保存失败：浏览器存储不可用或已满，本次改动没有生效。',
@@ -290,6 +355,11 @@ window.__ModuleLoader__.load({
         'manager.scopeProject': 'Project',
         'manager.scopeProjectName': 'Current project: {name}',
         'manager.scopeHint': 'No current project yet — open a session with a working directory first.',
+        'manager.projectMode': 'Current project mode',
+        'manager.projectModeHint': 'Merge: project phrases first, global phrases after (default). Project first: use only project phrases, falling back to global phrases when the project list is empty.',
+        'manager.projectModeMerge': 'Merge',
+        'manager.projectModeProject': 'Project first',
+        'manager.projectModeFallback': 'The project list is empty, so the row currently falls back to global phrases.',
         'manager.groupDisplay': 'Display & shape',
         'manager.groupCapacity': 'Interaction & behaviour',
         'manager.settings': 'Display & behavior',
@@ -376,6 +446,18 @@ window.__ModuleLoader__.load({
         'manager.hide': 'Hide this phrase',
         'manager.show': 'Show this phrase',
         'manager.hiddenBadge': 'Hidden',
+        'manager.pin': 'Always show',
+        'manager.unpin': 'Stop always showing',
+        'manager.pinnedBadge': 'Always shown',
+        'manager.pinHint': 'Always-shown phrases are kept even when the visible cap or a narrow row would hide them; this is mutually exclusive with Hide.',
+        'manager.copyToGlobal': 'Copy to global',
+        'manager.copyToProject': 'Copy to project',
+        'manager.moveToGlobal': 'Move to global',
+        'manager.moveToProject': 'Move to project',
+        'manager.copiedToGlobal': 'Copied to global',
+        'manager.copiedToProject': 'Copied to project',
+        'manager.movedToGlobal': 'Moved to global',
+        'manager.movedToProject': 'Moved to project',
         'manager.label': 'Display name',
         'manager.text': 'Sent text',
         'manager.labelPlaceholder': 'Chip caption, e.g. Commit',
@@ -385,6 +467,42 @@ window.__ModuleLoader__.load({
         'manager.iconNone': 'No icon',
         'manager.iconHint': 'The icon only changes how the chip looks: built-in icons follow the theme, and a pasted emoji works too. With an icon the chip shows just the icon — the full text stays in the tooltip.',
         'manager.iconEmojiPlaceholder': 'Paste one emoji',
+        'manager.iconGroupFlow': 'Flow',
+        'manager.iconGroupShip': 'Ship',
+        'manager.iconGroupVersion': 'Version',
+        'manager.iconGroupDevelop': 'Develop',
+        'manager.iconGroupCollaborate': 'Collaborate',
+        'manager.iconGroupOperate': 'Operate',
+        'manager.iconPlay': 'Continue',
+        'manager.iconStop': 'Stop',
+        'manager.iconCheck': 'Done',
+        'manager.iconHandoff': 'Handoff',
+        'manager.iconRollback': 'Rollback',
+        'manager.iconTag': 'Release',
+        'manager.iconDeploy': 'Deploy',
+        'manager.iconSend': 'Publish',
+        'manager.iconFlame': 'Hotfix',
+        'manager.iconBranch': 'Branch',
+        'manager.iconCommit': 'Commit',
+        'manager.iconPush': 'Push',
+        'manager.iconPull': 'Pull',
+        'manager.iconMerge': 'Merge',
+        'manager.iconBug': 'Fix',
+        'manager.iconFlask': 'Test',
+        'manager.iconWrench': 'Refactor',
+        'manager.iconPackage': 'Build',
+        'manager.iconBook': 'Docs',
+        'manager.iconTerminal': 'Terminal',
+        'manager.iconCode': 'Code',
+        'manager.iconConfig': 'Config',
+        'manager.iconSearch': 'Search',
+        'manager.iconTodo': 'To-do',
+        'manager.iconEye': 'Review',
+        'manager.iconDiscuss': 'Discuss',
+        'manager.iconServer': 'Server',
+        'manager.iconDatabase': 'Database',
+        'manager.iconShield': 'Security',
+        'manager.iconAlert': 'Alert',
         'manager.empty': 'The list is empty. Add one phrase to start.',
         'manager.savedHint': 'Changes save automatically and apply immediately.',
         'manager.saveFailed': 'Could not save: browser storage is unavailable or full, so this change was not applied.',
@@ -415,6 +533,11 @@ window.__ModuleLoader__.load({
         'manager.scopeProject': 'Proyecto',
         'manager.scopeProjectName': 'Proyecto actual: {name}',
         'manager.scopeHint': 'Aún no se ha detectado un proyecto; abre primero una sesión con un directorio de trabajo.',
+        'manager.projectMode': 'Modo del proyecto actual',
+        'manager.projectModeHint': 'Combinar: frases del proyecto primero y globales después (predeterminado). Proyecto primero: solo frases del proyecto; si la lista del proyecto está vacía, se usan las globales.',
+        'manager.projectModeMerge': 'Combinar',
+        'manager.projectModeProject': 'Proyecto primero',
+        'manager.projectModeFallback': 'La lista del proyecto está vacía; la fila muestra las frases globales.',
         'manager.groupDisplay': 'Visualización y forma',
         'manager.groupCapacity': 'Interacción y comportamiento',
         'manager.settings': 'Visualización y comportamiento',
@@ -501,6 +624,18 @@ window.__ModuleLoader__.load({
         'manager.hide': 'Ocultar esta frase',
         'manager.show': 'Mostrar esta frase',
         'manager.hiddenBadge': 'Oculta',
+        'manager.pin': 'Mostrar siempre',
+        'manager.unpin': 'Dejar de mostrar siempre',
+        'manager.pinnedBadge': 'Siempre visible',
+        'manager.pinHint': 'Las frases marcadas como siempre visibles se mantienen aunque el límite visible o una fila estrecha las ocultarían; es excluyente con Ocultar.',
+        'manager.copyToGlobal': 'Copiar a global',
+        'manager.copyToProject': 'Copiar al proyecto',
+        'manager.moveToGlobal': 'Mover a global',
+        'manager.moveToProject': 'Mover al proyecto',
+        'manager.copiedToGlobal': 'Copiado a global',
+        'manager.copiedToProject': 'Copiado al proyecto',
+        'manager.movedToGlobal': 'Movido a global',
+        'manager.movedToProject': 'Movido al proyecto',
         'manager.label': 'Nombre visible',
         'manager.text': 'Texto enviado',
         'manager.labelPlaceholder': 'Texto del botón, p. ej. Confirmar',
@@ -510,6 +645,42 @@ window.__ModuleLoader__.load({
         'manager.iconNone': 'Sin icono',
         'manager.iconHint': 'El icono solo cambia el aspecto del botón: los iconos integrados siguen el tema y también puedes pegar un emoji. Con icono, el botón muestra solo el icono; el texto completo sigue en la información emergente.',
         'manager.iconEmojiPlaceholder': 'Pega un emoji',
+        'manager.iconGroupFlow': 'Flujo',
+        'manager.iconGroupShip': 'Entrega',
+        'manager.iconGroupVersion': 'Versiones',
+        'manager.iconGroupDevelop': 'Desarrollo',
+        'manager.iconGroupCollaborate': 'Colaboración',
+        'manager.iconGroupOperate': 'Operación',
+        'manager.iconPlay': 'Continuar',
+        'manager.iconStop': 'Detener',
+        'manager.iconCheck': 'Hecho',
+        'manager.iconHandoff': 'Traspaso',
+        'manager.iconRollback': 'Revertir',
+        'manager.iconTag': 'Versión',
+        'manager.iconDeploy': 'Desplegar',
+        'manager.iconSend': 'Publicar',
+        'manager.iconFlame': 'Parche',
+        'manager.iconBranch': 'Rama',
+        'manager.iconCommit': 'Commit',
+        'manager.iconPush': 'Push',
+        'manager.iconPull': 'Pull',
+        'manager.iconMerge': 'Fusionar',
+        'manager.iconBug': 'Corregir',
+        'manager.iconFlask': 'Probar',
+        'manager.iconWrench': 'Refactorizar',
+        'manager.iconPackage': 'Compilar',
+        'manager.iconBook': 'Docs',
+        'manager.iconTerminal': 'Terminal',
+        'manager.iconCode': 'Código',
+        'manager.iconConfig': 'Ajustes',
+        'manager.iconSearch': 'Buscar',
+        'manager.iconTodo': 'Pendientes',
+        'manager.iconEye': 'Revisar',
+        'manager.iconDiscuss': 'Comentar',
+        'manager.iconServer': 'Servidor',
+        'manager.iconDatabase': 'Base de datos',
+        'manager.iconShield': 'Seguridad',
+        'manager.iconAlert': 'Alerta',
         'manager.empty': 'La lista está vacía. Añade una frase para empezar.',
         'manager.savedHint': 'Los cambios se guardan automáticamente y se aplican al instante.',
         'manager.saveFailed': 'No se pudo guardar: el almacenamiento del navegador no está disponible o está lleno; el cambio no se aplicó.',
@@ -540,6 +711,11 @@ window.__ModuleLoader__.load({
         'manager.scopeProject': 'Projet',
         'manager.scopeProjectName': 'Projet actuel : {name}',
         'manager.scopeHint': 'Aucun projet détecté pour l’instant ; ouvrez d’abord une session avec un répertoire de travail.',
+        'manager.projectMode': 'Mode du projet actuel',
+        'manager.projectModeHint': 'Fusionner : phrases du projet d’abord, phrases globales ensuite (par défaut). Projet d’abord : uniquement les phrases du projet, avec repli sur les phrases globales si la liste du projet est vide.',
+        'manager.projectModeMerge': 'Fusionner',
+        'manager.projectModeProject': 'Projet d’abord',
+        'manager.projectModeFallback': 'La liste du projet est vide ; la ligne affiche les phrases globales.',
         'manager.groupDisplay': 'Affichage et forme',
         'manager.groupCapacity': 'Interaction et comportement',
         'manager.settings': 'Affichage et comportement',
@@ -626,6 +802,18 @@ window.__ModuleLoader__.load({
         'manager.hide': 'Masquer cette phrase',
         'manager.show': 'Afficher cette phrase',
         'manager.hiddenBadge': 'Masquée',
+        'manager.pin': 'Toujours afficher',
+        'manager.unpin': 'Ne plus toujours afficher',
+        'manager.pinnedBadge': 'Toujours affiché',
+        'manager.pinHint': 'Les phrases toujours affichées restent visibles même si la limite d’affichage ou une ligne étroite les masquerait ; c’est exclusif avec Masquer.',
+        'manager.copyToGlobal': 'Copier vers global',
+        'manager.copyToProject': 'Copier vers le projet',
+        'manager.moveToGlobal': 'Déplacer vers global',
+        'manager.moveToProject': 'Déplacer vers le projet',
+        'manager.copiedToGlobal': 'Copié vers global',
+        'manager.copiedToProject': 'Copié vers le projet',
+        'manager.movedToGlobal': 'Déplacé vers global',
+        'manager.movedToProject': 'Déplacé vers le projet',
         'manager.label': 'Nom affiché',
         'manager.text': 'Texte envoyé',
         'manager.labelPlaceholder': 'Texte du bouton, ex. : Valider',
@@ -635,6 +823,42 @@ window.__ModuleLoader__.load({
         'manager.iconNone': 'Aucune icône',
         'manager.iconHint': 'L’icône ne change que l’apparence du bouton : les icônes intégrées suivent le thème et un emoji collé fonctionne aussi. Avec une icône, le bouton n’affiche que l’icône ; le texte complet reste dans l’infobulle.',
         'manager.iconEmojiPlaceholder': 'Coller un emoji',
+        'manager.iconGroupFlow': 'Flux',
+        'manager.iconGroupShip': 'Livraison',
+        'manager.iconGroupVersion': 'Versions',
+        'manager.iconGroupDevelop': 'Développement',
+        'manager.iconGroupCollaborate': 'Collaboration',
+        'manager.iconGroupOperate': 'Exploitation',
+        'manager.iconPlay': 'Continuer',
+        'manager.iconStop': 'Arrêter',
+        'manager.iconCheck': 'Terminé',
+        'manager.iconHandoff': 'Passation',
+        'manager.iconRollback': 'Rollback',
+        'manager.iconTag': 'Version',
+        'manager.iconDeploy': 'Déployer',
+        'manager.iconSend': 'Publier',
+        'manager.iconFlame': 'Correctif',
+        'manager.iconBranch': 'Branche',
+        'manager.iconCommit': 'Commit',
+        'manager.iconPush': 'Push',
+        'manager.iconPull': 'Pull',
+        'manager.iconMerge': 'Fusionner',
+        'manager.iconBug': 'Corriger',
+        'manager.iconFlask': 'Tester',
+        'manager.iconWrench': 'Refactorer',
+        'manager.iconPackage': 'Compiler',
+        'manager.iconBook': 'Docs',
+        'manager.iconTerminal': 'Terminal',
+        'manager.iconCode': 'Code',
+        'manager.iconConfig': 'Config',
+        'manager.iconSearch': 'Rechercher',
+        'manager.iconTodo': 'À faire',
+        'manager.iconEye': 'Réviser',
+        'manager.iconDiscuss': 'Discuter',
+        'manager.iconServer': 'Serveur',
+        'manager.iconDatabase': 'Base de données',
+        'manager.iconShield': 'Sécurité',
+        'manager.iconAlert': 'Alerte',
         'manager.empty': 'La liste est vide. Ajoutez une phrase pour commencer.',
         'manager.savedHint': 'Les modifications sont enregistrées et appliquées immédiatement.',
         'manager.saveFailed': 'Échec de l’enregistrement : le stockage du navigateur est indisponible ou plein ; la modification n’a pas été appliquée.',
@@ -665,6 +889,11 @@ window.__ModuleLoader__.load({
         'manager.scopeProject': 'Projekt',
         'manager.scopeProjectName': 'Aktuelles Projekt: {name}',
         'manager.scopeHint': 'Noch kein Projekt erkannt – öffnen Sie zuerst eine Sitzung mit Arbeitsverzeichnis.',
+        'manager.projectMode': 'Modus des aktuellen Projekts',
+        'manager.projectModeHint': 'Zusammenführen: Projektphrasen zuerst, globale Phrasen danach (Standard). Projekt zuerst: nur Projektphrasen; ist die Projektliste leer, werden globale Phrasen verwendet.',
+        'manager.projectModeMerge': 'Zusammenführen',
+        'manager.projectModeProject': 'Projekt zuerst',
+        'manager.projectModeFallback': 'Die Projektliste ist leer; die Zeile zeigt derzeit globale Phrasen.',
         'manager.groupDisplay': 'Anzeige & Form',
         'manager.groupCapacity': 'Interaktion & Verhalten',
         'manager.settings': 'Anzeige & Verhalten',
@@ -751,6 +980,18 @@ window.__ModuleLoader__.load({
         'manager.hide': 'Diese Phrase ausblenden',
         'manager.show': 'Diese Phrase einblenden',
         'manager.hiddenBadge': 'Ausgeblendet',
+        'manager.pin': 'Immer anzeigen',
+        'manager.unpin': 'Nicht mehr immer anzeigen',
+        'manager.pinnedBadge': 'Immer sichtbar',
+        'manager.pinHint': 'Immer sichtbare Phrasen bleiben erhalten, auch wenn die sichtbare Anzahl oder eine schmale Zeile sie ausblenden würde; dies schließt Ausblenden aus.',
+        'manager.copyToGlobal': 'Nach Global kopieren',
+        'manager.copyToProject': 'Ins Projekt kopieren',
+        'manager.moveToGlobal': 'Nach Global verschieben',
+        'manager.moveToProject': 'Ins Projekt verschieben',
+        'manager.copiedToGlobal': 'Nach Global kopiert',
+        'manager.copiedToProject': 'Ins Projekt kopiert',
+        'manager.movedToGlobal': 'Nach Global verschoben',
+        'manager.movedToProject': 'Ins Projekt verschoben',
         'manager.label': 'Anzeigename',
         'manager.text': 'Gesendeter Text',
         'manager.labelPlaceholder': 'Beschriftung der Schaltfläche, z. B. Absenden',
@@ -760,6 +1001,42 @@ window.__ModuleLoader__.load({
         'manager.iconNone': 'Kein Symbol',
         'manager.iconHint': 'Das Symbol ändert nur das Aussehen: Eingebaute Symbole folgen dem Theme, ein eingefügtes Emoji funktioniert ebenfalls. Mit Symbol zeigt die Schaltfläche nur das Symbol – der volle Text bleibt im Tooltip.',
         'manager.iconEmojiPlaceholder': 'Emoji einfügen',
+        'manager.iconGroupFlow': 'Ablauf',
+        'manager.iconGroupShip': 'Auslieferung',
+        'manager.iconGroupVersion': 'Versionen',
+        'manager.iconGroupDevelop': 'Entwicklung',
+        'manager.iconGroupCollaborate': 'Zusammenarbeit',
+        'manager.iconGroupOperate': 'Betrieb',
+        'manager.iconPlay': 'Weiter',
+        'manager.iconStop': 'Beenden',
+        'manager.iconCheck': 'Fertig',
+        'manager.iconHandoff': 'Übergabe',
+        'manager.iconRollback': 'Rollback',
+        'manager.iconTag': 'Release',
+        'manager.iconDeploy': 'Deployen',
+        'manager.iconSend': 'Publizieren',
+        'manager.iconFlame': 'Hotfix',
+        'manager.iconBranch': 'Branch',
+        'manager.iconCommit': 'Commit',
+        'manager.iconPush': 'Push',
+        'manager.iconPull': 'Pull',
+        'manager.iconMerge': 'Mergen',
+        'manager.iconBug': 'Beheben',
+        'manager.iconFlask': 'Testen',
+        'manager.iconWrench': 'Refactor',
+        'manager.iconPackage': 'Bauen',
+        'manager.iconBook': 'Doku',
+        'manager.iconTerminal': 'Terminal',
+        'manager.iconCode': 'Code',
+        'manager.iconConfig': 'Konfig',
+        'manager.iconSearch': 'Suchen',
+        'manager.iconTodo': 'Aufgaben',
+        'manager.iconEye': 'Prüfen',
+        'manager.iconDiscuss': 'Besprechen',
+        'manager.iconServer': 'Server',
+        'manager.iconDatabase': 'Datenbank',
+        'manager.iconShield': 'Sicherheit',
+        'manager.iconAlert': 'Warnung',
         'manager.empty': 'Die Liste ist leer. Fügen Sie eine Phrase hinzu.',
         'manager.savedHint': 'Änderungen werden automatisch gespeichert und sofort übernommen.',
         'manager.saveFailed': 'Speichern fehlgeschlagen: Browser-Speicher nicht verfügbar oder voll; die Änderung wurde nicht übernommen.',
@@ -790,6 +1067,11 @@ window.__ModuleLoader__.load({
         'manager.scopeProject': 'Проект',
         'manager.scopeProjectName': 'Текущий проект: {name}',
         'manager.scopeHint': 'Проект ещё не определён — сначала откройте сессию с рабочей папкой.',
+        'manager.projectMode': 'Режим текущего проекта',
+        'manager.projectModeHint': 'Объединить: сначала фразы проекта, затем глобальные (по умолчанию). Сначала проект: только фразы проекта; если список проекта пуст, используются глобальные фразы.',
+        'manager.projectModeMerge': 'Объединить',
+        'manager.projectModeProject': 'Сначала проект',
+        'manager.projectModeFallback': 'Список проекта пуст — строка сейчас показывает глобальные фразы.',
         'manager.groupDisplay': 'Вид и форма',
         'manager.groupCapacity': 'Взаимодействие и поведение',
         'manager.settings': 'Отображение и поведение',
@@ -876,6 +1158,18 @@ window.__ModuleLoader__.load({
         'manager.hide': 'Скрыть эту фразу',
         'manager.show': 'Показать эту фразу',
         'manager.hiddenBadge': 'Скрыта',
+        'manager.pin': 'Всегда показывать',
+        'manager.unpin': 'Не показывать всегда',
+        'manager.pinnedBadge': 'Всегда видно',
+        'manager.pinHint': 'Фразы с постоянным показом остаются, даже если ограничение количества или узкая строка скрыли бы их; это несовместимо со скрытием.',
+        'manager.copyToGlobal': 'Копировать в глобальные',
+        'manager.copyToProject': 'Копировать в проект',
+        'manager.moveToGlobal': 'Переместить в глобальные',
+        'manager.moveToProject': 'Переместить в проект',
+        'manager.copiedToGlobal': 'Скопировано в глобальные',
+        'manager.copiedToProject': 'Скопировано в проект',
+        'manager.movedToGlobal': 'Перемещено в глобальные',
+        'manager.movedToProject': 'Перемещено в проект',
         'manager.label': 'Отображаемое имя',
         'manager.text': 'Отправляемый текст',
         'manager.labelPlaceholder': 'Текст на кнопке, например: Отправить',
@@ -885,6 +1179,42 @@ window.__ModuleLoader__.load({
         'manager.iconNone': 'Без значка',
         'manager.iconHint': 'Значок влияет только на внешний вид: встроенные значки следуют теме, а вставленный эмодзи тоже работает. Со значком кнопка показывает только его — полный текст остаётся в подсказке.',
         'manager.iconEmojiPlaceholder': 'Вставьте один эмодзи',
+        'manager.iconGroupFlow': 'Процесс',
+        'manager.iconGroupShip': 'Выпуск',
+        'manager.iconGroupVersion': 'Версии',
+        'manager.iconGroupDevelop': 'Разработка',
+        'manager.iconGroupCollaborate': 'Команда',
+        'manager.iconGroupOperate': 'Эксплуатация',
+        'manager.iconPlay': 'Продолжить',
+        'manager.iconStop': 'Стоп',
+        'manager.iconCheck': 'Готово',
+        'manager.iconHandoff': 'Передача',
+        'manager.iconRollback': 'Откат',
+        'manager.iconTag': 'Релиз',
+        'manager.iconDeploy': 'Деплой',
+        'manager.iconSend': 'Публикация',
+        'manager.iconFlame': 'Хотфикс',
+        'manager.iconBranch': 'Ветка',
+        'manager.iconCommit': 'Коммит',
+        'manager.iconPush': 'Пуш',
+        'manager.iconPull': 'Пул',
+        'manager.iconMerge': 'Слияние',
+        'manager.iconBug': 'Фикс',
+        'manager.iconFlask': 'Тест',
+        'manager.iconWrench': 'Рефакторинг',
+        'manager.iconPackage': 'Сборка',
+        'manager.iconBook': 'Доки',
+        'manager.iconTerminal': 'Терминал',
+        'manager.iconCode': 'Код',
+        'manager.iconConfig': 'Настройки',
+        'manager.iconSearch': 'Поиск',
+        'manager.iconTodo': 'Задачи',
+        'manager.iconEye': 'Ревью',
+        'manager.iconDiscuss': 'Обсудить',
+        'manager.iconServer': 'Сервер',
+        'manager.iconDatabase': 'БД',
+        'manager.iconShield': 'Защита',
+        'manager.iconAlert': 'Тревога',
         'manager.empty': 'Список пуст. Добавьте фразу, чтобы начать.',
         'manager.savedHint': 'Изменения сохраняются автоматически и применяются сразу.',
         'manager.saveFailed': 'Не удалось сохранить: хранилище браузера недоступно или переполнено; изменение не применено.',
@@ -915,6 +1245,11 @@ window.__ModuleLoader__.load({
         'manager.scopeProject': 'Projeto',
         'manager.scopeProjectName': 'Projeto atual: {name}',
         'manager.scopeHint': 'Nenhum projeto atual ainda — abra primeiro uma sessão com um diretório de trabalho.',
+        'manager.projectMode': 'Modo do projeto atual',
+        'manager.projectModeHint': 'Combinar: frases do projeto primeiro, globais depois (padrão). Projeto primeiro: apenas frases do projeto; se a lista do projeto estiver vazia, usa as globais.',
+        'manager.projectModeMerge': 'Combinar',
+        'manager.projectModeProject': 'Projeto primeiro',
+        'manager.projectModeFallback': 'A lista do projeto está vazia; a linha mostra as frases globais.',
         'manager.groupDisplay': 'Exibição e forma',
         'manager.groupCapacity': 'Interação e comportamento',
         'manager.settings': 'Exibição e comportamento',
@@ -1001,6 +1336,18 @@ window.__ModuleLoader__.load({
         'manager.hide': 'Ocultar esta frase',
         'manager.show': 'Mostrar esta frase',
         'manager.hiddenBadge': 'Oculta',
+        'manager.pin': 'Mostrar sempre',
+        'manager.unpin': 'Deixar de mostrar sempre',
+        'manager.pinnedBadge': 'Sempre visível',
+        'manager.pinHint': 'As frases marcadas como sempre visíveis permanecem mesmo quando o limite visível ou uma linha estreita as ocultaria; é exclusivo com Ocultar.',
+        'manager.copyToGlobal': 'Copiar para global',
+        'manager.copyToProject': 'Copiar para o projeto',
+        'manager.moveToGlobal': 'Mover para global',
+        'manager.moveToProject': 'Mover para o projeto',
+        'manager.copiedToGlobal': 'Copiado para global',
+        'manager.copiedToProject': 'Copiado para o projeto',
+        'manager.movedToGlobal': 'Movido para global',
+        'manager.movedToProject': 'Movido para o projeto',
         'manager.label': 'Nome de exibição',
         'manager.text': 'Texto enviado',
         'manager.labelPlaceholder': 'Texto do botão, ex.: Enviar',
@@ -1010,6 +1357,42 @@ window.__ModuleLoader__.load({
         'manager.iconNone': 'Sem ícone',
         'manager.iconHint': 'O ícone só muda a aparência do botão: os ícones integrados seguem o tema e um emoji colado também funciona. Com ícone, o botão mostra apenas o ícone; o texto completo continua na dica.',
         'manager.iconEmojiPlaceholder': 'Cole um emoji',
+        'manager.iconGroupFlow': 'Fluxo',
+        'manager.iconGroupShip': 'Entrega',
+        'manager.iconGroupVersion': 'Versões',
+        'manager.iconGroupDevelop': 'Desenvolvimento',
+        'manager.iconGroupCollaborate': 'Colaboração',
+        'manager.iconGroupOperate': 'Operação',
+        'manager.iconPlay': 'Continuar',
+        'manager.iconStop': 'Parar',
+        'manager.iconCheck': 'Concluído',
+        'manager.iconHandoff': 'Passagem',
+        'manager.iconRollback': 'Reverter',
+        'manager.iconTag': 'Versão',
+        'manager.iconDeploy': 'Implantar',
+        'manager.iconSend': 'Publicar',
+        'manager.iconFlame': 'Hotfix',
+        'manager.iconBranch': 'Branch',
+        'manager.iconCommit': 'Commit',
+        'manager.iconPush': 'Push',
+        'manager.iconPull': 'Pull',
+        'manager.iconMerge': 'Mesclar',
+        'manager.iconBug': 'Corrigir',
+        'manager.iconFlask': 'Testar',
+        'manager.iconWrench': 'Refatorar',
+        'manager.iconPackage': 'Compilar',
+        'manager.iconBook': 'Docs',
+        'manager.iconTerminal': 'Terminal',
+        'manager.iconCode': 'Código',
+        'manager.iconConfig': 'Ajustes',
+        'manager.iconSearch': 'Pesquisar',
+        'manager.iconTodo': 'Pendências',
+        'manager.iconEye': 'Revisar',
+        'manager.iconDiscuss': 'Discutir',
+        'manager.iconServer': 'Servidor',
+        'manager.iconDatabase': 'Banco de dados',
+        'manager.iconShield': 'Segurança',
+        'manager.iconAlert': 'Alerta',
         'manager.empty': 'A lista está vazia. Adicione uma frase para começar.',
         'manager.savedHint': 'As alterações são salvas automaticamente e entram em vigor na hora.',
         'manager.saveFailed': 'Não foi possível salvar: o armazenamento do navegador está indisponível ou cheio; a alteração não foi aplicada.',
@@ -1061,12 +1444,16 @@ window.__ModuleLoader__.load({
       var id = typeof item.id === 'string' && item.id !== '' ? item.id : fallbackId
       // `icon` is a built-in icon name or one emoji/pictograph; old records
       // predate it and simply carry an empty string (text-only chip).
+      // `pinned` (always show) and `hidden` are mutually exclusive: a hidden
+      // phrase is never pinned, so a stale hand-edited pair cannot conflict.
+      var hidden = item.hidden === true
       return {
         id: id,
         label: label,
         text: text,
         icon: icon,
-        hidden: item.hidden === true,
+        hidden: hidden,
+        pinned: !hidden && item.pinned === true,
       }
     }
 
@@ -1113,7 +1500,7 @@ window.__ModuleLoader__.load({
         var b = right[i]
         if (a === null || b === null || a === undefined || b === undefined) return false
         if (a.id !== b.id || a.label !== b.label || a.text !== b.text ||
-          a.icon !== b.icon || a.hidden !== b.hidden) return false
+          a.icon !== b.icon || a.hidden !== b.hidden || a.pinned !== b.pinned) return false
       }
       return true
     }
@@ -1144,7 +1531,7 @@ window.__ModuleLoader__.load({
 
     function seededPhrases(t) {
       return DEFAULT_SPECS.map(function (spec) {
-        return { id: spec.id, label: t(spec.label), text: t(spec.text), icon: '', hidden: false }
+        return { id: spec.id, label: t(spec.label), text: t(spec.text), icon: '', hidden: false, pinned: false }
       })
     }
 
@@ -1173,6 +1560,14 @@ window.__ModuleLoader__.load({
       if (!Array.isArray(list) || list[index] === undefined || list[index] === null) return null
       var current = list[index]
       var next = list.slice()
+      var nextHidden = typeof patch.hidden === 'boolean' ? patch.hidden : current.hidden === true
+      var nextPinned = typeof patch.pinned === 'boolean' ? patch.pinned : current.pinned === true
+      // Hide and always-show are mutually exclusive; an explicit patch wins
+      // over the inherited value of the other field.
+      if (typeof patch.hidden === 'boolean' && patch.hidden) nextPinned = false
+      if (typeof patch.pinned === 'boolean' && patch.pinned) nextHidden = false
+      if (nextHidden) nextPinned = false
+      if (nextPinned) nextHidden = false
       next[index] = {
         id: current.id,
         label: typeof patch.label === 'string' ? patch.label : current.label,
@@ -1180,7 +1575,8 @@ window.__ModuleLoader__.load({
         // Rebuilt field by field, so the icon must be carried explicitly or a
         // rename would silently drop it.
         icon: typeof patch.icon === 'string' ? patch.icon : current.icon,
-        hidden: typeof patch.hidden === 'boolean' ? patch.hidden : current.hidden === true,
+        hidden: nextHidden,
+        pinned: nextPinned,
       }
       return next
     }
@@ -1189,7 +1585,7 @@ window.__ModuleLoader__.load({
       var id = uniqueId()
       return {
         id: id,
-        list: (Array.isArray(list) ? list : []).concat([{ id: id, label: '', text: '', icon: '', hidden: false }]),
+        list: (Array.isArray(list) ? list : []).concat([{ id: id, label: '', text: '', icon: '', hidden: false, pinned: false }]),
       }
     }
 
@@ -1285,7 +1681,7 @@ window.__ModuleLoader__.load({
         }
         function onStorage(event) {
           if (event === null || event === undefined) return
-          if (event.key !== null && event.key !== STORAGE_KEY && event.key !== PROJECTS_KEY) return
+          if (event.key !== null && event.key !== STORAGE_KEY && event.key !== PROJECTS_KEY && event.key !== PROJECT_MODES_KEY) return
           if (reloadStoresFromStorage().changed) emit()
         }
         function onVisibility() {
@@ -1374,6 +1770,7 @@ window.__ModuleLoader__.load({
     function reloadStoresFromStorage() {
       var phrasesChanged = false
       var projectsChanged = false
+      var modesChanged = false
       var stored = readStorage()
       if (stored === null) {
         if (state !== null) {
@@ -1391,10 +1788,18 @@ window.__ModuleLoader__.load({
         projectState = projects
         projectsChanged = true
       }
+      var modes = readProjectModesStorage()
+      if (projectModesState === null) {
+        projectModesState = modes
+      } else if (!projectModesReadFailed && !sameProjectModeMap(projectModesState, modes)) {
+        projectModesState = modes
+        modesChanged = true
+      }
       return {
-        changed: phrasesChanged || projectsChanged,
+        changed: phrasesChanged || projectsChanged || modesChanged,
         phrases: phrasesChanged,
         projects: projectsChanged,
+        modes: modesChanged,
       }
     }
 
@@ -1474,6 +1879,95 @@ window.__ModuleLoader__.load({
       replaceProjectPhrases(key, next)
     }
 
+    /* ------------------------------------------------------------------ *
+     * Per-phrase copy / transfer between the global and project scopes.
+     * A copy always gets a fresh id; a transfer keeps the id unless the
+     * target already uses it. Both append to the target list and preserve
+     * every phrase field (label, text, icon, hidden, pinned). A transfer
+     * writes the target first and rolls it back if the source write fails.
+     * ------------------------------------------------------------------ */
+
+    function clonePhraseWithId(phrase, id) {
+      return {
+        id: id,
+        label: phrase.label,
+        text: phrase.text,
+        icon: phrase.icon,
+        hidden: phrase.hidden === true,
+        pinned: phrase.pinned === true,
+      }
+    }
+
+    function uniquePhraseId(list) {
+      var id = uniqueId()
+      function exists(candidate) {
+        for (var i = 0; i < list.length; i += 1) {
+          if (list[i].id === candidate) return true
+        }
+        return false
+      }
+      while (exists(id)) id = uniqueId()
+      return id
+    }
+
+    /** Copies one phrase from `scope` to the other scope; returns whether it persisted. */
+    function copyPhraseToOtherScope(scope, index, projectKey) {
+      if (scope === 'project') {
+        if (typeof projectKey !== 'string' || projectKey === '') return false
+        var source = projectPhrases(projectKey)[index]
+        if (source === undefined) return false
+        // Never rebuild the global list from an empty fallback: that would
+        // wipe phrases the store has not loaded yet.
+        if (state === null) return false
+        var globals = state
+        var copy = clonePhraseWithId(source, uniquePhraseId(globals))
+        return replacePhrases(globals.concat([copy]))
+      }
+      if (scope !== 'global') return false
+      if (typeof projectKey !== 'string' || projectKey === '') return false
+      if (state === null || state[index] === undefined) return false
+      var projectList = projectPhrases(projectKey)
+      var projectCopy = clonePhraseWithId(state[index], uniquePhraseId(projectList))
+      return replaceProjectPhrases(projectKey, projectList.concat([projectCopy]))
+    }
+
+    /** Moves one phrase from `scope` to the other scope; returns whether it persisted. */
+    function movePhraseToOtherScope(scope, index, projectKey) {
+      if (scope === 'project') {
+        if (typeof projectKey !== 'string' || projectKey === '') return false
+        var sourceList = projectPhrases(projectKey)
+        var source = sourceList[index]
+        if (source === undefined) return false
+        if (state === null) return false
+        var globals = state
+        var moved = clonePhraseWithId(source, uniquePhraseId(globals))
+        if (!replacePhrases(globals.concat([moved]))) return false
+        var nextProject = removedPhraseList(sourceList, index)
+        if (nextProject === null) return false
+        if (!replaceProjectPhrases(projectKey, nextProject)) {
+          // The target write succeeded; restore it so a failed transfer does
+          // not leave the phrase in both scopes.
+          replacePhrases(globals)
+          return false
+        }
+        return true
+      }
+      if (scope !== 'global') return false
+      if (typeof projectKey !== 'string' || projectKey === '') return false
+      if (state === null || state[index] === undefined) return false
+      var globalList = state
+      var projectList = projectPhrases(projectKey)
+      var movedProject = clonePhraseWithId(globalList[index], uniquePhraseId(projectList))
+      if (!replaceProjectPhrases(projectKey, projectList.concat([movedProject]))) return false
+      var nextGlobal = removedPhraseList(globalList, index)
+      if (nextGlobal === null) return false
+      if (!replacePhrases(nextGlobal)) {
+        replaceProjectPhrases(projectKey, projectList)
+        return false
+      }
+      return true
+    }
+
     /** Subscribes a component to the project store and returns one project's list. */
     function useProjectPhrases(projectKey) {
       var tick = React.useState(0)
@@ -1495,7 +1989,7 @@ window.__ModuleLoader__.load({
         }
         function onStorage(event) {
           if (event === null || event === undefined) return
-          if (event.key !== null && event.key !== STORAGE_KEY && event.key !== PROJECTS_KEY) return
+          if (event.key !== null && event.key !== STORAGE_KEY && event.key !== PROJECTS_KEY && event.key !== PROJECT_MODES_KEY) return
           if (reloadStoresFromStorage().changed) emit()
         }
         function onVisibility() {
@@ -1521,6 +2015,182 @@ window.__ModuleLoader__.load({
         }
       }, [projectKey])
       return projectPhrases(projectKey)
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Project effective mode: per-project phrase resolution. The default
+     * (`merge`) keeps the historical project-first + global-after list; the
+     * `project` mode shows only project phrases and falls back to global when
+     * the project list is empty. Only non-default values are persisted.
+     * ------------------------------------------------------------------ */
+
+    var projectModesState = null
+    var projectModesReadFailed = false
+
+    function readProjectModesStorage() {
+      projectModesReadFailed = false
+      try {
+        var raw = window.localStorage.getItem(PROJECT_MODES_KEY)
+        if (raw === null) return Object.create(null)
+        var parsed = JSON.parse(raw)
+        if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return Object.create(null)
+        var out = Object.create(null)
+        Object.keys(parsed).forEach(function (rawKey) {
+          var key = normalizeProjectPath(rawKey)
+          if (key === '') return
+          // `merge` is the default and is never persisted; an explicit merge
+          // entry from an older/hand-edited value is simply ignored.
+          if (parsed[rawKey] !== 'project') return
+          out[key] = 'project'
+        })
+        return out
+      } catch (error) {
+        console.warn('[quick-phrases] could not read stored project modes', error)
+        projectModesReadFailed = true
+        return Object.create(null)
+      }
+    }
+
+    function sameProjectModeMap(left, right) {
+      if (left === right) return true
+      if (left === null || right === null || typeof left !== 'object' || typeof right !== 'object') return false
+      var leftKeys = Object.keys(left)
+      var rightKeys = Object.keys(right)
+      if (leftKeys.length !== rightKeys.length) return false
+      for (var i = 0; i < leftKeys.length; i += 1) {
+        var key = leftKeys[i]
+        if (right[key] !== left[key]) return false
+      }
+      return true
+    }
+
+    function ensureProjectModes() {
+      if (projectModesState === null) projectModesState = readProjectModesStorage()
+      return projectModesState
+    }
+
+    function projectModeOf(key) {
+      if (typeof key !== 'string' || key === '') return DEFAULT_PROJECT_MODE
+      var mode = ensureProjectModes()[key]
+      return mode === 'project' ? 'project' : DEFAULT_PROJECT_MODE
+    }
+
+    function writeStoredProjectModes(modes) {
+      try {
+        if (Object.keys(modes).length === 0) window.localStorage.removeItem(PROJECT_MODES_KEY)
+        else window.localStorage.setItem(PROJECT_MODES_KEY, JSON.stringify(modes))
+        return true
+      } catch (error) {
+        console.warn('[quick-phrases] could not persist project modes', error)
+        return false
+      }
+    }
+
+    function setProjectMode(key, mode) {
+      if (typeof key !== 'string' || key === '') return false
+      if (PROJECT_MODES.indexOf(mode) < 0) return false
+      if (projectModesReadFailed) {
+        // Writing now would rebuild the map from an empty fallback and wipe
+        // every other project's mode; keep the corrupt value for recovery.
+        console.warn('[quick-phrases] stored project modes are unreadable; refusing to overwrite them')
+        return false
+      }
+      var all = ensureProjectModes()
+      var out = Object.create(null)
+      Object.keys(all).forEach(function (name) {
+        if (all[name] === 'project') out[name] = 'project'
+      })
+      if (mode === 'project') out[key] = 'project'
+      else delete out[key]
+      if (!writeStoredProjectModes(out)) return false
+      projectModesState = out
+      emit()
+      return true
+    }
+
+    /** Subscribes a component to the project-mode store and returns one project's mode. */
+    function useProjectMode(projectKey) {
+      var tick = React.useState(0)
+      var setTick = tick[1]
+      React.useEffect(function () {
+        var unsubscribe = subscribe(function () {
+          setTick(function (value) { return value + 1 })
+        })
+        function refresh() {
+          var result = reloadStoresFromStorage()
+          if (result.changed) {
+            emit()
+            return
+          }
+          setTick(function (value) { return value + 1 })
+        }
+        function onStorage(event) {
+          if (event === null || event === undefined) return
+          if (event.key !== null && event.key !== PROJECT_MODES_KEY) return
+          if (reloadStoresFromStorage().changed) emit()
+        }
+        function onVisibility() {
+          if (typeof document !== 'undefined' && document !== null && document.visibilityState === 'visible') refresh()
+        }
+        if (typeof window.addEventListener === 'function') {
+          window.addEventListener('storage', onStorage)
+          window.addEventListener('focus', refresh)
+        }
+        if (typeof document !== 'undefined' && document !== null && typeof document.addEventListener === 'function') {
+          document.addEventListener('visibilitychange', onVisibility)
+        }
+        refresh()
+        return function () {
+          unsubscribe()
+          if (typeof window.removeEventListener === 'function') {
+            window.removeEventListener('storage', onStorage)
+            window.removeEventListener('focus', refresh)
+          }
+          if (typeof document !== 'undefined' && document !== null && typeof document.removeEventListener === 'function') {
+            document.removeEventListener('visibilitychange', onVisibility)
+          }
+        }
+      }, [projectKey])
+      return projectModeOf(projectKey)
+    }
+
+    /**
+     * Picks the effective phrase list for a project. `merge` keeps the
+     * historical project-first + global-after order; `project` uses only the
+     * project list and falls back to global when that list is empty.
+     */
+    function resolveScope(projectItems, globalItems, mode) {
+      if (mode === 'project') return projectItems.length > 0 ? projectItems : globalItems
+      return projectItems.concat(globalItems)
+    }
+
+    /**
+     * Applies the visible-phrase cap while keeping every pinned phrase. Pinned
+     * phrases consume slots first; unpinned phrases fill the remaining budget
+     * in list order. When pinned phrases alone exceed the cap, all of them are
+     * kept (the cap is a preference, not a reason to hide an always-shown
+     * phrase). `limit === null` means no cap.
+     */
+    function limitByPinned(items, limit, isPinned) {
+      if (limit === null) return items.slice()
+      var pinnedCount = 0
+      for (var i = 0; i < items.length; i += 1) {
+        if (isPinned(items[i])) pinnedCount += 1
+      }
+      var budget = Math.max(0, limit - pinnedCount)
+      var out = []
+      var unpinned = 0
+      for (var j = 0; j < items.length; j += 1) {
+        if (isPinned(items[j])) {
+          out.push(items[j])
+          continue
+        }
+        if (unpinned < budget) {
+          out.push(items[j])
+          unpinned += 1
+        }
+      }
+      return out
     }
 
     /**
@@ -2231,14 +2901,19 @@ window.__ModuleLoader__.load({
      * Pure, DOM-free fitter. Return the chips that survive at `available` px.
      * Priority: collapse (least important) -> manage -> phrase chips from the
      * end. The first usable phrase chip is never dropped; with no phrase at
-     * all both trailing controls stay reachable.
+     * all both trailing controls stay reachable. When `pinned` is supplied,
+     * pinned phrases (and the first phrase) are protected: unpinned phrases
+     * are shed first, and the fitter stops when only protected phrases remain
+     * (the row may then overflow/wrap rather than hide an always-shown phrase).
      *
-     * options: { phraseWidths, collapseWidth, manageWidth, collapse, manage, gap, joined }
-     * returns: { phraseCount, collapse, manage }
+     * options: { phraseWidths, collapseWidth, manageWidth, collapse, manage, gap, joined, pinned }
+     * returns: { phraseCount, collapse, manage } or, with `pinned`,
+     *          { phraseCount, collapse, manage, keep }
      */
     function fitRowToWidth(available, options) {
       var opts = options && typeof options === 'object' ? options : {}
       var widths = Array.isArray(opts.phraseWidths) ? opts.phraseWidths : []
+      var pinned = Array.isArray(opts.pinned) ? opts.pinned : null
       var gap = widthOf(opts.gap)
       if (gap === 0) gap = CHIP_GAP
       // A joined (button-group) row puts every segment — phrases and trailing
@@ -2250,7 +2925,13 @@ window.__ModuleLoader__.load({
       // A segmented row has no collapse chip at all, so it must not reserve one.
       var collapse = opts.collapse !== false
       var manage = opts.manage !== false
+      var keep = null
+      if (pinned !== null) {
+        keep = []
+        for (var k = 0; k < widths.length; k += 1) keep.push(true)
+      }
       var plan = { phraseCount: widths.length, collapse: collapse, manage: manage }
+      if (keep !== null) plan.keep = keep
       var px = finitePx(available)
 
       if (px === null || px <= 0 || widths.length === 0) return plan
@@ -2258,7 +2939,10 @@ window.__ModuleLoader__.load({
       function used(candidate) {
         var total = 0
         var count = 0
-        for (var i = 0; i < candidate.phraseCount; i += 1) {
+        for (var i = 0; i < widths.length; i += 1) {
+          if (keep !== null) {
+            if (!keep[i]) continue
+          } else if (i >= candidate.phraseCount) continue
           total += widthOf(widths[i])
           count += 1
         }
@@ -2278,8 +2962,24 @@ window.__ModuleLoader__.load({
       while (used(plan) > px + FIT_TOLERANCE) {
         if (plan.collapse) plan.collapse = false
         else if (plan.manage) plan.manage = false
+        else if (keep !== null) {
+          var dropped = false
+          for (var i = widths.length - 1; i >= 0; i -= 1) {
+            if (!keep[i]) continue
+            if (i === 0 || pinned[i] === true) continue
+            keep[i] = false
+            dropped = true
+            break
+          }
+          if (!dropped) break
+        }
         else if (plan.phraseCount > 1) plan.phraseCount -= 1
         else break
+      }
+      if (keep !== null) {
+        var kept = 0
+        for (var j = 0; j < keep.length; j += 1) if (keep[j]) kept += 1
+        plan.phraseCount = kept
       }
       return plan
     }
@@ -2535,6 +3235,14 @@ window.__ModuleLoader__.load({
       'background:transparent;color:var(--dsw-alias-state-warn-primary,#e0a33a)}' +
       '.dqp-eye-off{color:var(--dsw-alias-label-caption,#7d7d7d)}' +
       '.dqp-eye-off:hover:not(:disabled){color:var(--dsw-alias-label-primary,#eee)}' +
+      '.dqp-badge-pin{margin-left:2px;border:.5px solid var(--dsw-alias-brand-primary,#4c6fff);' +
+      'background:transparent;color:var(--dsw-alias-brand-text,var(--dsw-alias-brand-primary,#4c6fff))}' +
+      '.dqp-pin-on{color:var(--dsw-alias-brand-text,var(--dsw-alias-brand-primary,#4c6fff));' +
+      'background:var(--dsw-alias-interactive-bg-hover-accent,rgba(76,111,255,.14))}' +
+      '.dqp-pin-on:hover:not(:disabled){color:var(--dsw-alias-brand-primary,#4c6fff);' +
+      'background:var(--dsw-alias-interactive-bg-hover-accent,rgba(76,111,255,.2))}' +
+      '.dqp-status{margin:0;font-size:11px;line-height:15px;color:var(--dsw-alias-label-tertiary,#9a9a9a);' +
+      'overflow-wrap:anywhere}' +
       /* Phrase section: title with count and actions, then one panel of
          hairline-divided editor rows. */
       '.dqp-section{display:flex;flex-direction:column;gap:5px;min-width:0}' +
@@ -2557,6 +3265,8 @@ window.__ModuleLoader__.load({
       '.dqp-scope-tab:disabled{opacity:.45;cursor:default}' +
       '.dqp-scope-label{flex:1 1 180px;min-width:0;font-size:11px;line-height:16px;' +
       'color:var(--dsw-alias-label-tertiary,#9a9a9a);overflow-wrap:anywhere}' +
+      '.dqp-mode-card{min-width:0;border:.5px solid var(--dsw-alias-border-l2,#494949);' +
+      'border-radius:var(--dsw-radius-sm,8px);background:var(--dsw-alias-bg-layer-1,rgba(255,255,255,.02));overflow:hidden}' +
       '.dqp-section-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:26px;' +
       'padding-bottom:4px;border-bottom:.5px solid var(--dsw-alias-border-l2,#494949)}' +
       '.dqp-section-label{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:7px}' +
@@ -2692,14 +3402,22 @@ window.__ModuleLoader__.load({
       '.dqp-slot-empty .dqp-slot-glyph{font-size:14px}' +
       '.dqp-slot-open{border-color:var(--dsw-alias-brand-primary,#4c6fff);' +
       'color:var(--dsw-alias-brand-text,var(--dsw-alias-brand-primary,#4c6fff))}' +
-      '.dqp-icon-pop{display:flex;flex-direction:column;gap:6px;padding:7px 8px;min-width:0;' +
+      '.dqp-icon-pop{display:flex;flex-direction:column;gap:8px;padding:8px 10px;min-width:0;' +
       'border:.5px solid var(--dsw-alias-border-l2,#494949);border-radius:var(--dsw-radius-sm,8px);' +
       'background:var(--dsw-alias-bg-layer-1,rgba(255,255,255,.02))}' +
+      '.dqp-icon-group{display:flex;flex-direction:column;gap:3px;min-width:0}' +
+      '.dqp-icon-group+.dqp-icon-group{padding-top:6px;border-top:.5px solid var(--dsw-alias-border-l1,#3a3a3a)}' +
+      '.dqp-icon-group-label{font-size:10px;line-height:14px;font-weight:600;letter-spacing:.03em;' +
+      'color:var(--dsw-alias-label-caption,#7d7d7d)}' +
       '.dqp-icon-grid{display:flex;flex-wrap:wrap;gap:4px}' +
-      '.dqp-icon-choice{display:inline-flex;align-items:center;justify-content:center;' +
-      'flex:0 0 auto;width:26px;height:26px;padding:0;border:.5px solid transparent;border-radius:5px;' +
-      'background:transparent;color:var(--dsw-alias-label-secondary,#b9b9b9);font:inherit;cursor:pointer;' +
+      '.dqp-icon-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;' +
+      'flex:0 0 auto;width:60px;height:52px;padding:4px 3px 3px;border:.5px solid transparent;border-radius:7px;' +
+      'background:transparent;color:var(--dsw-alias-label-secondary,#b9b9b9);' +
+      'font:inherit;font-size:10px;line-height:12px;cursor:pointer;' +
       'transition:background-color .14s ease,color .14s ease,border-color .14s ease}' +
+      '.dqp-icon-choice svg{display:block;flex:0 0 auto;width:16px;height:16px}' +
+      '.dqp-icon-choice-name{display:block;max-width:100%;max-height:24px;overflow:hidden;text-align:center;' +
+      'overflow-wrap:anywhere}' +
       '.dqp-icon-choice:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.08));' +
       'color:var(--dsw-alias-label-primary,#eee)}' +
       '.dqp-icon-choice:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-brand-primary,#4c6fff));outline-offset:1px}' +
@@ -2793,7 +3511,8 @@ window.__ModuleLoader__.load({
       '.dqp-slot{min-width:64px;height:36px;padding:0 10px}' +
       '.dqp-slot-label{font-size:11px}' +
       '.dqp-icon-pop{padding:8px}' +
-      '.dqp-icon-choice{width:36px;height:36px}' +
+      '.dqp-icon-choice{width:64px;height:56px;padding:5px 3px 4px;font-size:10px;line-height:12px}' +
+      '.dqp-icon-choice svg{width:18px;height:18px}' +
       '.dqp-icon-pop-foot{flex-wrap:wrap;gap:6px}' +
       '.dqp-icon-clear{min-height:36px;padding:0 12px;font-size:12px}' +
       '.dqp-foot,.dqp-star{line-height:17px;overflow-wrap:anywhere}' +
@@ -2874,6 +3593,42 @@ window.__ModuleLoader__.load({
           : null)
     }
 
+    /** Pushpin glyph for the per-phrase "always show" toggle. */
+    function pinIcon() {
+      return h('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true },
+        h('path', {
+          d: 'M9 3h6l-1 5 3 3v2H7v-2l3-3-1-5Z M12 13v7',
+          stroke: 'currentColor',
+          strokeWidth: 1.6,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+        }))
+    }
+
+    /** Overlapping-sheets glyph for copying a phrase to the other scope. */
+    function copyIcon() {
+      return h('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true },
+        h('rect', { x: 8, y: 8, width: 11, height: 11, rx: 2, stroke: 'currentColor', strokeWidth: 1.6 }),
+        h('path', {
+          d: 'M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2',
+          stroke: 'currentColor',
+          strokeWidth: 1.6,
+          strokeLinecap: 'round',
+        }))
+    }
+
+    /** Two opposing arrows for transferring a phrase to the other scope. */
+    function transferIcon() {
+      return h('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true },
+        h('path', {
+          d: 'M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4',
+          stroke: 'currentColor',
+          strokeWidth: 1.6,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+        }))
+    }
+
     /** Sliders glyph for the behaviour card head. */
     function slidersIcon() {
       return h('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true },
@@ -2890,56 +3645,108 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * Built-in phrase glyphs. Same 24px grid, same hairline stroke as dockIcon,
-     * so a phrase icon and a dock control never look like two families. `id` is
-     * the value a phrase stores in its `icon` field; a hand-typed emoji is
-     * stored as the character itself and never collides with these ASCII ids.
+     * Built-in phrase glyphs, chosen for the phrases developers keep at hand:
+     * continue, finish, hand off, roll back, release, deploy, publish, branch,
+     * commit, push, pull, merge, fix, test, review. Same 24px grid and hairline
+     * stroke as dockIcon, so a phrase icon and a dock control never look like
+     * two families. `id` is what a phrase stores in `icon`; a hand-typed emoji
+     * is stored as the character itself and never collides with these ASCII
+     * ids. The picker lists them by workflow stage, each with a localized name.
+     *
+     * Glyphs dropped from the picker stay in PHRASE_ICON_LEGACY below so a
+     * phrase saved with one of those ids keeps rendering; only the selection
+     * list is curated.
      */
+    var PHRASE_ICON_GROUPS = [
+      { id: 'flow', labelKey: 'manager.iconGroupFlow' },
+      { id: 'ship', labelKey: 'manager.iconGroupShip' },
+      { id: 'version', labelKey: 'manager.iconGroupVersion' },
+      { id: 'develop', labelKey: 'manager.iconGroupDevelop' },
+      { id: 'collaborate', labelKey: 'manager.iconGroupCollaborate' },
+      { id: 'operate', labelKey: 'manager.iconGroupOperate' }
+    ]
+
     var PHRASE_ICONS = [
+      // Flow: what happens to a task as a whole.
+      { id: 'play', group: 'flow', labelKey: 'manager.iconPlay', d: 'M8 5.5 19 12 8 18.5V5.5Z' },
+      { id: 'stop', group: 'flow', labelKey: 'manager.iconStop', d: 'M6.5 6.5h11v11h-11z' },
+      { id: 'check', group: 'flow', labelKey: 'manager.iconCheck', d: 'm4 12.5 5.2 5.2L20 6.8' },
+      { id: 'handoff', group: 'flow', labelKey: 'manager.iconHandoff', d: 'M8 4 4 8l4 4 M4 8h14 M16 20l4-4-4-4 M20 16H6' },
+      { id: 'rollback', group: 'flow', labelKey: 'manager.iconRollback', d: 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8 M3 3v5h5' },
+      // Ship: getting a change out of the door.
+      { id: 'tag', group: 'ship', labelKey: 'manager.iconTag', d: 'M4 4h7.2l8.8 8.8-7.2 7.2L4 11.2V4Z M7.5 7.5h.01' },
+      { id: 'deploy', group: 'ship', labelKey: 'manager.iconDeploy', d: 'M6.5 18a4.5 4.5 0 0 1 0-9 6 6 0 0 1 11.6 1.6A3.8 3.8 0 0 1 17 18H6.5Z M12 16V10 M9.5 12.5 12 10l2.5 2.5' },
+      { id: 'send', group: 'ship', labelKey: 'manager.iconSend', d: 'M21 3 11 13 M21 3l-7 18-4.5-8.5L1.5 8 21 3Z' },
+      { id: 'flame', group: 'ship', labelKey: 'manager.iconFlame', d: 'M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z' },
+      // Version control: the verbs that move a change through Git.
+      { id: 'branch', group: 'version', labelKey: 'manager.iconBranch', d: 'M18 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z M6 3v12 M6 15a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z M18 9v2a4 4 0 0 1-4 4H6' },
+      { id: 'commit', group: 'version', labelKey: 'manager.iconCommit', d: 'M3 12h6 M15 12h6 M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z' },
+      { id: 'push', group: 'version', labelKey: 'manager.iconPush', d: 'M12 15V4 M7.5 8.5 12 4l4.5 4.5 M5 20h14' },
+      { id: 'pull', group: 'version', labelKey: 'manager.iconPull', d: 'M12 4v12 M7.5 11.5 12 16l4.5-4.5 M5 20h14' },
+      { id: 'merge', group: 'version', labelKey: 'manager.iconMerge', d: 'M6 8.1V21 M6 3.5a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6Z M18 15.7a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6Z M6 11a7 7 0 0 0 7 7h3' },
+      // Develop: everyday coding, debugging and configuration.
+      { id: 'bug', group: 'develop', labelKey: 'manager.iconBug', d: 'M8.5 8h7v5.5a3.5 3.5 0 0 1-7 0V8Z M8.5 10.5H5 M15.5 10.5H19 M9 14l-2.5 2 M15 14l2.5 2 M12 8V4.5 M9.6 5.5 8 4 M14.4 5.5 16 4' },
+      { id: 'flask', group: 'develop', labelKey: 'manager.iconFlask', d: 'M9 3h6 M10 3v6l-5 8.5A2 2 0 0 0 6.7 21h10.6a2 2 0 0 0 1.7-3.5L14 9V3 M7.5 15h9' },
+      { id: 'wrench', group: 'develop', labelKey: 'manager.iconWrench', d: 'M20.4 5.3a5 5 0 0 1-6.5 6.5L6 19.7 4.3 18l7.9-7.9a5 5 0 0 1 6.5-6.5l-2.8 2.8 1.7 1.7 2.8-2.8Z' },
+      { id: 'package', group: 'develop', labelKey: 'manager.iconPackage', d: 'M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Z M3 7.5 12 12l9-4.5 M12 12v9' },
+      { id: 'book', group: 'develop', labelKey: 'manager.iconBook', d: 'M4 5.5h5.5A2.5 2.5 0 0 1 12 8v11a2.5 2.5 0 0 0-2.5-2.5H4v-11Zm16 0h-5.5A2.5 2.5 0 0 0 12 8v11a2.5 2.5 0 0 1 2.5-2.5H20v-11Z' },
+      { id: 'terminal', group: 'develop', labelKey: 'manager.iconTerminal', d: 'M4 5h16v14H4V5Z m3.5 5 2.5 2.5L7 15 m4.5.5h5' },
+      { id: 'code', group: 'develop', labelKey: 'manager.iconCode', d: 'm9 8-4 4 4 4 M15 8l4 4-4 4' },
+      { id: 'config', group: 'develop', labelKey: 'manager.iconConfig', d: 'M4 6h8.8 M17.2 6H20 M4 12h.8 M9.2 12H20 M4 18h6.8 M15.2 18H20 M15 3.8a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4Z M7 9.8a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4Z M13 15.8a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4Z' },
+      { id: 'search', group: 'develop', labelKey: 'manager.iconSearch', d: 'M10.8 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm5 12 4.7 4.7' },
+      // Collaborate: what the agent is asked to check or hand back.
+      { id: 'todo', group: 'collaborate', labelKey: 'manager.iconTodo', d: 'm4 6.5 1.7 1.7L8.8 5 M4 14.5l1.7 1.7 3.1-3.2 M11.5 6.5H20 M11.5 14.5H20' },
+      { id: 'eye', group: 'collaborate', labelKey: 'manager.iconEye', d: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z' },
+      { id: 'discuss', group: 'collaborate', labelKey: 'manager.iconDiscuss', d: 'M4 5h16v11H8l-4 4V5Z' },
+      // Operate: systems the change runs on.
+      { id: 'server', group: 'operate', labelKey: 'manager.iconServer', d: 'M4 4h16v6H4z M4 14h16v6H4z M7 7h.01 M7 17h.01' },
+      { id: 'database', group: 'operate', labelKey: 'manager.iconDatabase', d: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Z M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6 M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6' },
+      { id: 'shield', group: 'operate', labelKey: 'manager.iconShield', d: 'M12 3 5 6v5c0 4 3 8 7 10 4-2 7-6 7-10V6l-7-3Z' },
+      { id: 'alert', group: 'operate', labelKey: 'manager.iconAlert', d: 'M12 3.5 2.8 19.6h18.4L12 3.5Z M12 9.5v4.5 M12 17.2h.01' }
+    ]
+
+    /** Retired picker glyphs, kept so phrases that stored one still render. */
+    var PHRASE_ICON_LEGACY = [
       { id: 'bolt', d: 'M13 2 5 13h5l-1 9 8-11h-5l1-9Z' },
-      { id: 'check', d: 'm4 12.5 5.2 5.2L20 6.8' },
       { id: 'rocket', d: 'M9.4 14.6 5 19m4.4-4.4 3.1 3.1c3.6-1.4 7.1-4.2 9.5-7.6-.7-2.8-2.4-5.2-5-6.4-3.5 3.9-6.2 7.4-7.6 10.9Zm4.4-4.4a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4Z' },
-      { id: 'bug', d: 'M8.5 8h7v5.5a3.5 3.5 0 0 1-7 0V8Z M8.5 10.5H5 M15.5 10.5H19 M9 14l-2.5 2 M15 14l2.5 2 M12 8V4.5 M9.6 5.5 8 4 M14.4 5.5 16 4' },
-      { id: 'book', d: 'M4 5.5h5.5A2.5 2.5 0 0 1 12 8v11a2.5 2.5 0 0 0-2.5-2.5H4v-11Zm16 0h-5.5A2.5 2.5 0 0 0 12 8v11a2.5 2.5 0 0 1 2.5-2.5H20v-11Z' },
-      { id: 'code', d: 'm9 8-4 4 4 4 M15 8l4 4-4 4' },
-      { id: 'terminal', d: 'M4 5h16v14H4V5Z m3.5 5 2.5 2.5L7 15 m4.5.5h5' },
       { id: 'git', d: 'M7 2.6a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM7 6.6v8.2M7 18.6a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM17 6.4a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM17 10.4v2a3 3 0 0 1-3 3H7' },
-      { id: 'search', d: 'M10.8 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm5 12 4.7 4.7' },
       { id: 'sparkle', d: 'M12 3.5 13.8 9l5.5 1.8-5.5 1.8L12 18l-1.8-5.4L4.7 10.8 10.2 9 12 3.5Z' },
-      { id: 'wrench', d: 'M20.4 5.3a5 5 0 0 1-6.5 6.5L6 19.7 4.3 18l7.9-7.9a5 5 0 0 1 6.5-6.5l-2.8 2.8 1.7 1.7 2.8-2.8Z' },
       { id: 'flag', d: 'M6 21V3.5h10.4l-1.9 4.2 1.9 4.3H6' },
       { id: 'braces', d: 'M9 4C7 4 7 6 7 8s-1 3-2 4c1 1 2 2 2 4s0 4 2 4 M15 4c2 0 2 2 2 4s1 3 2 4c-1 1-2 2-2 4s0 4-2 4' },
       { id: 'brackets', d: 'M9 4H5v16h4 M15 4h4v16h-4' },
-      { id: 'commit', d: 'M3 12h6 M15 12h6 M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z' },
-      { id: 'branch', d: 'M18 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z M6 3v12 M6 15a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z M18 9v2a4 4 0 0 1-4 4H6' },
-      { id: 'database', d: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Z M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6 M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6' },
-      { id: 'server', d: 'M4 4h16v6H4z M4 14h16v6H4z M7 7h.01 M7 17h.01' },
       { id: 'cloud', d: 'M6.5 18a4.5 4.5 0 0 1 0-9 6 6 0 0 1 11.6 1.6A3.8 3.8 0 0 1 17 18H6.5Z' },
       { id: 'chip', d: 'M7 7h10v10H7z M10 10h4v4h-4z M9 3v4 M15 3v4 M9 17v4 M15 17v4 M3 9h4 M3 15h4 M17 9h4 M17 15h4' },
-      { id: 'package', d: 'M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Z M3 7.5 12 12l9-4.5 M12 12v9' },
       { id: 'file-code', d: 'M6 3h8l4 4v14H6z M14 3v5h5 M10 11l-2 3 2 3 M14 11l2 3-2 3' },
       { id: 'folder', d: 'M3 6h5.5l2 2H21v11H3z' },
       { id: 'key', d: 'M9 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z M13 12h8 M18 12v3 M21 12v2' },
       { id: 'lock', d: 'M6 11h12v9H6z M9 11V8a3 3 0 0 1 6 0v3' },
-      { id: 'shield', d: 'M12 3 5 6v5c0 4 3 8 7 10 4-2 7-6 7-10V6l-7-3Z' },
-      { id: 'flask', d: 'M9 3h6 M10 3v6l-5 8.5A2 2 0 0 0 6.7 21h10.6a2 2 0 0 0 1.7-3.5L14 9V3 M7.5 15h9' },
       { id: 'link', d: 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7 M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7' }
     ]
 
-    /** Built-in glyph by id; null for an emoji (or anything outside the set). */
-    function phraseIcon(name) {
-      for (var i = 0; i < PHRASE_ICONS.length; i += 1) {
-        if (PHRASE_ICONS[i].id !== name) continue
-        return h('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true },
-          h('path', {
-            d: PHRASE_ICONS[i].d,
-            stroke: 'currentColor',
-            strokeWidth: 1.6,
-            strokeLinecap: 'round',
-            strokeLinejoin: 'round',
-          }))
+    /** Glyph path by stored icon id (current picker set first, then legacy). */
+    function phraseIconPath(name) {
+      var i
+      for (i = 0; i < PHRASE_ICONS.length; i += 1) {
+        if (PHRASE_ICONS[i].id === name) return PHRASE_ICONS[i].d
+      }
+      for (i = 0; i < PHRASE_ICON_LEGACY.length; i += 1) {
+        if (PHRASE_ICON_LEGACY[i].id === name) return PHRASE_ICON_LEGACY[i].d
       }
       return null
+    }
+
+    /** Built-in glyph by id; null for an emoji (or anything outside the set). */
+    function phraseIcon(name) {
+      var d = phraseIconPath(name)
+      if (d === null) return null
+      return h('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true },
+        h('path', {
+          d: d,
+          stroke: 'currentColor',
+          strokeWidth: 1.6,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+        }))
     }
 
     /**
@@ -3089,6 +3896,7 @@ window.__ModuleLoader__.load({
         var projectKeyForEffect = project === null ? '' : project.key
         var projectNameForEffect = project === null ? '' : project.name
         var projectPhrases = useProjectPhrases(project === null ? '' : project.key)
+        var projectMode = useProjectMode(projectKeyForEffect)
         var collapsed = useCollapsed()
         var autoHide = useAutoHide()
         var hidden = useHidden()
@@ -3126,7 +3934,7 @@ window.__ModuleLoader__.load({
         var globalEntries = phrases.map(function (phrase) {
           return { phrase: phrase, cacheId: phrase.id, project: false }
         })
-        var scopedEntries = projectEntries.length > 0 ? projectEntries.concat(globalEntries) : globalEntries
+        var scopedEntries = resolveScope(projectEntries, globalEntries, projectMode)
         var usable = scopedEntries.filter(function (entry) {
           var phrase = entry.phrase
           return phrase.text.trim() !== '' && phrase.hidden !== true
@@ -3135,7 +3943,7 @@ window.__ModuleLoader__.load({
         // phrase's identifying content (including phrases currently shed), so
         // stale cached widths are cleared whenever a chip's size may change.
         var cacheSignature = chipDensity + '|' + chipContent + '|' + (spec.compact ? '1' : '0') + '|' +
-          (groupMode ? '1' : '0') + '|' + projectKeyForEffect + '|'
+          (groupMode ? '1' : '0') + '|' + projectKeyForEffect + '|' + projectMode + '|'
         for (var sigIndex = 0; sigIndex < usable.length; sigIndex += 1) {
           var sigEntry = usable[sigIndex]
           var sigPhrase = sigEntry.phrase
@@ -3382,8 +4190,10 @@ window.__ModuleLoader__.load({
         // Probe widths are an array indexed by usable position (test contract);
         // the DOM cache is keyed by phrase.id so shedding cannot shift indices.
         var measured = probeActive ? widthFitProbe.phrases : null
-        var limit = maxCount === 'all' ? usable.length : Math.max(0, Number(maxCount) || 0)
-        var limited = usable.slice(0, limit)
+        var limit = maxCount === 'all' ? null : Math.max(0, Number(maxCount) || 0)
+        var limited = limitByPinned(usable, limit, function (entry) { return entry.phrase.pinned === true })
+        var pinnedFlags = limited.map(function (entry) { return entry.phrase.pinned === true })
+        var hasPinned = pinnedFlags.indexOf(true) >= 0
         var phraseWidths = limited.map(function (entry, index) {
           var phrase = entry.phrase
           if (measured !== null && finitePx(measured[index]) !== null) return widthOf(measured[index])
@@ -3409,11 +4219,16 @@ window.__ModuleLoader__.load({
               manage: manageEntry !== 'hidden',
               gap: densitySpec.gap,
               joined: groupMode,
+              // Pinned phrases are protected from width shedding; without any
+              // pinned phrase the fitter keeps its historical return shape.
+              pinned: hasPinned ? pinnedFlags : undefined,
             })
           // Wrap and scroll hand layout to CSS: keep every allowed phrase.
           // Button-group mode maps wrap to scroll so the group never splits.
           : { phraseCount: limited.length, collapse: collapseVisible, manage: manageEntry !== 'hidden' }
-        var visibleEntries = limited.slice(0, plan.phraseCount)
+        var visibleEntries = plan.keep
+          ? limited.filter(function (_entry, index) { return plan.keep[index] === true })
+          : limited.slice(0, plan.phraseCount)
 
         var children = [h('style', { key: 'style' }, DOCK_CSS)]
         if (folded) {
@@ -3627,6 +4442,9 @@ window.__ModuleLoader__.load({
             phrase.hidden === true
               ? h('span', { className: 'dqp-badge dqp-badge-hidden' }, t('manager.hiddenBadge'))
               : null,
+            phrase.pinned === true
+              ? h('span', { className: 'dqp-badge dqp-badge-pin' }, t('manager.pinnedBadge'))
+              : null,
             h('div', { className: 'dqp-row-actions' },
               h('button', {
                 type: 'button',
@@ -3638,7 +4456,15 @@ window.__ModuleLoader__.load({
               }, eyeIcon(phrase.hidden === true)),
               h('button', {
                 type: 'button',
-                className: 'dqp-icon',
+                className: 'dqp-icon dqp-pin' + (phrase.pinned === true ? ' dqp-pin-on' : ''),
+                title: phrase.pinned === true ? t('manager.unpin') : t('manager.pin'),
+                'aria-label': phrase.pinned === true ? t('manager.unpin') : t('manager.pin'),
+                'aria-pressed': phrase.pinned === true,
+                onClick: function () { ctxRef.current.update(index, { pinned: !(phrase.pinned === true) }) },
+              }, pinIcon()),
+              h('button', {
+                type: 'button',
+                className: 'dqp-icon dqp-move-up',
                 title: t('manager.moveUp'),
                 'aria-label': t('manager.moveUp'),
                 disabled: index === 0,
@@ -3646,12 +4472,32 @@ window.__ModuleLoader__.load({
               }, '\u2191'),
               h('button', {
                 type: 'button',
-                className: 'dqp-icon',
+                className: 'dqp-icon dqp-move-down',
                 title: t('manager.moveDown'),
                 'aria-label': t('manager.moveDown'),
                 disabled: index === props.total - 1,
                 onClick: function () { ctxRef.current.move(index, 1) },
               }, '\u2193'),
+              h('button', {
+                type: 'button',
+                className: 'dqp-icon dqp-copy',
+                title: props.targetAvailable
+                  ? (props.targetScope === 'global' ? t('manager.copyToGlobal') : t('manager.copyToProject'))
+                  : t('manager.scopeHint'),
+                'aria-label': props.targetScope === 'global' ? t('manager.copyToGlobal') : t('manager.copyToProject'),
+                disabled: props.targetAvailable !== true,
+                onClick: function () { ctxRef.current.copy(index) },
+              }, copyIcon()),
+              h('button', {
+                type: 'button',
+                className: 'dqp-icon dqp-transfer',
+                title: props.targetAvailable
+                  ? (props.targetScope === 'global' ? t('manager.moveToGlobal') : t('manager.moveToProject'))
+                  : t('manager.scopeHint'),
+                'aria-label': props.targetScope === 'global' ? t('manager.moveToGlobal') : t('manager.moveToProject'),
+                disabled: props.targetAvailable !== true,
+                onClick: function () { ctxRef.current.transfer(index) },
+              }, transferIcon()),
               h('span', { className: 'dqp-actions-sep', 'aria-hidden': true }),
               h('button', {
                 type: 'button',
@@ -3702,20 +4548,29 @@ window.__ModuleLoader__.load({
 
           props.picking
             ? h('div', { className: 'dqp-icon-pop' },
-                h('div', { className: 'dqp-icon-grid' },
-                  PHRASE_ICONS.map(function (item) {
-                    var chosen = phrase.icon === item.id
-                    return h('button', {
-                      key: item.id,
-                      type: 'button',
-                      className: 'dqp-icon-choice' + (chosen ? ' dqp-icon-choice-on' : ''),
-                      title: item.id,
-                      'aria-label': item.id,
-                      'aria-pressed': chosen,
-                      onClick: function () { ctxRef.current.update(index, { icon: item.id }) },
-                    }, phraseIcon(item.id))
-                  }),
-                ),
+                PHRASE_ICON_GROUPS.map(function (group) {
+                  var items = PHRASE_ICONS.filter(function (item) { return item.group === group.id })
+                  var groupName = t(group.labelKey)
+                  return h('div', { key: group.id, className: 'dqp-icon-group', role: 'group', 'aria-label': groupName },
+                    h('span', { className: 'dqp-icon-group-label' }, groupName),
+                    h('div', { className: 'dqp-icon-grid' },
+                      items.map(function (item) {
+                        var chosen = phrase.icon === item.id
+                        var iconName = t(item.labelKey)
+                        return h('button', {
+                          key: item.id,
+                          type: 'button',
+                          className: 'dqp-icon-choice' + (chosen ? ' dqp-icon-choice-on' : ''),
+                          title: iconName,
+                          'aria-label': iconName,
+                          'aria-pressed': chosen,
+                          'data-icon': item.id,
+                          onClick: function () { ctxRef.current.update(index, { icon: item.id }) },
+                        }, phraseIcon(item.id),
+                        h('span', { className: 'dqp-icon-choice-name' }, iconName))
+                      }),
+                    ))
+                }),
                 h('div', { className: 'dqp-icon-pop-foot' },
                   h('input', {
                     type: 'text',
@@ -3752,6 +4607,7 @@ window.__ModuleLoader__.load({
       var projectAvailable = liveProject !== null && typeof liveProject.key === 'string' && liveProject.key !== ''
       var projectKey = projectAvailable ? liveProject.key : ''
       var projectPhrases = useProjectPhrases(projectKey)
+      var projectMode = useProjectMode(projectKey)
       var placementNow = usePlacement()
       var clickNow = useClickMode()
       var rowHidden = useHidden()
@@ -3772,6 +4628,9 @@ window.__ModuleLoader__.load({
       var saveErrorState = React.useState(false)
       var saveError = saveErrorState[0]
       var setSaveError = saveErrorState[1]
+      var statusState = React.useState(null)
+      var status = statusState[0]
+      var setStatus = statusState[1]
 
       var resetState = React.useState(null)
       var pendingAction = resetState[0]
@@ -3828,6 +4687,14 @@ window.__ModuleLoader__.load({
         return function () { window.clearTimeout(timer) }
       }, [pendingAction])
 
+      // Copy / transfer confirmations are transient: they clear themselves so
+      // the phrase panel does not keep a stale "copied" line around.
+      React.useEffect(function () {
+        if (status === null) return undefined
+        var timer = window.setTimeout(function () { setStatus(null) }, STATUS_TIMEOUT_MS)
+        return function () { window.clearTimeout(timer) }
+      }, [status])
+
       React.useEffect(function () {
         if (focusId !== null) setFocusId(null)
       }, [focusId])
@@ -3851,6 +4718,34 @@ window.__ModuleLoader__.load({
         if (!ok) setSaveError(true)
         else if (saveError) setSaveError(false)
         return ok
+      }
+
+      function changeProjectMode(next) {
+        if (!projectAvailable) return
+        var ok = setProjectMode(projectKey, next)
+        if (!ok) setSaveError(true)
+        else if (saveError) setSaveError(false)
+      }
+
+      function copyCurrentPhrase(index) {
+        var ok = copyPhraseToOtherScope(effectiveScope, index, projectKey)
+        if (!ok) {
+          setSaveError(true)
+          return
+        }
+        if (saveError) setSaveError(false)
+        setStatus(t(effectiveScope === 'project' ? 'manager.copiedToGlobal' : 'manager.copiedToProject'))
+      }
+
+      function transferCurrentPhrase(index) {
+        var ok = movePhraseToOtherScope(effectiveScope, index, projectKey)
+        if (!ok) {
+          setSaveError(true)
+          return
+        }
+        if (saveError) setSaveError(false)
+        resetTransientState()
+        setStatus(t(effectiveScope === 'project' ? 'manager.movedToGlobal' : 'manager.movedToProject'))
       }
 
       function insertCurrentPhrase() {
@@ -3940,6 +4835,7 @@ window.__ModuleLoader__.load({
         setPendingDelete(null)
         setIconPick(null)
         setFocusId(null)
+        setStatus(null)
         endDrag()
       }
 
@@ -3957,6 +4853,8 @@ window.__ModuleLoader__.load({
         update: updateCurrentPhrase,
         remove: removeCurrentPhrase,
         move: moveCurrentPhrase,
+        copy: copyCurrentPhrase,
+        transfer: transferCurrentPhrase,
         setPendingDelete: setPendingDelete,
         setIconPick: setIconPick,
         startDrag: startDrag,
@@ -3984,6 +4882,8 @@ window.__ModuleLoader__.load({
           deleting: pendingDelete === phrase.id,
           picking: iconPick === phrase.id,
           focused: focusId === phrase.id,
+          targetScope: effectiveScope === 'project' ? 'global' : 'project',
+          targetAvailable: effectiveScope === 'project' ? true : projectAvailable,
           tRef: tRef,
           ctxRef: rowCtxRef,
           // Locale-sensitive memo key: a language switch re-renders every
@@ -4150,6 +5050,25 @@ window.__ModuleLoader__.load({
         }),
       })
 
+      // Per-project effective mode: only meaningful while a project is active.
+      // The fallback note is appended to the hint when the project list is
+      // empty and the project-first mode is selected, so the user can see why
+      // global phrases are still showing.
+      var projectModeOption = projectAvailable ? settingField({
+        id: 'dqp-project-mode',
+        label: t('manager.projectMode'),
+        hint: t('manager.projectModeHint') +
+          (projectMode === 'project' && projectPhrases.length === 0
+            ? ' ' + t('manager.projectModeFallback')
+            : ''),
+        value: projectMode,
+        onChange: changeProjectMode,
+        options: [
+          { value: 'merge', label: t('manager.projectModeMerge') },
+          { value: 'project', label: t('manager.projectModeProject') },
+        ],
+      }) : null
+
       // The advanced card is one disclosure over the capacity fields; the
       // count in its header derives from the list so it cannot drift.
       var advancedOptions = [maxCountOption, overflowOption]
@@ -4158,13 +5077,15 @@ window.__ModuleLoader__.load({
        * Same merge order, filters and chip vocabulary as the dock, rendered
        * read-only so every choice above shows its effect at once. Width
        * shedding stays in the real dock; here CSS wraps, scrolls or clips. */
-      var previewEntries = []
-      projectPhrases.forEach(function (phrase) { previewEntries.push(phrase) })
-      globalPhrases.forEach(function (phrase) { previewEntries.push(phrase) })
+      var previewEntries = resolveScope(projectPhrases, globalPhrases, projectMode)
       previewEntries = previewEntries.filter(function (phrase) {
         return phrase.text.trim() !== '' && phrase.hidden !== true
       })
-      if (maxCountNow !== 'all') previewEntries = previewEntries.slice(0, Math.max(0, Number(maxCountNow) || 0))
+      previewEntries = limitByPinned(
+        previewEntries,
+        maxCountNow === 'all' ? null : Math.max(0, Number(maxCountNow) || 0),
+        function (phrase) { return phrase.pinned === true },
+      )
       // The preview is a glance, not a second dock: cap the rendered chips and
       // report the rest, so a hundred phrases never rebuild on every keystroke.
       var previewMoreCount = 0
@@ -4239,6 +5160,7 @@ window.__ModuleLoader__.load({
       var rowModeLabel = t(rowMode === 'full' ? 'manager.rowModeFull'
         : rowMode === 'group' ? 'manager.rowModeGroup'
           : rowMode === 'pill' ? 'manager.rowModePill' : 'manager.rowModeHidden')
+      var projectModeLabel = projectMode === 'project' ? t('manager.projectModeProject') : t('manager.projectModeMerge')
 
       return h('div', { className: 'dqp-page' },
         // Dock styles come first so the manager rules below can override them
@@ -4255,7 +5177,8 @@ window.__ModuleLoader__.load({
           h('section', { className: 'dqp-preview-card', 'aria-label': t('manager.previewTitle') },
             h('div', { className: 'dqp-preview-head' },
               h('span', { className: 'dqp-preview-title' }, t('manager.previewTitle')),
-              h('span', { className: 'dqp-preview-mode' }, placementLabel + ' · ' + rowModeLabel),
+              h('span', { className: 'dqp-preview-mode' }, placementLabel + ' · ' + rowModeLabel +
+                (projectAvailable ? ' · ' + projectModeLabel : '')),
             ),
             h('div', { className: 'dqp-preview-stage' }, previewNode),
             (rowMode === 'full' || rowMode === 'group') && previewEntries.length === 0
@@ -4299,6 +5222,9 @@ window.__ModuleLoader__.load({
                 ? t('manager.scopeProjectName').replace('{name}', projectName)
                 : t('manager.scopeHint')),
             ),
+            projectModeOption !== null
+              ? h('div', { className: 'dqp-mode-card' }, projectModeOption)
+              : null,
             h('div', { className: 'dqp-section-head' },
               h('div', { className: 'dqp-section-label' },
                 h('h3', { className: 'dqp-section-title' }, t('manager.phrases')),
@@ -4338,6 +5264,9 @@ window.__ModuleLoader__.load({
                 }, pendingAction === 'clear' ? t('manager.clearConfirm') : t('manager.clear')),
               ),
             ),
+            status !== null
+              ? h('p', { className: 'dqp-status', role: 'status', 'aria-live': 'polite' }, status)
+              : null,
             saveError
               ? h('p', { className: 'dqp-field-hint dqp-field-hint-warn', role: 'alert' }, t('manager.saveFailed'))
               : null,
@@ -4402,7 +5331,7 @@ window.__ModuleLoader__.load({
               ),
             ),
           ),
-          h('p', { className: 'dqp-foot' }, t('manager.savedHint') + ' ' + t('manager.tip')),
+          h('p', { className: 'dqp-foot' }, t('manager.savedHint') + ' ' + t('manager.tip') + ' ' + t('manager.pinHint')),
           h('p', { className: 'dqp-star' }, t('manager.starHint'),
             h('a', {
               className: 'dqp-star-link',

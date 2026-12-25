@@ -167,7 +167,7 @@ plan     = fitRowToWidth(available, {...}) // 只在未折叠时按可用宽度�
 
 每条短语的 `icon` 是字符串，缺省 `''`（无图标）——没有独立的存储键，也没有全局默认值，只能在管理页的短语卡片上按条设置：
 
-- 选择器里是 30 个按开发流程分组的精选图标：`PHRASE_ICON_GROUPS` 定义六组（`flow` 流程 / `ship` 交付 / `version` 版本 / `develop` 开发 / `collaborate` 协作 / `operate` 运行），`PHRASE_ICONS` 的每个条目带 `id`、`group`、`labelKey` 与 `d`（如 `play`、`stop`、`handoff`、`tag`、`deploy`、`send`、`branch`、`commit`、`push`、`pull`、`merge`、`flame`、`eye` 等）。`labelKey` 指向七语字典，选择器同时把它用作可见名称、`title` 与 `aria-label`，按钮另带 `data-icon` 供样式与测试定位；分组标题来自同一张分组表，按钮带 `role="group"`；
+- 选择器里是 30 个按开发流程分组的精选图标：`PHRASE_ICON_GROUPS` 定义六组（`flow` 流程 / `ship` 交付 / `version` 版本 / `develop` 开发 / `collaborate` 协作 / `operate` 运行），`PHRASE_ICONS` 的每个条目带 `id`、`group`、`labelKey` 与 `d`（如 `play`、`stop`、`handoff`、`tag`、`deploy`、`send`、`branch`、`commit`、`push`、`pull`、`merge`、`flame`、`eye` 等）。`labelKey` 指向七语字典，选择器同时把它用作可见名称、`title` 与 `aria-label`（名称允许两行显示，`title` 保留全称）；分组标题来自同一张分组表，每个分组容器带 `role="group"` 与 `aria-label`，按钮另带 `data-icon` 供测试定位、本身只带 `aria-pressed`；
 - 历史图标留在 `PHRASE_ICON_LEGACY`（`bolt`、`rocket`、`sparkle`、`flag`、`braces`、`brackets`、`cloud`、`chip`、`file-code`、`folder`、`key`、`lock`、`link`、`git`）：不再出现在选择器里，但 `phraseIconPath()` 先查精选表再查旧表，已保存的短语照常渲染；未知名字仍返回 `null`；
 - 其余值按 emoji 处理：`firstGrapheme(value)` 取第一个字形（grapheme cluster），变体选择符、肤色、ZWJ 组合、旗帜与 keycap 等多码点 emoji 整体保留；不读 SVG 字符串、也不拉取图片 URL；
 - 查表失败（未知名字）返回 `null`，渲染端据此回落成无图标，不会渲染半个图标；

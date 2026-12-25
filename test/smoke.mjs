@@ -372,6 +372,40 @@ for (const lang of LANGUAGES) {
     `${lang} dictionary carries exactly the same keys as zh`,
   )
 }
+// 图标名称是硬性契约：键集合对称还不够，七语都必须真的提供这 36 个 key。
+const ICON_LABEL_KEYS = [
+  'manager.iconGroupFlow', 'manager.iconGroupShip', 'manager.iconGroupVersion',
+  'manager.iconGroupDevelop', 'manager.iconGroupCollaborate', 'manager.iconGroupOperate',
+  'manager.iconPlay', 'manager.iconStop', 'manager.iconCheck', 'manager.iconHandoff', 'manager.iconRollback',
+  'manager.iconTag', 'manager.iconDeploy', 'manager.iconSend', 'manager.iconFlame',
+  'manager.iconBranch', 'manager.iconCommit', 'manager.iconPush', 'manager.iconPull', 'manager.iconMerge',
+  'manager.iconBug', 'manager.iconFlask', 'manager.iconWrench', 'manager.iconPackage', 'manager.iconBook',
+  'manager.iconTerminal', 'manager.iconCode', 'manager.iconConfig', 'manager.iconSearch',
+  'manager.iconTodo', 'manager.iconEye', 'manager.iconDiscuss',
+  'manager.iconServer', 'manager.iconDatabase', 'manager.iconShield', 'manager.iconAlert',
+]
+assert.equal(ICON_LABEL_KEYS.length, 36, 'the icon label contract covers 30 glyphs + 6 groups')
+for (const lang of LANGUAGES) {
+  for (const key of ICON_LABEL_KEYS) {
+    const value = dictsSeen[0][lang][key]
+    assert.equal(typeof value, 'string', `${lang} dictionary defines ${key}`)
+    assert.ok(value.trim().length > 0, `${lang} ${key} is non-empty`)
+  }
+}
+for (const [key, expected] of Object.entries({
+  'manager.iconGroupFlow': '流程',
+  'manager.iconGroupShip': '交付',
+  'manager.iconPlay': '继续',
+  'manager.iconStop': '结束',
+  'manager.iconHandoff': '交接',
+  'manager.iconTag': '发版',
+  'manager.iconDeploy': '部署',
+  'manager.iconSend': '发布',
+  'manager.iconBranch': '分支',
+  'manager.iconMerge': '合并',
+})) {
+  assert.equal(dictsSeen[0].zh[key], expected, `zh ${key} keeps its concrete label`)
+}
 assert.equal(dictsSeen[0].zh['default.release.label'], '发版', 'release label stays localized')
 assert.equal(
   dictsSeen[0].zh['default.release.text'],
@@ -1656,6 +1690,19 @@ resetFrames()
 
 /* ---------------- manager icon picker: slot, popover, choices, emoji, clear, preview ---------------- */
 
+const CURATED_ICON_IDS = [
+  'play', 'stop', 'check', 'handoff', 'rollback',
+  'tag', 'deploy', 'send', 'flame',
+  'branch', 'commit', 'push', 'pull', 'merge',
+  'bug', 'flask', 'wrench', 'package', 'book', 'terminal', 'code', 'config', 'search',
+  'todo', 'eye', 'discuss',
+  'server', 'database', 'shield', 'alert',
+]
+const LEGACY_ICON_IDS = [
+  'bolt', 'rocket', 'git', 'sparkle', 'flag', 'braces', 'brackets',
+  'cloud', 'chip', 'file-code', 'folder', 'key', 'lock', 'link',
+]
+
 {
   const iconPanelOriginal = stored().map((p) => ({ ...p }))
   setPhrases([
@@ -1702,22 +1749,25 @@ resetFrames()
     (n) => n.type === 'button' && String(n?.props?.className ?? '').includes('dqp-icon-choice'),
   )
   assert.equal(choices.length, 30, 'the icon popover contains exactly 30 built-in icon choices')
-  // 流程化图标：抽查工作流各阶段的关键 id 确实在面板里。
-  for (const id of ['play', 'stop', 'handoff', 'tag', 'deploy', 'send', 'branch', 'merge', 'flame', 'eye']) {
-    assert.ok(
-      choices.some((n) => n.props['data-icon'] === id),
-      `the icon popover includes the workflow icon "${id}"`,
-    )
-  }
+  const offeredIds = choices.map((n) => n.props['data-icon'])
+  assert.deepEqual(
+    [...offeredIds].sort(),
+    [...CURATED_ICON_IDS].sort(),
+    'the icon picker offers exactly the curated portfolio',
+  )
+  assert.equal(new Set(offeredIds).size, CURATED_ICON_IDS.length, 'the icon picker has no duplicate ids')
   // 选择器显示本地化名称，而不是英文 id；旧版已下架的图标不再出现在面板里。
   const playChoice = choices.find((n) => n.props['data-icon'] === 'play')
   assert.ok(playChoice, 'the icon popover includes the play choice')
+  assert.equal(playChoice.props['aria-label'], '继续', 'the icon choice uses its localized name')
+  assert.equal(playChoice.props.title, '继续', 'the icon tooltip uses its localized name')
+  assert.equal(textOf(playChoice).trim(), '继续', 'the icon choice shows its localized name')
   assert.equal(playChoice.props['aria-label'], t('manager.iconPlay'), 'the icon choice uses its localized name')
   assert.equal(playChoice.props.title, t('manager.iconPlay'), 'the icon tooltip uses its localized name')
   assert.equal(textOf(playChoice).trim(), t('manager.iconPlay'), 'the icon choice shows its localized name')
-  for (const id of ['bolt', 'rocket', 'sparkle']) {
+  for (const id of LEGACY_ICON_IDS) {
     assert.ok(
-      !choices.some((n) => n.props['data-icon'] === id),
+      !offeredIds.includes(id),
       `the legacy icon "${id}" stays out of the curated picker`,
     )
   }
@@ -1725,9 +1775,13 @@ resetFrames()
     (n) => n.type === 'div' && String(n?.props?.className ?? '').split(/\s+/).includes('dqp-icon-group'),
   )
   assert.equal(groupNodes.length, 6, 'the icon popover groups choices into six workflow stages')
-  assert.ok(
-    walk(pops[0]).some((n) => textOf(n) === t('manager.iconGroupFlow')),
-    'the icon popover shows localized group captions',
+  const groupLabels = walk(pops[0])
+    .filter((n) => String(n?.props?.className ?? '').split(/\s+/).includes('dqp-icon-group-label'))
+    .map((n) => textOf(n))
+  assert.deepEqual(
+    groupLabels,
+    ['流程', '交付', '版本', '开发', '协作', '运行'],
+    'the icon popover shows localized group captions in order',
   )
 
   // 3) 点其中一个 dqp-icon-choice 后：持久化的该条 icon 变成对应的内置 id，且不抛错 / activeElement 不炸
@@ -1866,6 +1920,21 @@ resetFrames()
   )
   setPhrases(originalList.length ? originalList : iconPanelOriginal)
   rowModeSelect().props.onChange({ target: { value: 'full' } })
+  resetFrames()
+
+  // 14 个下架的旧 id 不在选择器里，但已保存的短语仍须渲染成内置 svg。
+  for (const id of LEGACY_ICON_IDS) {
+    setPhrases([{ id: 'legacy-' + id, label: '旧图标', text: 'legacy ' + id, icon: id, hidden: false }])
+    resetFrames()
+    const legacyTree = render('manager-legacy-' + id, sectionReg.component, { t })
+    const legacySlot = slotButtons(legacyTree)[0]
+    assert.ok(legacySlot, `the legacy icon "${id}" keeps its manager slot`)
+    assert.ok(
+      walk(legacySlot).some((n) => n.type === 'svg'),
+      `the legacy icon "${id}" still renders an svg glyph`,
+    )
+  }
+  setPhrases(originalList.length ? originalList : iconPanelOriginal)
   resetFrames()
 }
 

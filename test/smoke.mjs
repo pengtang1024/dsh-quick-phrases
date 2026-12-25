@@ -1692,7 +1692,7 @@ resetFrames()
     'the slot for a phrase with an icon does not have the empty class',
   )
 
-  // 2) 点该按钮后展开面板（dqp-icon-pop），面板里恰好有 28 个 dqp-icon-choice
+  // 2) 点该按钮后展开面板（dqp-icon-pop），面板里恰好有 30 个 dqp-icon-choice，分 6 个流程分组
   slots[0].props.onClick()
   ipTree = renderIconManager()
   const pops = walk(ipTree).filter(
@@ -1702,26 +1702,44 @@ resetFrames()
   const choices = walk(pops[0]).filter(
     (n) => n.type === 'button' && String(n?.props?.className ?? '').includes('dqp-icon-choice'),
   )
-  assert.equal(choices.length, 28, 'the icon popover contains exactly 28 built-in icon choices')
-  // 代码相关图标是新扩的一批：抽查几个 id 确实在面板里。
-  for (const id of ['branch', 'commit', 'database', 'server', 'chip', 'file-code', 'braces', 'flask']) {
+  assert.equal(choices.length, 30, 'the icon popover contains exactly 30 built-in icon choices')
+  // 流程化图标：抽查工作流各阶段的关键 id 确实在面板里。
+  for (const id of ['play', 'stop', 'handoff', 'tag', 'deploy', 'send', 'branch', 'merge', 'flame', 'eye']) {
     assert.ok(
-      choices.some((n) => n.props['aria-label'] === id),
-      `the icon popover includes the code icon "${id}"`,
+      choices.some((n) => n.props['data-icon'] === id),
+      `the icon popover includes the workflow icon "${id}"`,
     )
   }
+  // 选择器显示本地化名称，而不是英文 id；旧版已下架的图标不再出现在面板里。
+  const playChoice = choices.find((n) => n.props['data-icon'] === 'play')
+  assert.ok(playChoice, 'the icon popover includes the play choice')
+  assert.equal(playChoice.props['aria-label'], t('manager.iconPlay'), 'the icon choice uses its localized name')
+  assert.equal(playChoice.props.title, t('manager.iconPlay'), 'the icon tooltip uses its localized name')
+  assert.equal(textOf(playChoice).trim(), t('manager.iconPlay'), 'the icon choice shows its localized name')
+  for (const id of ['bolt', 'rocket', 'sparkle']) {
+    assert.ok(
+      !choices.some((n) => n.props['data-icon'] === id),
+      `the legacy icon "${id}" stays out of the curated picker`,
+    )
+  }
+  const groupNodes = walk(pops[0]).filter(
+    (n) => n.type === 'div' && String(n?.props?.className ?? '').split(/\s+/).includes('dqp-icon-group'),
+  )
+  assert.equal(groupNodes.length, 6, 'the icon popover groups choices into six workflow stages')
+  assert.ok(
+    walk(pops[0]).some((n) => textOf(n) === t('manager.iconGroupFlow')),
+    'the icon popover shows localized group captions',
+  )
 
   // 3) 点其中一个 dqp-icon-choice 后：持久化的该条 icon 变成对应的内置 id，且不抛错 / activeElement 不炸
-  const boltChoice = choices.find((n) => n.props['aria-label'] === 'bolt')
-  assert.ok(boltChoice, 'the icon popover includes the bolt choice')
   assert.doesNotThrow(() => {
-    boltChoice.props.onClick()
+    playChoice.props.onClick()
   }, 'clicking an icon choice does not throw')
   assert.doesNotThrow(() => {
     void globalThis.document?.activeElement
   }, 'reading document.activeElement after icon choice click does not throw')
   ipTree = renderIconManager()
-  assert.equal(stored()[0].icon, 'bolt', 'clicking the bolt icon choice persists icon "bolt"')
+  assert.equal(stored()[0].icon, 'play', 'clicking the play icon choice persists icon "play"')
 
   // Re-open the popover for the first phrase (it may close on re-render depending on state; ensure open).
   let ipSlotsAfterBolt = slotButtons(ipTree)
@@ -1796,9 +1814,9 @@ resetFrames()
   )
   assert.ok(previewPop, 'icon popover is open before preview-mark assertion')
   const previewChoice = walk(previewPop).find(
-    (n) => n.type === 'button' && n.props['aria-label'] === 'rocket',
+    (n) => n.type === 'button' && n.props['data-icon'] === 'deploy',
   )
-  assert.ok(previewChoice, 'the icon popover includes the rocket choice for preview assertion')
+  assert.ok(previewChoice, 'the icon popover includes the deploy choice for preview assertion')
   previewChoice.props.onClick()
   ipTree = renderIconManager()
   const row0AfterPick = rowsOf(ipTree)[0]
@@ -2675,8 +2693,8 @@ setPhrases(originalList)
   am = render('scope-manager-alpha', sectionReg.component, { t })
   const iconPop = walk(am).find((node) => String(node.props?.className ?? '').split(/\s+/).includes('dqp-icon-pop'))
   assert.ok(iconPop, 'the icon picker opens on the project card')
-  walk(iconPop).find((node) => node.type === 'button' && node.props?.['aria-label'] === 'rocket').props.onClick()
-  assert.equal(projectsStored()['/repo/alpha'][2].icon, 'rocket', 'project icon edit persists to that project')
+  walk(iconPop).find((node) => node.type === 'button' && node.props?.['data-icon'] === 'deploy').props.onClick()
+  assert.equal(projectsStored()['/repo/alpha'][2].icon, 'deploy', 'project icon edit persists to that project')
   assert.equal(JSON.stringify(stored()), globalBefore, 'project icon edit leaves global v1 untouched')
 
   am = render('scope-manager-alpha', sectionReg.component, { t })

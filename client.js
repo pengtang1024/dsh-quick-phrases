@@ -260,6 +260,42 @@ window.__ModuleLoader__.load({
         'manager.iconNone': '不显示图标',
         'manager.iconHint': '图标只影响按钮外观：内置图标随主题变色，也可以粘一个 emoji 进去。选了图标后，按钮上只显示图标，完整内容仍可在悬停提示里看到。',
         'manager.iconEmojiPlaceholder': '粘贴一个 emoji',
+        'manager.iconGroupFlow': '流程',
+        'manager.iconGroupShip': '交付',
+        'manager.iconGroupVersion': '版本',
+        'manager.iconGroupDevelop': '开发',
+        'manager.iconGroupCollaborate': '协作',
+        'manager.iconGroupOperate': '运行',
+        'manager.iconPlay': '继续',
+        'manager.iconStop': '结束',
+        'manager.iconCheck': '完成',
+        'manager.iconHandoff': '交接',
+        'manager.iconRollback': '回滚',
+        'manager.iconTag': '发版',
+        'manager.iconDeploy': '部署',
+        'manager.iconSend': '发布',
+        'manager.iconFlame': '热修',
+        'manager.iconBranch': '分支',
+        'manager.iconCommit': '提交',
+        'manager.iconPush': '推送',
+        'manager.iconPull': '拉取',
+        'manager.iconMerge': '合并',
+        'manager.iconBug': '修复',
+        'manager.iconFlask': '测试',
+        'manager.iconWrench': '重构',
+        'manager.iconPackage': '构建',
+        'manager.iconBook': '文档',
+        'manager.iconTerminal': '终端',
+        'manager.iconCode': '代码',
+        'manager.iconConfig': '配置',
+        'manager.iconSearch': '搜索',
+        'manager.iconTodo': '待办',
+        'manager.iconEye': '审查',
+        'manager.iconDiscuss': '讨论',
+        'manager.iconServer': '服务',
+        'manager.iconDatabase': '数据库',
+        'manager.iconShield': '安全',
+        'manager.iconAlert': '告警',
         'manager.empty': '列表是空的，先新增一条短语。',
         'manager.savedHint': '改动会自动保存并立即生效，无需重启。',
         'manager.saveFailed': '保存失败：浏览器存储不可用或已满，本次改动没有生效。',
@@ -385,6 +421,42 @@ window.__ModuleLoader__.load({
         'manager.iconNone': 'No icon',
         'manager.iconHint': 'The icon only changes how the chip looks: built-in icons follow the theme, and a pasted emoji works too. With an icon the chip shows just the icon — the full text stays in the tooltip.',
         'manager.iconEmojiPlaceholder': 'Paste one emoji',
+        'manager.iconGroupFlow': 'Flow',
+        'manager.iconGroupShip': 'Ship',
+        'manager.iconGroupVersion': 'Version',
+        'manager.iconGroupDevelop': 'Develop',
+        'manager.iconGroupCollaborate': 'Collaborate',
+        'manager.iconGroupOperate': 'Operate',
+        'manager.iconPlay': 'Continue',
+        'manager.iconStop': 'Stop',
+        'manager.iconCheck': 'Done',
+        'manager.iconHandoff': 'Handoff',
+        'manager.iconRollback': 'Rollback',
+        'manager.iconTag': 'Release',
+        'manager.iconDeploy': 'Deploy',
+        'manager.iconSend': 'Publish',
+        'manager.iconFlame': 'Hotfix',
+        'manager.iconBranch': 'Branch',
+        'manager.iconCommit': 'Commit',
+        'manager.iconPush': 'Push',
+        'manager.iconPull': 'Pull',
+        'manager.iconMerge': 'Merge',
+        'manager.iconBug': 'Fix',
+        'manager.iconFlask': 'Test',
+        'manager.iconWrench': 'Refactor',
+        'manager.iconPackage': 'Build',
+        'manager.iconBook': 'Docs',
+        'manager.iconTerminal': 'Terminal',
+        'manager.iconCode': 'Code',
+        'manager.iconConfig': 'Config',
+        'manager.iconSearch': 'Search',
+        'manager.iconTodo': 'To-do',
+        'manager.iconEye': 'Review',
+        'manager.iconDiscuss': 'Discuss',
+        'manager.iconServer': 'Server',
+        'manager.iconDatabase': 'Database',
+        'manager.iconShield': 'Security',
+        'manager.iconAlert': 'Alert',
         'manager.empty': 'The list is empty. Add one phrase to start.',
         'manager.savedHint': 'Changes save automatically and apply immediately.',
         'manager.saveFailed': 'Could not save: browser storage is unavailable or full, so this change was not applied.',
@@ -510,6 +582,42 @@ window.__ModuleLoader__.load({
         'manager.iconNone': 'Sin icono',
         'manager.iconHint': 'El icono solo cambia el aspecto del botón: los iconos integrados siguen el tema y también puedes pegar un emoji. Con icono, el botón muestra solo el icono; el texto completo sigue en la información emergente.',
         'manager.iconEmojiPlaceholder': 'Pega un emoji',
+        'manager.iconGroupFlow': 'Flujo',
+        'manager.iconGroupShip': 'Entrega',
+        'manager.iconGroupVersion': 'Versiones',
+        'manager.iconGroupDevelop': 'Desarrollo',
+        'manager.iconGroupCollaborate': 'Colaboración',
+        'manager.iconGroupOperate': 'Operación',
+        'manager.iconPlay': 'Continuar',
+        'manager.iconStop': 'Detener',
+        'manager.iconCheck': 'Hecho',
+        'manager.iconHandoff': 'Traspaso',
+        'manager.iconRollback': 'Revertir',
+        'manager.iconTag': 'Versión',
+        'manager.iconDeploy': 'Desplegar',
+        'manager.iconSend': 'Publicar',
+        'manager.iconFlame': 'Parche',
+        'manager.iconBranch': 'Rama',
+        'manager.iconCommit': 'Commit',
+        'manager.iconPush': 'Push',
+        'manager.iconPull': 'Pull',
+        'manager.iconMerge': 'Fusionar',
+        'manager.iconBug': 'Corregir',
+        'manager.iconFlask': 'Probar',
+        'manager.iconWrench': 'Refactorizar',
+        'manager.iconPackage': 'Compilar',
+        'manager.iconBook': 'Docs',
+        'manager.iconTerminal': 'Terminal',
+        'manager.iconCode': 'Código',
+        'manager.iconConfig': 'Ajustes',
+        'manager.iconSearch': 'Buscar',
+        'manager.iconTodo': 'Pendientes',
+        'manager.iconEye': 'Revisar',
+        'manager.iconDiscuss': 'Comentar',
+        'manager.iconServer': 'Servidor',
+        'manager.iconDatabase': 'Base de datos',
+        'manager.iconShield': 'Seguridad',
+        'manager.iconAlert': 'Alerta',
         'manager.empty': 'La lista está vacía. Añade una frase para empezar.',
         'manager.savedHint': 'Los cambios se guardan automáticamente y se aplican al instante.',
         'manager.saveFailed': 'No se pudo guardar: el almacenamiento del navegador no está disponible o está lleno; el cambio no se aplicó.',
@@ -635,6 +743,42 @@ window.__ModuleLoader__.load({
         'manager.iconNone': 'Aucune icône',
         'manager.iconHint': 'L’icône ne change que l’apparence du bouton : les icônes intégrées suivent le thème et un emoji collé fonctionne aussi. Avec une icône, le bouton n’affiche que l’icône ; le texte complet reste dans l’infobulle.',
         'manager.iconEmojiPlaceholder': 'Coller un emoji',
+        'manager.iconGroupFlow': 'Flux',
+        'manager.iconGroupShip': 'Livraison',
+        'manager.iconGroupVersion': 'Versions',
+        'manager.iconGroupDevelop': 'Développement',
+        'manager.iconGroupCollaborate': 'Collaboration',
+        'manager.iconGroupOperate': 'Exploitation',
+        'manager.iconPlay': 'Continuer',
+        'manager.iconStop': 'Arrêter',
+        'manager.iconCheck': 'Terminé',
+        'manager.iconHandoff': 'Passation',
+        'manager.iconRollback': 'Rollback',
+        'manager.iconTag': 'Version',
+        'manager.iconDeploy': 'Déployer',
+        'manager.iconSend': 'Publier',
+        'manager.iconFlame': 'Correctif',
+        'manager.iconBranch': 'Branche',
+        'manager.iconCommit': 'Commit',
+        'manager.iconPush': 'Push',
+        'manager.iconPull': 'Pull',
+        'manager.iconMerge': 'Fusionner',
+        'manager.iconBug': 'Corriger',
+        'manager.iconFlask': 'Tester',
+        'manager.iconWrench': 'Refactorer',
+        'manager.iconPackage': 'Compiler',
+        'manager.iconBook': 'Docs',
+        'manager.iconTerminal': 'Terminal',
+        'manager.iconCode': 'Code',
+        'manager.iconConfig': 'Config',
+        'manager.iconSearch': 'Rechercher',
+        'manager.iconTodo': 'À faire',
+        'manager.iconEye': 'Réviser',
+        'manager.iconDiscuss': 'Discuter',
+        'manager.iconServer': 'Serveur',
+        'manager.iconDatabase': 'Base de données',
+        'manager.iconShield': 'Sécurité',
+        'manager.iconAlert': 'Alerte',
         'manager.empty': 'La liste est vide. Ajoutez une phrase pour commencer.',
         'manager.savedHint': 'Les modifications sont enregistrées et appliquées immédiatement.',
         'manager.saveFailed': 'Échec de l’enregistrement : le stockage du navigateur est indisponible ou plein ; la modification n’a pas été appliquée.',
@@ -760,6 +904,42 @@ window.__ModuleLoader__.load({
         'manager.iconNone': 'Kein Symbol',
         'manager.iconHint': 'Das Symbol ändert nur das Aussehen: Eingebaute Symbole folgen dem Theme, ein eingefügtes Emoji funktioniert ebenfalls. Mit Symbol zeigt die Schaltfläche nur das Symbol – der volle Text bleibt im Tooltip.',
         'manager.iconEmojiPlaceholder': 'Emoji einfügen',
+        'manager.iconGroupFlow': 'Ablauf',
+        'manager.iconGroupShip': 'Auslieferung',
+        'manager.iconGroupVersion': 'Versionen',
+        'manager.iconGroupDevelop': 'Entwicklung',
+        'manager.iconGroupCollaborate': 'Zusammenarbeit',
+        'manager.iconGroupOperate': 'Betrieb',
+        'manager.iconPlay': 'Weiter',
+        'manager.iconStop': 'Beenden',
+        'manager.iconCheck': 'Fertig',
+        'manager.iconHandoff': 'Übergabe',
+        'manager.iconRollback': 'Rollback',
+        'manager.iconTag': 'Release',
+        'manager.iconDeploy': 'Deployen',
+        'manager.iconSend': 'Publizieren',
+        'manager.iconFlame': 'Hotfix',
+        'manager.iconBranch': 'Branch',
+        'manager.iconCommit': 'Commit',
+        'manager.iconPush': 'Push',
+        'manager.iconPull': 'Pull',
+        'manager.iconMerge': 'Mergen',
+        'manager.iconBug': 'Beheben',
+        'manager.iconFlask': 'Testen',
+        'manager.iconWrench': 'Refactor',
+        'manager.iconPackage': 'Bauen',
+        'manager.iconBook': 'Doku',
+        'manager.iconTerminal': 'Terminal',
+        'manager.iconCode': 'Code',
+        'manager.iconConfig': 'Konfig',
+        'manager.iconSearch': 'Suchen',
+        'manager.iconTodo': 'Aufgaben',
+        'manager.iconEye': 'Prüfen',
+        'manager.iconDiscuss': 'Besprechen',
+        'manager.iconServer': 'Server',
+        'manager.iconDatabase': 'Datenbank',
+        'manager.iconShield': 'Sicherheit',
+        'manager.iconAlert': 'Warnung',
         'manager.empty': 'Die Liste ist leer. Fügen Sie eine Phrase hinzu.',
         'manager.savedHint': 'Änderungen werden automatisch gespeichert und sofort übernommen.',
         'manager.saveFailed': 'Speichern fehlgeschlagen: Browser-Speicher nicht verfügbar oder voll; die Änderung wurde nicht übernommen.',
@@ -885,6 +1065,42 @@ window.__ModuleLoader__.load({
         'manager.iconNone': 'Без значка',
         'manager.iconHint': 'Значок влияет только на внешний вид: встроенные значки следуют теме, а вставленный эмодзи тоже работает. Со значком кнопка показывает только его — полный текст остаётся в подсказке.',
         'manager.iconEmojiPlaceholder': 'Вставьте один эмодзи',
+        'manager.iconGroupFlow': 'Процесс',
+        'manager.iconGroupShip': 'Выпуск',
+        'manager.iconGroupVersion': 'Версии',
+        'manager.iconGroupDevelop': 'Разработка',
+        'manager.iconGroupCollaborate': 'Команда',
+        'manager.iconGroupOperate': 'Эксплуатация',
+        'manager.iconPlay': 'Продолжить',
+        'manager.iconStop': 'Стоп',
+        'manager.iconCheck': 'Готово',
+        'manager.iconHandoff': 'Передача',
+        'manager.iconRollback': 'Откат',
+        'manager.iconTag': 'Релиз',
+        'manager.iconDeploy': 'Деплой',
+        'manager.iconSend': 'Публикация',
+        'manager.iconFlame': 'Хотфикс',
+        'manager.iconBranch': 'Ветка',
+        'manager.iconCommit': 'Коммит',
+        'manager.iconPush': 'Пуш',
+        'manager.iconPull': 'Пул',
+        'manager.iconMerge': 'Слияние',
+        'manager.iconBug': 'Фикс',
+        'manager.iconFlask': 'Тест',
+        'manager.iconWrench': 'Рефакторинг',
+        'manager.iconPackage': 'Сборка',
+        'manager.iconBook': 'Доки',
+        'manager.iconTerminal': 'Терминал',
+        'manager.iconCode': 'Код',
+        'manager.iconConfig': 'Настройки',
+        'manager.iconSearch': 'Поиск',
+        'manager.iconTodo': 'Задачи',
+        'manager.iconEye': 'Ревью',
+        'manager.iconDiscuss': 'Обсудить',
+        'manager.iconServer': 'Сервер',
+        'manager.iconDatabase': 'БД',
+        'manager.iconShield': 'Защита',
+        'manager.iconAlert': 'Тревога',
         'manager.empty': 'Список пуст. Добавьте фразу, чтобы начать.',
         'manager.savedHint': 'Изменения сохраняются автоматически и применяются сразу.',
         'manager.saveFailed': 'Не удалось сохранить: хранилище браузера недоступно или переполнено; изменение не применено.',
@@ -1010,6 +1226,42 @@ window.__ModuleLoader__.load({
         'manager.iconNone': 'Sem ícone',
         'manager.iconHint': 'O ícone só muda a aparência do botão: os ícones integrados seguem o tema e um emoji colado também funciona. Com ícone, o botão mostra apenas o ícone; o texto completo continua na dica.',
         'manager.iconEmojiPlaceholder': 'Cole um emoji',
+        'manager.iconGroupFlow': 'Fluxo',
+        'manager.iconGroupShip': 'Entrega',
+        'manager.iconGroupVersion': 'Versões',
+        'manager.iconGroupDevelop': 'Desenvolvimento',
+        'manager.iconGroupCollaborate': 'Colaboração',
+        'manager.iconGroupOperate': 'Operação',
+        'manager.iconPlay': 'Continuar',
+        'manager.iconStop': 'Parar',
+        'manager.iconCheck': 'Concluído',
+        'manager.iconHandoff': 'Passagem',
+        'manager.iconRollback': 'Reverter',
+        'manager.iconTag': 'Versão',
+        'manager.iconDeploy': 'Implantar',
+        'manager.iconSend': 'Publicar',
+        'manager.iconFlame': 'Hotfix',
+        'manager.iconBranch': 'Branch',
+        'manager.iconCommit': 'Commit',
+        'manager.iconPush': 'Push',
+        'manager.iconPull': 'Pull',
+        'manager.iconMerge': 'Mesclar',
+        'manager.iconBug': 'Corrigir',
+        'manager.iconFlask': 'Testar',
+        'manager.iconWrench': 'Refatorar',
+        'manager.iconPackage': 'Compilar',
+        'manager.iconBook': 'Docs',
+        'manager.iconTerminal': 'Terminal',
+        'manager.iconCode': 'Código',
+        'manager.iconConfig': 'Ajustes',
+        'manager.iconSearch': 'Pesquisar',
+        'manager.iconTodo': 'Pendências',
+        'manager.iconEye': 'Revisar',
+        'manager.iconDiscuss': 'Discutir',
+        'manager.iconServer': 'Servidor',
+        'manager.iconDatabase': 'Banco de dados',
+        'manager.iconShield': 'Segurança',
+        'manager.iconAlert': 'Alerta',
         'manager.empty': 'A lista está vazia. Adicione uma frase para começar.',
         'manager.savedHint': 'As alterações são salvas automaticamente e entram em vigor na hora.',
         'manager.saveFailed': 'Não foi possível salvar: o armazenamento do navegador está indisponível ou cheio; a alteração não foi aplicada.',
@@ -2692,14 +2944,21 @@ window.__ModuleLoader__.load({
       '.dqp-slot-empty .dqp-slot-glyph{font-size:14px}' +
       '.dqp-slot-open{border-color:var(--dsw-alias-brand-primary,#4c6fff);' +
       'color:var(--dsw-alias-brand-text,var(--dsw-alias-brand-primary,#4c6fff))}' +
-      '.dqp-icon-pop{display:flex;flex-direction:column;gap:6px;padding:7px 8px;min-width:0;' +
+      '.dqp-icon-pop{display:flex;flex-direction:column;gap:8px;padding:8px 10px;min-width:0;' +
       'border:.5px solid var(--dsw-alias-border-l2,#494949);border-radius:var(--dsw-radius-sm,8px);' +
       'background:var(--dsw-alias-bg-layer-1,rgba(255,255,255,.02))}' +
+      '.dqp-icon-group{display:flex;flex-direction:column;gap:3px;min-width:0}' +
+      '.dqp-icon-group+.dqp-icon-group{padding-top:6px;border-top:.5px solid var(--dsw-alias-border-l1,#3a3a3a)}' +
+      '.dqp-icon-group-label{font-size:10px;line-height:14px;font-weight:600;letter-spacing:.03em;' +
+      'color:var(--dsw-alias-label-caption,#7d7d7d)}' +
       '.dqp-icon-grid{display:flex;flex-wrap:wrap;gap:4px}' +
-      '.dqp-icon-choice{display:inline-flex;align-items:center;justify-content:center;' +
-      'flex:0 0 auto;width:26px;height:26px;padding:0;border:.5px solid transparent;border-radius:5px;' +
-      'background:transparent;color:var(--dsw-alias-label-secondary,#b9b9b9);font:inherit;cursor:pointer;' +
+      '.dqp-icon-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;' +
+      'flex:0 0 auto;width:54px;height:42px;padding:4px 3px 3px;border:.5px solid transparent;border-radius:7px;' +
+      'background:transparent;color:var(--dsw-alias-label-secondary,#b9b9b9);' +
+      'font:inherit;font-size:9px;line-height:11px;cursor:pointer;' +
       'transition:background-color .14s ease,color .14s ease,border-color .14s ease}' +
+      '.dqp-icon-choice svg{display:block;flex:0 0 auto;width:16px;height:16px}' +
+      '.dqp-icon-choice-name{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
       '.dqp-icon-choice:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.08));' +
       'color:var(--dsw-alias-label-primary,#eee)}' +
       '.dqp-icon-choice:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-brand-primary,#4c6fff));outline-offset:1px}' +
@@ -2793,7 +3052,8 @@ window.__ModuleLoader__.load({
       '.dqp-slot{min-width:64px;height:36px;padding:0 10px}' +
       '.dqp-slot-label{font-size:11px}' +
       '.dqp-icon-pop{padding:8px}' +
-      '.dqp-icon-choice{width:36px;height:36px}' +
+      '.dqp-icon-choice{width:58px;height:50px;font-size:10px;line-height:12px}' +
+      '.dqp-icon-choice svg{width:18px;height:18px}' +
       '.dqp-icon-pop-foot{flex-wrap:wrap;gap:6px}' +
       '.dqp-icon-clear{min-height:36px;padding:0 12px;font-size:12px}' +
       '.dqp-foot,.dqp-star{line-height:17px;overflow-wrap:anywhere}' +
@@ -2890,56 +3150,108 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * Built-in phrase glyphs. Same 24px grid, same hairline stroke as dockIcon,
-     * so a phrase icon and a dock control never look like two families. `id` is
-     * the value a phrase stores in its `icon` field; a hand-typed emoji is
-     * stored as the character itself and never collides with these ASCII ids.
+     * Built-in phrase glyphs, chosen for the phrases developers keep at hand:
+     * continue, finish, hand off, roll back, release, deploy, publish, branch,
+     * commit, push, pull, merge, fix, test, review. Same 24px grid and hairline
+     * stroke as dockIcon, so a phrase icon and a dock control never look like
+     * two families. `id` is what a phrase stores in `icon`; a hand-typed emoji
+     * is stored as the character itself and never collides with these ASCII
+     * ids. The picker lists them by workflow stage, each with a localized name.
+     *
+     * Glyphs dropped from the picker stay in PHRASE_ICON_LEGACY below so a
+     * phrase saved with one of those ids keeps rendering; only the selection
+     * list is curated.
      */
+    var PHRASE_ICON_GROUPS = [
+      { id: 'flow', labelKey: 'manager.iconGroupFlow' },
+      { id: 'ship', labelKey: 'manager.iconGroupShip' },
+      { id: 'version', labelKey: 'manager.iconGroupVersion' },
+      { id: 'develop', labelKey: 'manager.iconGroupDevelop' },
+      { id: 'collaborate', labelKey: 'manager.iconGroupCollaborate' },
+      { id: 'operate', labelKey: 'manager.iconGroupOperate' }
+    ]
+
     var PHRASE_ICONS = [
+      // Flow: what happens to a task as a whole.
+      { id: 'play', group: 'flow', labelKey: 'manager.iconPlay', d: 'M8 5.5 19 12 8 18.5V5.5Z' },
+      { id: 'stop', group: 'flow', labelKey: 'manager.iconStop', d: 'M6.5 6.5h11v11h-11z' },
+      { id: 'check', group: 'flow', labelKey: 'manager.iconCheck', d: 'm4 12.5 5.2 5.2L20 6.8' },
+      { id: 'handoff', group: 'flow', labelKey: 'manager.iconHandoff', d: 'M8 4 4 8l4 4 M4 8h14 M16 20l4-4-4-4 M20 16H6' },
+      { id: 'rollback', group: 'flow', labelKey: 'manager.iconRollback', d: 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8 M3 3v5h5' },
+      // Ship: getting a change out of the door.
+      { id: 'tag', group: 'ship', labelKey: 'manager.iconTag', d: 'M4 4h7.2l8.8 8.8-7.2 7.2L4 11.2V4Z M7.5 7.5h.01' },
+      { id: 'deploy', group: 'ship', labelKey: 'manager.iconDeploy', d: 'M6.5 18a4.5 4.5 0 0 1 0-9 6 6 0 0 1 11.6 1.6A3.8 3.8 0 0 1 17 18H6.5Z M12 16V10 M9.5 12.5 12 10l2.5 2.5' },
+      { id: 'send', group: 'ship', labelKey: 'manager.iconSend', d: 'M21 3 11 13 M21 3l-7 18-4.5-8.5L1.5 8 21 3Z' },
+      { id: 'flame', group: 'ship', labelKey: 'manager.iconFlame', d: 'M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z' },
+      // Version control: the verbs that move a change through Git.
+      { id: 'branch', group: 'version', labelKey: 'manager.iconBranch', d: 'M18 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z M6 3v12 M6 15a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z M18 9v2a4 4 0 0 1-4 4H6' },
+      { id: 'commit', group: 'version', labelKey: 'manager.iconCommit', d: 'M3 12h6 M15 12h6 M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z' },
+      { id: 'push', group: 'version', labelKey: 'manager.iconPush', d: 'M12 15V4 M7.5 8.5 12 4l4.5 4.5 M5 20h14' },
+      { id: 'pull', group: 'version', labelKey: 'manager.iconPull', d: 'M12 4v12 M7.5 11.5 12 16l4.5-4.5 M5 20h14' },
+      { id: 'merge', group: 'version', labelKey: 'manager.iconMerge', d: 'M6 8.1V21 M6 3.5a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6Z M18 15.7a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6Z M6 11a7 7 0 0 0 7 7h3' },
+      // Develop: everyday coding, debugging and configuration.
+      { id: 'bug', group: 'develop', labelKey: 'manager.iconBug', d: 'M8.5 8h7v5.5a3.5 3.5 0 0 1-7 0V8Z M8.5 10.5H5 M15.5 10.5H19 M9 14l-2.5 2 M15 14l2.5 2 M12 8V4.5 M9.6 5.5 8 4 M14.4 5.5 16 4' },
+      { id: 'flask', group: 'develop', labelKey: 'manager.iconFlask', d: 'M9 3h6 M10 3v6l-5 8.5A2 2 0 0 0 6.7 21h10.6a2 2 0 0 0 1.7-3.5L14 9V3 M7.5 15h9' },
+      { id: 'wrench', group: 'develop', labelKey: 'manager.iconWrench', d: 'M20.4 5.3a5 5 0 0 1-6.5 6.5L6 19.7 4.3 18l7.9-7.9a5 5 0 0 1 6.5-6.5l-2.8 2.8 1.7 1.7 2.8-2.8Z' },
+      { id: 'package', group: 'develop', labelKey: 'manager.iconPackage', d: 'M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Z M3 7.5 12 12l9-4.5 M12 12v9' },
+      { id: 'book', group: 'develop', labelKey: 'manager.iconBook', d: 'M4 5.5h5.5A2.5 2.5 0 0 1 12 8v11a2.5 2.5 0 0 0-2.5-2.5H4v-11Zm16 0h-5.5A2.5 2.5 0 0 0 12 8v11a2.5 2.5 0 0 1 2.5-2.5H20v-11Z' },
+      { id: 'terminal', group: 'develop', labelKey: 'manager.iconTerminal', d: 'M4 5h16v14H4V5Z m3.5 5 2.5 2.5L7 15 m4.5.5h5' },
+      { id: 'code', group: 'develop', labelKey: 'manager.iconCode', d: 'm9 8-4 4 4 4 M15 8l4 4-4 4' },
+      { id: 'config', group: 'develop', labelKey: 'manager.iconConfig', d: 'M4 6h8.8 M17.2 6H20 M4 12h.8 M9.2 12H20 M4 18h6.8 M15.2 18H20 M15 3.8a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4Z M7 9.8a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4Z M13 15.8a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4Z' },
+      { id: 'search', group: 'develop', labelKey: 'manager.iconSearch', d: 'M10.8 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm5 12 4.7 4.7' },
+      // Collaborate: what the agent is asked to check or hand back.
+      { id: 'todo', group: 'collaborate', labelKey: 'manager.iconTodo', d: 'm4 6.5 1.7 1.7L8.8 5 M4 14.5l1.7 1.7 3.1-3.2 M11.5 6.5H20 M11.5 14.5H20' },
+      { id: 'eye', group: 'collaborate', labelKey: 'manager.iconEye', d: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z' },
+      { id: 'discuss', group: 'collaborate', labelKey: 'manager.iconDiscuss', d: 'M4 5h16v11H8l-4 4V5Z' },
+      // Operate: systems the change runs on.
+      { id: 'server', group: 'operate', labelKey: 'manager.iconServer', d: 'M4 4h16v6H4z M4 14h16v6H4z M7 7h.01 M7 17h.01' },
+      { id: 'database', group: 'operate', labelKey: 'manager.iconDatabase', d: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Z M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6 M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6' },
+      { id: 'shield', group: 'operate', labelKey: 'manager.iconShield', d: 'M12 3 5 6v5c0 4 3 8 7 10 4-2 7-6 7-10V6l-7-3Z' },
+      { id: 'alert', group: 'operate', labelKey: 'manager.iconAlert', d: 'M12 3.5 2.8 19.6h18.4L12 3.5Z M12 9.5v4.5 M12 17.2h.01' }
+    ]
+
+    /** Retired picker glyphs, kept so phrases that stored one still render. */
+    var PHRASE_ICON_LEGACY = [
       { id: 'bolt', d: 'M13 2 5 13h5l-1 9 8-11h-5l1-9Z' },
-      { id: 'check', d: 'm4 12.5 5.2 5.2L20 6.8' },
       { id: 'rocket', d: 'M9.4 14.6 5 19m4.4-4.4 3.1 3.1c3.6-1.4 7.1-4.2 9.5-7.6-.7-2.8-2.4-5.2-5-6.4-3.5 3.9-6.2 7.4-7.6 10.9Zm4.4-4.4a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4Z' },
-      { id: 'bug', d: 'M8.5 8h7v5.5a3.5 3.5 0 0 1-7 0V8Z M8.5 10.5H5 M15.5 10.5H19 M9 14l-2.5 2 M15 14l2.5 2 M12 8V4.5 M9.6 5.5 8 4 M14.4 5.5 16 4' },
-      { id: 'book', d: 'M4 5.5h5.5A2.5 2.5 0 0 1 12 8v11a2.5 2.5 0 0 0-2.5-2.5H4v-11Zm16 0h-5.5A2.5 2.5 0 0 0 12 8v11a2.5 2.5 0 0 1 2.5-2.5H20v-11Z' },
-      { id: 'code', d: 'm9 8-4 4 4 4 M15 8l4 4-4 4' },
-      { id: 'terminal', d: 'M4 5h16v14H4V5Z m3.5 5 2.5 2.5L7 15 m4.5.5h5' },
       { id: 'git', d: 'M7 2.6a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM7 6.6v8.2M7 18.6a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM17 6.4a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM17 10.4v2a3 3 0 0 1-3 3H7' },
-      { id: 'search', d: 'M10.8 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm5 12 4.7 4.7' },
       { id: 'sparkle', d: 'M12 3.5 13.8 9l5.5 1.8-5.5 1.8L12 18l-1.8-5.4L4.7 10.8 10.2 9 12 3.5Z' },
-      { id: 'wrench', d: 'M20.4 5.3a5 5 0 0 1-6.5 6.5L6 19.7 4.3 18l7.9-7.9a5 5 0 0 1 6.5-6.5l-2.8 2.8 1.7 1.7 2.8-2.8Z' },
       { id: 'flag', d: 'M6 21V3.5h10.4l-1.9 4.2 1.9 4.3H6' },
       { id: 'braces', d: 'M9 4C7 4 7 6 7 8s-1 3-2 4c1 1 2 2 2 4s0 4 2 4 M15 4c2 0 2 2 2 4s1 3 2 4c-1 1-2 2-2 4s0 4-2 4' },
       { id: 'brackets', d: 'M9 4H5v16h4 M15 4h4v16h-4' },
-      { id: 'commit', d: 'M3 12h6 M15 12h6 M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z' },
-      { id: 'branch', d: 'M18 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z M6 3v12 M6 15a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z M18 9v2a4 4 0 0 1-4 4H6' },
-      { id: 'database', d: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Z M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6 M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6' },
-      { id: 'server', d: 'M4 4h16v6H4z M4 14h16v6H4z M7 7h.01 M7 17h.01' },
       { id: 'cloud', d: 'M6.5 18a4.5 4.5 0 0 1 0-9 6 6 0 0 1 11.6 1.6A3.8 3.8 0 0 1 17 18H6.5Z' },
       { id: 'chip', d: 'M7 7h10v10H7z M10 10h4v4h-4z M9 3v4 M15 3v4 M9 17v4 M15 17v4 M3 9h4 M3 15h4 M17 9h4 M17 15h4' },
-      { id: 'package', d: 'M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Z M3 7.5 12 12l9-4.5 M12 12v9' },
       { id: 'file-code', d: 'M6 3h8l4 4v14H6z M14 3v5h5 M10 11l-2 3 2 3 M14 11l2 3-2 3' },
       { id: 'folder', d: 'M3 6h5.5l2 2H21v11H3z' },
       { id: 'key', d: 'M9 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z M13 12h8 M18 12v3 M21 12v2' },
       { id: 'lock', d: 'M6 11h12v9H6z M9 11V8a3 3 0 0 1 6 0v3' },
-      { id: 'shield', d: 'M12 3 5 6v5c0 4 3 8 7 10 4-2 7-6 7-10V6l-7-3Z' },
-      { id: 'flask', d: 'M9 3h6 M10 3v6l-5 8.5A2 2 0 0 0 6.7 21h10.6a2 2 0 0 0 1.7-3.5L14 9V3 M7.5 15h9' },
       { id: 'link', d: 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7 M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7' }
     ]
 
-    /** Built-in glyph by id; null for an emoji (or anything outside the set). */
-    function phraseIcon(name) {
-      for (var i = 0; i < PHRASE_ICONS.length; i += 1) {
-        if (PHRASE_ICONS[i].id !== name) continue
-        return h('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true },
-          h('path', {
-            d: PHRASE_ICONS[i].d,
-            stroke: 'currentColor',
-            strokeWidth: 1.6,
-            strokeLinecap: 'round',
-            strokeLinejoin: 'round',
-          }))
+    /** Glyph path by stored icon id (current picker set first, then legacy). */
+    function phraseIconPath(name) {
+      var i
+      for (i = 0; i < PHRASE_ICONS.length; i += 1) {
+        if (PHRASE_ICONS[i].id === name) return PHRASE_ICONS[i].d
+      }
+      for (i = 0; i < PHRASE_ICON_LEGACY.length; i += 1) {
+        if (PHRASE_ICON_LEGACY[i].id === name) return PHRASE_ICON_LEGACY[i].d
       }
       return null
+    }
+
+    /** Built-in glyph by id; null for an emoji (or anything outside the set). */
+    function phraseIcon(name) {
+      var d = phraseIconPath(name)
+      if (d === null) return null
+      return h('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true },
+        h('path', {
+          d: d,
+          stroke: 'currentColor',
+          strokeWidth: 1.6,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+        }))
     }
 
     /**
@@ -3702,20 +4014,29 @@ window.__ModuleLoader__.load({
 
           props.picking
             ? h('div', { className: 'dqp-icon-pop' },
-                h('div', { className: 'dqp-icon-grid' },
-                  PHRASE_ICONS.map(function (item) {
-                    var chosen = phrase.icon === item.id
-                    return h('button', {
-                      key: item.id,
-                      type: 'button',
-                      className: 'dqp-icon-choice' + (chosen ? ' dqp-icon-choice-on' : ''),
-                      title: item.id,
-                      'aria-label': item.id,
-                      'aria-pressed': chosen,
-                      onClick: function () { ctxRef.current.update(index, { icon: item.id }) },
-                    }, phraseIcon(item.id))
-                  }),
-                ),
+                PHRASE_ICON_GROUPS.map(function (group) {
+                  var items = PHRASE_ICONS.filter(function (item) { return item.group === group.id })
+                  var groupName = t(group.labelKey)
+                  return h('div', { key: group.id, className: 'dqp-icon-group', role: 'group', 'aria-label': groupName },
+                    h('span', { className: 'dqp-icon-group-label' }, groupName),
+                    h('div', { className: 'dqp-icon-grid' },
+                      items.map(function (item) {
+                        var chosen = phrase.icon === item.id
+                        var iconName = t(item.labelKey)
+                        return h('button', {
+                          key: item.id,
+                          type: 'button',
+                          className: 'dqp-icon-choice' + (chosen ? ' dqp-icon-choice-on' : ''),
+                          title: iconName,
+                          'aria-label': iconName,
+                          'aria-pressed': chosen,
+                          'data-icon': item.id,
+                          onClick: function () { ctxRef.current.update(index, { icon: item.id }) },
+                        }, phraseIcon(item.id),
+                        h('span', { className: 'dqp-icon-choice-name' }, iconName))
+                      }),
+                    ))
+                }),
                 h('div', { className: 'dqp-icon-pop-foot' },
                   h('input', {
                     type: 'text',

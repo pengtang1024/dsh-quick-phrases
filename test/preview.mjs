@@ -622,7 +622,7 @@ ${managerHtml}
 
   // Icon variant: give every row a built-in glyph, so compact group segments
   // collapse to icon-only squares.
-  const iconIds = ['bolt', 'check', 'rocket', 'bug']
+  const iconIds = ['play', 'check', 'deploy', 'bug']
   for (let i = 0; i < phraseRowCount; i += 1) {
     const iconId = iconIds[i % iconIds.length]
     slotOf(mobileManagerRows()[i]).props.onClick()
@@ -631,7 +631,7 @@ ${managerHtml}
       (n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-icon-pop'),
     )
     assert.ok(pop, 'the icon picker opens for mobile row ' + i)
-    const choice = collectNodes(pop).find((n) => n.type === 'button' && n.props?.['aria-label'] === iconId)
+    const choice = collectNodes(pop).find((n) => n.type === 'button' && n.props?.['data-icon'] === iconId)
     assert.ok(choice, 'the icon picker offers ' + iconId)
     choice.props.onClick()
   }

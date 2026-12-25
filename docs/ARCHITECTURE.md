@@ -161,7 +161,8 @@ plan     = fitRowToWidth(available, {...}) // 只在未折叠时按可用宽度�
 
 每条短语的 `icon` 是字符串，缺省 `''`（无图标）——没有独立的存储键，也没有全局默认值，只能在管理页的短语卡片上按条设置：
 
-- 内置 28 个：原有 12 个（`bolt`、`check`、`rocket`、`bug`、`book`、`code`、`terminal`、`git`、`search`、`sparkle`、`wrench`、`flag`）加 16 个代码/开发类（`braces`、`brackets`、`commit`、`branch`、`database`、`server`、`cloud`、`chip`、`package`、`file-code`、`folder`、`key`、`lock`、`shield`、`flask`、`link`），由内置表映射到内联 `<svg>`；
+- 选择器里是 30 个按开发流程分组的精选图标：`PHRASE_ICON_GROUPS` 定义六组（`flow` 流程 / `ship` 交付 / `version` 版本 / `develop` 开发 / `collaborate` 协作 / `operate` 运行），`PHRASE_ICONS` 的每个条目带 `id`、`group`、`labelKey` 与 `d`（如 `play`、`stop`、`handoff`、`tag`、`deploy`、`send`、`branch`、`commit`、`push`、`pull`、`merge`、`flame`、`eye` 等）。`labelKey` 指向七语字典，选择器同时把它用作可见名称、`title` 与 `aria-label`，按钮另带 `data-icon` 供样式与测试定位；分组标题来自同一张分组表，按钮带 `role="group"`；
+- 历史图标留在 `PHRASE_ICON_LEGACY`（`bolt`、`rocket`、`sparkle`、`flag`、`braces`、`brackets`、`cloud`、`chip`、`file-code`、`folder`、`key`、`lock`、`link`、`git`）：不再出现在选择器里，但 `phraseIconPath()` 先查精选表再查旧表，已保存的短语照常渲染；未知名字仍返回 `null`；
 - 其余值按 emoji 处理：`firstGrapheme(value)` 取第一个字形（grapheme cluster），变体选择符、肤色、ZWJ 组合、旗帜与 keycap 等多码点 emoji 整体保留；不读 SVG 字符串、也不拉取图片 URL；
 - 查表失败（未知名字）返回 `null`，渲染端据此回落成无图标，不会渲染半个图标；
 - 只有 `group` / `pill` 形态用图标代替按钮文字，此时 `label` 转到 `title` 与 `aria-label`；`full` 形态仍以文字为主，图标只作前缀；
@@ -235,7 +236,7 @@ margin: 0 auto;
 
 - **状态与形态断言**：点「收起」写入 `collapsed.v1='1'` 且只剩 `.dqp-pill`；点胶囊回到 `'0'` 并恢复四个 chip；草稿出现时默认折成胶囊、展开后点第二条仍插到光标处；`autohide` 切到 `keep` 后草稿不再折叠；`#dqp-rowmode` 选项组默认按下 `full`、点选 `pill` 写 `collapsed='1'` 且 dock 只剩一个 `.dqp-pill`、点选 `hidden` 写 `hidden='1'` 且整排组件返回 `null`（连胶囊都没有）、hidden 时改选 `pill` 会清掉 `hidden` 并折回胶囊、再选 `full` 把两个键都写成 `'0'` 并恢复四个 chip；管理页在 hidden 时显示「整排已隐藏」徽标与恢复提示。
 - **管理入口与单条隐藏**：`#dqp-manage` 只提供 `icon` 与 `hidden` 两个分段选项（历史 `text` 映射为选中的 `icon`）；默认不写 `manage.v1`，`text` 与 `icon` 都渲染同一个齿轮 `svg` 且无文字、`aria-label` 都是「管理」；点选 `hidden` 持久化 `hidden` 且行尾没有管理 chip（短语 chips 照常渲染），点选 `icon` 写回 `icon` 并恢复管理 chip。隐藏一条后短语行少一个 chip，管理页的短语卡片仍保留并带 `dqp-row-muted`；字典还有一条 zh/en 键集合完全对称的断言。
-- **按钮组与图标（0.11.0 追加）**：`#dqp-rowmode` 的选项组经 `selectById` 依次提供 `full` / `group` / `pill` / `hidden` 四项；选 `group` 写 `rowstyle.v1='group'`、把 `collapsed` 归 `'0'` 且不写 `hidden`，dock 里渲染出唯一一个 `.dqp-group` 容器、容器内短语按钮带 `data-dqp-phrase-id` 且可点击写入草稿，同时「收起」与管理齿轮也在同一分段容器内并按宽度拟合出现；从 group 切到 `full` / `pill` 会把 `rowstyle` 写回 `'row'`；短语 `icon` 是内置名时渲染 `svg`、是 emoji 时作为按钮文本渲染、内联编辑标签时保留原 `icon` 字段；管理页图标选择器点开后恰好有 28 个 `dqp-icon-choice`。
+- **按钮组与图标（0.11.0 追加）**：`#dqp-rowmode` 的选项组经 `selectById` 依次提供 `full` / `group` / `pill` / `hidden` 四项；选 `group` 写 `rowstyle.v1='group'`、把 `collapsed` 归 `'0'` 且不写 `hidden`，dock 里渲染出唯一一个 `.dqp-group` 容器、容器内短语按钮带 `data-dqp-phrase-id` 且可点击写入草稿，同时「收起」与管理齿轮也在同一分段容器内并按宽度拟合出现；从 group 切到 `full` / `pill` 会把 `rowstyle` 写回 `'row'`；短语 `icon` 是内置名时渲染 `svg`、是 emoji 时作为按钮文本渲染、内联编辑标签时保留原 `icon` 字段；管理页图标选择器点开后恰好有 30 个 `dqp-icon-choice`，分 6 个 `.dqp-icon-group`，选项名称走本地化字典，旧 selector id（如 `bolt`、`rocket`）不在面板里但仍可渲染。
 - **全局 / 项目两级（0.14.0 追加）**：覆盖全局键格式不变且原有短语视为全局、默认两条属于全局；项目键只保留非空项目数组、项目键的 cwd 回退与去尾部斜杠、显示名的 workspace 标题回退；短语行按项目在前、全局在后合并并继续应用 text 非空 / 单条 hidden 过滤与既有显示规则；管理页切换只作用于当前档、「恢复默认短语」仅全局档提供、项目档清空不影响全局；未识别到项目时项目档禁用并提示、只有全局可用；全局与项目分别订阅 `storage` 事件。
 - **手机端按钮组、宽度与状态（0.14.1/0.14.2 修复追加）**：smoke 的假 DOM 递归展开数组子节点，修正原有宽度 fixture 的期望并真正断言测量缓存；提供卸载 / 清理避免 `storage` 监听残留与假阳性。断言默认下方行不套 `.dqp-dock-inset`（也不再使用固定宽度类）、上方行保留 `.dqp-dock-inset`；`contentWidthOf` 用小数内容盒宽度（含 padding 扣除与回退）；`fitRowToWidth` 的 `joined` 拟合无 gap 并扣除 `-.5px` 重叠；管理页 CSS 与渲染树使用 `.dqp-card*` 且不含 `.dqp-group*`（含窄屏 `@media` 段）；`activeProject` 随会话注册 / 卸载、管理页无项目时禁用并在项目变化时清理临时状态；存储挂载重读 / 重新聚焦刷新 / `key=null` / 事务写入失败；Windows 路径规范化与旧键合并；按钮组 + 换行按滚动；`project:<id>` 缓存作用域与标签 / 图标 / 密度 / 内容 / 按钮组 / 短语集合变化时清空缓存。
 

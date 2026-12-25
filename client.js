@@ -95,10 +95,10 @@ window.__ModuleLoader__.load({
     var DEFAULT_ROW_STYLE = 'row'
 
     /**
-     * The settings dropdown that exposes the row's visibility toggles plus the
-     * button-group style as one choice. `hidden` and `collapsed` still come from
-     * their own keys; only `group` needs the extra row-style key, so the old
-     * `['0','1']` semantics stay untouched.
+     * The setting that exposes the row's visibility toggles plus the
+     * button-group style as one segmented choice. `hidden` and `collapsed`
+     * still come from their own keys; only `group` needs the extra row-style
+     * key, so the old `['0','1']` semantics stay untouched.
      */
     var ROW_MODES = ['full', 'group', 'pill', 'hidden']
 
@@ -167,6 +167,7 @@ window.__ModuleLoader__.load({
         'manager.scopeHint': '尚未识别当前项目；请先打开一个带工作目录的会话。',
         'manager.groupDisplay': '显示与形态',
         'manager.groupCapacity': '交互与行为',
+        'manager.settings': '显示与交互',
         'manager.previewTitle': '行预览',
         'manager.previewHidden': '短语行已彻底隐藏',
         'manager.previewEmpty': '还没有可显示的短语',
@@ -210,14 +211,13 @@ window.__ModuleLoader__.load({
 
         'manager.borderNone': '无边框',
         'manager.rowModeGroup': '按钮组',
-        'manager.rowModeHint': '控制短语行出现的形态：「按钮组」把短语连成一整段边框相接的按钮，边界更清楚、也更省横向空间；「收成胶囊」只留一个可展开的小胶囊；「彻底隐藏」把整排从界面移除，连胶囊都不留。输入框有内容时是否自动收起由下面一项决定。',
+        'manager.rowModeHint': '控制短语行出现的形态：「按钮组」把短语连成一整段边框相接的按钮，边界更清楚、也更省横向空间；「收成胶囊」只留一个可展开的小胶囊；「彻底隐藏」把整排从界面移除，连胶囊都不留。输入框有内容时是否自动收起由「输入框有内容时」决定。',
         'manager.rowModeHintOff': '整排已完全隐藏，界面里不再显示任何按钮或胶囊。把这一项改回「显示整排」「按钮组」或「收成胶囊」即可恢复，不必重启。',
         'manager.rowHiddenBadge': '整排已隐藏',
         'manager.manageEntry': '管理入口',
-        'manager.manageText': '文字按钮',
         'manager.manageIcon': '齿轮图标',
         'manager.manageHidden': '隐藏入口',
-        'manager.manageHint': '短语行末尾的「管理」入口可以显示或隐藏：选「文字按钮」或「齿轮图标」目前外观相同，都是同一个齿轮；隐藏后只能从「设置 → 快捷短语」进入管理。',
+        'manager.manageHint': '短语行末尾的齿轮「管理」入口。隐藏后只保留短语按钮，仍可从「设置 → 快捷短语」进入本页。',
         'manager.autoHide': '输入框有内容时',
         'manager.autoHideFold': '自动收起',
         'manager.autoHideKeep': '保持显示',
@@ -256,6 +256,7 @@ window.__ModuleLoader__.load({
         'manager.labelPlaceholder': '按钮上显示的文字，例如：提交',
         'manager.textPlaceholder': '点按按钮后写入输入框的内容，例如：提交改动并推送到远端',
         'manager.icon': '按钮图标',
+        'manager.iconShort': '图标',
         'manager.iconNone': '不显示图标',
         'manager.iconHint': '图标只影响按钮外观：内置图标随主题变色，也可以粘一个 emoji 进去。选了图标后，按钮上只显示图标，完整内容仍可在悬停提示里看到。',
         'manager.iconEmojiPlaceholder': '粘贴一个 emoji',
@@ -291,6 +292,7 @@ window.__ModuleLoader__.load({
         'manager.scopeHint': 'No current project yet — open a session with a working directory first.',
         'manager.groupDisplay': 'Display & shape',
         'manager.groupCapacity': 'Interaction & behaviour',
+        'manager.settings': 'Display & behavior',
         'manager.previewTitle': 'Row preview',
         'manager.previewHidden': 'The phrase row is completely hidden',
         'manager.previewEmpty': 'No phrases to show yet',
@@ -334,14 +336,13 @@ window.__ModuleLoader__.load({
 
         'manager.borderNone': 'No border',
         'manager.rowModeGroup': 'Button group',
-        'manager.rowModeHint': 'Controls the shape of the row: “Button group” joins the phrases into one strip of buttons sharing their borders, which reads cleaner and uses less horizontal space; “Fold into a pill” leaves one expandable pill, while “Hide completely” removes the whole row, pill included. The option below still decides whether a draft folds it automatically.',
+        'manager.rowModeHint': 'Controls the shape of the row: “Button group” joins the phrases into one strip of buttons sharing their borders, which reads cleaner and uses less horizontal space; “Fold into a pill” leaves one expandable pill, while “Hide completely” removes the whole row, pill included. “When the composer has text” still decides whether a draft folds it automatically.',
         'manager.rowModeHintOff': 'The whole row is completely hidden: no chips and no pill are rendered anywhere. Switch this back to “Show the full row”, “Button group” or “Fold into a pill” to restore it — no restart needed.',
         'manager.rowHiddenBadge': 'Row hidden',
         'manager.manageEntry': 'Manage button',
-        'manager.manageText': 'Text button',
         'manager.manageIcon': 'Gear icon',
         'manager.manageHidden': 'Hidden',
-        'manager.manageHint': 'The “Manage” entry at the end of the row can be shown or hidden: “Text button” and “Gear icon” currently look identical — both render the same gear; once hidden it can only be reached in Settings → Quick phrases.',
+        'manager.manageHint': 'The gear “Manage” entry at the end of the row. Hide it and the phrase buttons stay; this page is still reachable from Settings → Quick phrases.',
         'manager.autoHide': 'When the composer has text',
         'manager.autoHideFold': 'Fold automatically',
         'manager.autoHideKeep': 'Keep it visible',
@@ -380,6 +381,7 @@ window.__ModuleLoader__.load({
         'manager.labelPlaceholder': 'Chip caption, e.g. Commit',
         'manager.textPlaceholder': 'What the chip inserts, e.g. Commit the changes and push to the remote',
         'manager.icon': 'Chip icon',
+        'manager.iconShort': 'Icon',
         'manager.iconNone': 'No icon',
         'manager.iconHint': 'The icon only changes how the chip looks: built-in icons follow the theme, and a pasted emoji works too. With an icon the chip shows just the icon — the full text stays in the tooltip.',
         'manager.iconEmojiPlaceholder': 'Paste one emoji',
@@ -415,6 +417,7 @@ window.__ModuleLoader__.load({
         'manager.scopeHint': 'Aún no se ha detectado un proyecto; abre primero una sesión con un directorio de trabajo.',
         'manager.groupDisplay': 'Visualización y forma',
         'manager.groupCapacity': 'Interacción y comportamiento',
+        'manager.settings': 'Visualización y comportamiento',
         'manager.previewTitle': 'Vista previa de la fila',
         'manager.previewHidden': 'La fila de frases está totalmente oculta',
         'manager.previewEmpty': 'Aún no hay frases que mostrar',
@@ -458,14 +461,13 @@ window.__ModuleLoader__.load({
 
         'manager.borderNone': 'Sin borde',
         'manager.rowModeGroup': 'Grupo de botones',
-        'manager.rowModeHint': 'Controla la forma de la fila: «Grupo de botones» une las frases en una sola tira de botones que comparten los bordes, más ordenada y con menos espacio horizontal; «Plegar en una píldora» deja una pequeña píldora que se puede desplegar, mientras que «Ocultar por completo» elimina toda la fila, incluida la píldora. La opción siguiente decide si un borrador la pliega automáticamente.',
+        'manager.rowModeHint': 'Controla la forma de la fila: «Grupo de botones» une las frases en una sola tira de botones que comparten los bordes, más ordenada y con menos espacio horizontal; «Plegar en una píldora» deja una pequeña píldora que se puede desplegar, mientras que «Ocultar por completo» elimina toda la fila, incluida la píldora. «Cuando el campo tiene texto» decide si un borrador la pliega automáticamente.',
         'manager.rowModeHintOff': 'La fila está completamente oculta: no se muestra ningún botón ni píldora. Vuelve a «Mostrar la fila completa», «Grupo de botones» o «Plegar en una píldora» para restaurarla, sin necesidad de reiniciar.',
         'manager.rowHiddenBadge': 'Fila oculta',
         'manager.manageEntry': 'Acceso de gestión',
-        'manager.manageText': 'Botón de texto',
         'manager.manageIcon': 'Icono de engranaje',
         'manager.manageHidden': 'Sin acceso',
-        'manager.manageHint': 'El acceso «Gestionar» al final de la fila se puede mostrar u ocultar: «Botón de texto» y «Engranaje» hoy se ven igual — ambos dibujan el mismo engranaje; al ocultarlo solo se llega desde Ajustes → Frases rápidas.',
+        'manager.manageHint': 'El acceso «Gestionar» con engranaje al final de la fila. Si lo ocultas, los botones de frases siguen y esta página se abre desde Ajustes → Frases rápidas.',
         'manager.autoHide': 'Cuando el campo tiene texto',
         'manager.autoHideFold': 'Plegar automáticamente',
         'manager.autoHideKeep': 'Mantener visible',
@@ -504,6 +506,7 @@ window.__ModuleLoader__.load({
         'manager.labelPlaceholder': 'Texto del botón, p. ej. Confirmar',
         'manager.textPlaceholder': 'Lo que inserta el botón, p. ej. Confirmar los cambios y enviarlos al remoto',
         'manager.icon': 'Icono del botón',
+        'manager.iconShort': 'Icono',
         'manager.iconNone': 'Sin icono',
         'manager.iconHint': 'El icono solo cambia el aspecto del botón: los iconos integrados siguen el tema y también puedes pegar un emoji. Con icono, el botón muestra solo el icono; el texto completo sigue en la información emergente.',
         'manager.iconEmojiPlaceholder': 'Pega un emoji',
@@ -539,6 +542,7 @@ window.__ModuleLoader__.load({
         'manager.scopeHint': 'Aucun projet détecté pour l’instant ; ouvrez d’abord une session avec un répertoire de travail.',
         'manager.groupDisplay': 'Affichage et forme',
         'manager.groupCapacity': 'Interaction et comportement',
+        'manager.settings': 'Affichage et comportement',
         'manager.previewTitle': 'Aperçu de la ligne',
         'manager.previewHidden': 'La ligne de phrases est entièrement masquée',
         'manager.previewEmpty': 'Aucune phrase à afficher pour l’instant',
@@ -582,14 +586,13 @@ window.__ModuleLoader__.load({
 
         'manager.borderNone': 'Sans bordure',
         'manager.rowModeGroup': 'Groupe de boutons',
-        'manager.rowModeHint': 'Contrôle l’apparence de la rangée : « Groupe de boutons » réunit les phrases en une seule bande de boutons aux bordures partagées, plus lisible et plus économe en largeur ; « Replier en pastille » ne laisse qu’une petite pastille dépliable, tandis que « Masquer complètement » supprime toute la rangée, pastille comprise. L’option ci-dessous décide si un brouillon la replie automatiquement.',
+        'manager.rowModeHint': 'Contrôle l’apparence de la rangée : « Groupe de boutons » réunit les phrases en une seule bande de boutons aux bordures partagées, plus lisible et plus économe en largeur ; « Replier en pastille » ne laisse qu’une petite pastille dépliable, tandis que « Masquer complètement » supprime toute la rangée, pastille comprise. « Quand le champ contient du texte » décide si un brouillon la replie automatiquement.',
         'manager.rowModeHintOff': 'La rangée est complètement masquée : aucun bouton ni pastille ne s’affiche. Revenez à « Afficher toute la rangée », « Groupe de boutons » ou « Replier en pastille » pour la rétablir, sans redémarrer.',
         'manager.rowHiddenBadge': 'Rangée masquée',
         'manager.manageEntry': 'Accès à la gestion',
-        'manager.manageText': 'Bouton texte',
         'manager.manageIcon': 'Icône engrenage',
         'manager.manageHidden': 'Masqué',
-        'manager.manageHint': 'L’entrée « Gérer » en fin de rangée peut être affichée ou masquée : « Bouton texte » et « Engrenage » se ressemblent aujourd’hui — les deux affichent le même engrenage ; une fois masquée, elle n’est accessible que via Paramètres → Phrases rapides.',
+        'manager.manageHint': 'L’entrée « Gérer » en forme d’engrenage en fin de rangée. Si vous la masquez, les boutons de phrases restent et cette page reste accessible via Paramètres → Phrases rapides.',
         'manager.autoHide': 'Quand le champ contient du texte',
         'manager.autoHideFold': 'Replier automatiquement',
         'manager.autoHideKeep': 'Garder visible',
@@ -628,6 +631,7 @@ window.__ModuleLoader__.load({
         'manager.labelPlaceholder': 'Texte du bouton, ex. : Valider',
         'manager.textPlaceholder': 'Ce que le bouton insère, ex. : Valider les modifications et pousser vers le dépôt distant',
         'manager.icon': 'Icône du bouton',
+        'manager.iconShort': 'Icône',
         'manager.iconNone': 'Aucune icône',
         'manager.iconHint': 'L’icône ne change que l’apparence du bouton : les icônes intégrées suivent le thème et un emoji collé fonctionne aussi. Avec une icône, le bouton n’affiche que l’icône ; le texte complet reste dans l’infobulle.',
         'manager.iconEmojiPlaceholder': 'Coller un emoji',
@@ -663,6 +667,7 @@ window.__ModuleLoader__.load({
         'manager.scopeHint': 'Noch kein Projekt erkannt – öffnen Sie zuerst eine Sitzung mit Arbeitsverzeichnis.',
         'manager.groupDisplay': 'Anzeige & Form',
         'manager.groupCapacity': 'Interaktion & Verhalten',
+        'manager.settings': 'Anzeige & Verhalten',
         'manager.previewTitle': 'Zeilenvorschau',
         'manager.previewHidden': 'Die Phrasenzeile ist vollständig ausgeblendet',
         'manager.previewEmpty': 'Noch keine Phrasen zum Anzeigen',
@@ -706,14 +711,13 @@ window.__ModuleLoader__.load({
 
         'manager.borderNone': 'Ohne Rahmen',
         'manager.rowModeGroup': 'Schaltflächengruppe',
-        'manager.rowModeHint': 'Steuert die Form der Reihe: „Schaltflächengruppe“ verbindet die Phrasen zu einem durchgehenden Streifen mit gemeinsamen Rändern – übersichtlicher und sparsamer in der Breite; „Zu einer Pille einklappen“ lässt nur eine kleine ausklappbare Pille übrig, „Vollständig ausblenden“ entfernt die ganze Reihe samt Pille. Die Option darunter bestimmt, ob ein Entwurf sie automatisch einklappt.',
+        'manager.rowModeHint': 'Steuert die Form der Reihe: „Schaltflächengruppe“ verbindet die Phrasen zu einem durchgehenden Streifen mit gemeinsamen Rändern – übersichtlicher und sparsamer in der Breite; „Zu einer Pille einklappen“ lässt nur eine kleine ausklappbare Pille übrig, „Vollständig ausblenden“ entfernt die ganze Reihe samt Pille. „Wenn das Eingabefeld Text enthält“ bestimmt, ob ein Entwurf sie automatisch einklappt.',
         'manager.rowModeHintOff': 'Die Reihe ist vollständig ausgeblendet: Es wird weder eine Schaltfläche noch eine Pille angezeigt. Wechseln Sie zurück zu „Ganze Reihe anzeigen“, „Schaltflächengruppe“ oder „Zu einer Pille einklappen“, ohne neu zu starten.',
         'manager.rowHiddenBadge': 'Reihe ausgeblendet',
         'manager.manageEntry': 'Verwaltungszugang',
-        'manager.manageText': 'Textschaltfläche',
         'manager.manageIcon': 'Zahnrad-Symbol',
         'manager.manageHidden': 'Ausgeblendet',
-        'manager.manageHint': 'Der Zugang „Verwalten“ am Ende der Reihe lässt sich anzeigen oder ausblenden: „Textschaltfläche“ und „Zahnrad-Symbol“ sehen derzeit gleich aus – beide zeigen dasselbe Zahnrad; ausgeblendet ist er nur unter Einstellungen → Schnellphrasen erreichbar.',
+        'manager.manageHint': 'Der Zahnrad-Eintrag „Verwalten“ am Ende der Reihe. Wenn Sie ihn ausblenden, bleiben die Phrasenschaltflächen; diese Seite ist weiter unter Einstellungen → Kurzphrasen erreichbar.',
         'manager.autoHide': 'Wenn das Eingabefeld Text enthält',
         'manager.autoHideFold': 'Automatisch einklappen',
         'manager.autoHideKeep': 'Sichtbar lassen',
@@ -752,6 +756,7 @@ window.__ModuleLoader__.load({
         'manager.labelPlaceholder': 'Beschriftung der Schaltfläche, z. B. Absenden',
         'manager.textPlaceholder': 'Was die Schaltfläche einfügt, z. B. Änderungen committen und zum Remote pushen',
         'manager.icon': 'Symbol der Schaltfläche',
+        'manager.iconShort': 'Symbol',
         'manager.iconNone': 'Kein Symbol',
         'manager.iconHint': 'Das Symbol ändert nur das Aussehen: Eingebaute Symbole folgen dem Theme, ein eingefügtes Emoji funktioniert ebenfalls. Mit Symbol zeigt die Schaltfläche nur das Symbol – der volle Text bleibt im Tooltip.',
         'manager.iconEmojiPlaceholder': 'Emoji einfügen',
@@ -787,6 +792,7 @@ window.__ModuleLoader__.load({
         'manager.scopeHint': 'Проект ещё не определён — сначала откройте сессию с рабочей папкой.',
         'manager.groupDisplay': 'Вид и форма',
         'manager.groupCapacity': 'Взаимодействие и поведение',
+        'manager.settings': 'Отображение и поведение',
         'manager.previewTitle': 'Предпросмотр строки',
         'manager.previewHidden': 'Строка фраз полностью скрыта',
         'manager.previewEmpty': 'Пока нет фраз для отображения',
@@ -830,14 +836,13 @@ window.__ModuleLoader__.load({
 
         'manager.borderNone': 'Без рамки',
         'manager.rowModeGroup': 'Группа кнопок',
-        'manager.rowModeHint': 'Задаёт вид ряда: «Группа кнопок» соединяет фразы в одну полосу кнопок с общими границами — читается чище и занимает меньше ширины; «Свернуть в пилюлю» оставляет одну небольшую раскрывающуюся пилюлю, а «Скрыть полностью» убирает весь ряд вместе с ней. Настройка ниже решает, сворачивать ли ряд автоматически при наличии черновика.',
+        'manager.rowModeHint': 'Задаёт вид ряда: «Группа кнопок» соединяет фразы в одну полосу кнопок с общими границами — читается чище и занимает меньше ширины; «Свернуть в пилюлю» оставляет одну небольшую раскрывающуюся пилюлю, а «Скрыть полностью» убирает весь ряд вместе с ней. «Когда в поле есть текст» определяет, сворачивать ли ряд автоматически при наличии черновика.',
         'manager.rowModeHintOff': 'Ряд полностью скрыт: кнопки и пилюля не отображаются. Верните «Показывать весь ряд», «Группа кнопок» или «Свернуть в пилюлю», чтобы восстановить его без перезапуска.',
         'manager.rowHiddenBadge': 'Ряд скрыт',
         'manager.manageEntry': 'Доступ к управлению',
-        'manager.manageText': 'Текстовая кнопка',
         'manager.manageIcon': 'Значок шестерни',
         'manager.manageHidden': 'Скрыт',
-        'manager.manageHint': 'Кнопку «Управление» в конце ряда можно показывать или скрывать: «Текстовая кнопка» и «Значок шестерни» сейчас выглядят одинаково — обе рисуют одну шестерню; если скрыть, попасть в управление можно только через «Настройки → Быстрые фразы».',
+        'manager.manageHint': 'Пункт «Управление» с шестерёнкой в конце строки. Если его скрыть, кнопки фраз останутся, а эта страница по-прежнему открывается через «Настройки → Быстрые фразы».',
         'manager.autoHide': 'Когда в поле есть текст',
         'manager.autoHideFold': 'Сворачивать автоматически',
         'manager.autoHideKeep': 'Оставлять видимым',
@@ -876,6 +881,7 @@ window.__ModuleLoader__.load({
         'manager.labelPlaceholder': 'Текст на кнопке, например: Отправить',
         'manager.textPlaceholder': 'Что вставляет кнопка, например: Закоммитить изменения и запушить в удалённый репозиторий',
         'manager.icon': 'Значок кнопки',
+        'manager.iconShort': 'Значок',
         'manager.iconNone': 'Без значка',
         'manager.iconHint': 'Значок влияет только на внешний вид: встроенные значки следуют теме, а вставленный эмодзи тоже работает. Со значком кнопка показывает только его — полный текст остаётся в подсказке.',
         'manager.iconEmojiPlaceholder': 'Вставьте один эмодзи',
@@ -911,6 +917,7 @@ window.__ModuleLoader__.load({
         'manager.scopeHint': 'Nenhum projeto atual ainda — abra primeiro uma sessão com um diretório de trabalho.',
         'manager.groupDisplay': 'Exibição e forma',
         'manager.groupCapacity': 'Interação e comportamento',
+        'manager.settings': 'Exibição e comportamento',
         'manager.previewTitle': 'Prévia da linha',
         'manager.previewHidden': 'A linha de frases está totalmente oculta',
         'manager.previewEmpty': 'Ainda não há frases para mostrar',
@@ -954,14 +961,13 @@ window.__ModuleLoader__.load({
 
         'manager.borderNone': 'Sem borda',
         'manager.rowModeGroup': 'Grupo de botões',
-        'manager.rowModeHint': 'Controla a forma da linha: «Grupo de botões» une as frases numa única faixa de botões com bordas compartilhadas, mais limpa e com menos largura; «Recolher em pílula» deixa apenas uma pequena pílula expansível, enquanto «Ocultar completamente» remove toda a linha, inclusive a pílula. A opção abaixo decide se um rascunho a recolhe automaticamente.',
+        'manager.rowModeHint': 'Controla a forma da linha: «Grupo de botões» une as frases numa única faixa de botões com bordas compartilhadas, mais limpa e com menos largura; «Recolher em pílula» deixa apenas uma pequena pílula expansível, enquanto «Ocultar completamente» remove toda a linha, inclusive a pílula. «Quando o campo tem texto» decide se um rascunho a recolhe automaticamente.',
         'manager.rowModeHintOff': 'A linha está completamente oculta: nenhum botão ou pílula aparece. Volte para «Mostrar a linha completa», «Grupo de botões» ou «Recolher em pílula» para restaurá-la, sem reiniciar.',
         'manager.rowHiddenBadge': 'Linha oculta',
         'manager.manageEntry': 'Acesso à gestão',
-        'manager.manageText': 'Botão de texto',
         'manager.manageIcon': 'Ícone de engrenagem',
         'manager.manageHidden': 'Oculto',
-        'manager.manageHint': 'O acesso «Gerenciar» no fim da linha pode ser exibido ou ocultado: «Botão de texto» e «Engrenagem» hoje têm a mesma aparência — ambos desenham a mesma engrenagem; uma vez oculto, só é acessível em Configurações → Frases rápidas.',
+        'manager.manageHint': 'O acesso «Gerenciar» com engrenagem no fim da linha. Se você o ocultar, os botões de frases continuam e esta página segue acessível em Configurações → Frases rápidas.',
         'manager.autoHide': 'Quando o campo tem texto',
         'manager.autoHideFold': 'Recolher automaticamente',
         'manager.autoHideKeep': 'Manter visível',
@@ -1000,6 +1006,7 @@ window.__ModuleLoader__.load({
         'manager.labelPlaceholder': 'Texto do botão, ex.: Enviar',
         'manager.textPlaceholder': 'O que o botão insere, ex.: Fazer commit das alterações e enviar ao remoto',
         'manager.icon': 'Ícone do botão',
+        'manager.iconShort': 'Ícone',
         'manager.iconNone': 'Sem ícone',
         'manager.iconHint': 'O ícone só muda a aparência do botão: os ícones integrados seguem o tema e um emoji colado também funciona. Com ícone, o botão mostra apenas o ícone; o texto completo continua na dica.',
         'manager.iconEmojiPlaceholder': 'Cole um emoji',
@@ -2119,9 +2126,9 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * Derives the settings dropdown value. Hidden wins over a leftover fold, a
+     * Derives the row-mode choice value. Hidden wins over a leftover fold, a
      * fold wins over the button-group style, and `group` only shows when the row
-     * is actually visible — otherwise the same dropdown would claim two states.
+     * is actually visible — otherwise the same control would claim two states.
      */
     function rowModeOf(hidden, collapsed, style) {
       if (hidden) return 'hidden'
@@ -2465,8 +2472,8 @@ window.__ModuleLoader__.load({
       'color:var(--dsw-alias-label-tertiary,#9a9a9a)}' +
       '.dqp-preview-empty{margin:0;font-size:10px;line-height:14px;color:var(--dsw-alias-label-caption,#7d7d7d)}' +
       /* Settings: two labelled cards side by side. Each field keeps its
-         dropdown beside the label and its explanation on the line below, so
-         six options fit in about the height of three old rows. */
+         options visible as a segmented control beside the label and its
+         explanation on the line below, so nothing hides behind a dropdown. */
       '.dqp-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;align-items:start}' +
       '.dqp-card{display:flex;flex-direction:column;min-width:0;border:.5px solid var(--dsw-alias-border-l2,#494949);' +
       'border-radius:var(--dsw-radius-md,10px);background:var(--dsw-alias-settings-card-fill,transparent);overflow:hidden}' +
@@ -2499,27 +2506,28 @@ window.__ModuleLoader__.load({
       '.dqp-field:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.04))}' +
       '.dqp-field-disabled{opacity:.55}' +
       '.dqp-field-disabled:hover{background:transparent}' +
-      '.dqp-field-disabled .dqp-select{cursor:default}' +
-      '.dqp-field-head{display:flex;align-items:center;gap:8px;min-width:0}' +
+      '.dqp-field-disabled .dqp-choice{cursor:default}' +
+      '.dqp-field-head{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;min-width:0}' +
       '.dqp-field-label{flex:1 1 auto;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:5px;' +
       'font-size:12px;line-height:16px;font-weight:600;letter-spacing:.01em;' +
       'color:var(--dsw-alias-label-primary,#eee)}' +
       '.dqp-field-hint{min-width:0;margin:0;overflow-wrap:anywhere;font-size:10px;line-height:13px;' +
       'color:var(--dsw-alias-label-caption,#7d7d7d)}' +
       '.dqp-field-hint-warn{color:var(--dsw-alias-state-warn-primary,#e0a33a)}' +
-      '.dqp-select-wrap{position:relative;flex:0 0 auto;display:inline-flex}' +
-      '.dqp-select-wrap::after{content:"";position:absolute;right:9px;top:50%;width:5px;height:5px;margin-top:-4px;' +
-      'border-right:1.4px solid var(--dsw-alias-label-tertiary,#9a9a9a);border-bottom:1.4px solid var(--dsw-alias-label-tertiary,#9a9a9a);' +
-      'transform:rotate(45deg);pointer-events:none}' +
-      '.dqp-select{box-sizing:border-box;height:26px;min-width:120px;padding:0 28px 0 10px;' +
-      'border:.5px solid var(--dsw-alias-border-l2,#494949);' +
-      'border-radius:var(--dsw-radius-sm,8px);background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.05));' +
-      'color:var(--dsw-alias-label-primary,#eee);font:inherit;font-size:12px;line-height:1;appearance:none;-webkit-appearance:none;cursor:pointer;' +
-      'transition:border-color .14s ease,background-color .14s ease}' +
-      '.dqp-select:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.08));' +
-      'border-color:var(--dsw-alias-border-l3,#5a5a5a)}' +
-      '.dqp-select:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-brand-primary,#4c6fff));outline-offset:1px;' +
-      'border-color:var(--dsw-alias-brand-primary,#4c6fff)}' +
+      '.dqp-choices{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px;flex:0 1 auto;max-width:100%;' +
+      'padding:2px;border:.5px solid var(--dsw-alias-border-l2,#494949);border-radius:9px;' +
+      'background:var(--dsw-alias-bg-layer-1,rgba(255,255,255,.03))}' +
+      '.dqp-choice{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:24px;' +
+      'padding:0 9px;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-secondary,#b9b9b9);' +
+      'font:inherit;font-size:11px;line-height:1;font-weight:600;letter-spacing:.01em;white-space:nowrap;cursor:pointer;' +
+      'transition:background-color .14s ease,color .14s ease,box-shadow .14s ease}' +
+      '.dqp-choice:hover:not(:disabled):not(.dqp-choice-on){color:var(--dsw-alias-label-primary,#eee);' +
+      'background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.08))}' +
+      '.dqp-choice:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-brand-primary,#4c6fff));outline-offset:1px}' +
+      '.dqp-choice-on,.dqp-choice-on:hover:not(:disabled){background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.1));' +
+      'color:var(--dsw-alias-label-primary,#eee);' +
+      'box-shadow:0 0 0 .5px var(--dsw-alias-border-l3,#5a5a5a),0 1px 2px var(--dsw-alias-bg-mask-2,rgba(0,0,0,.25))}' +
+      '.dqp-choice:disabled{cursor:default}' +
       '.dqp-row-muted .dqp-body{opacity:.55}' +
       '.dqp-badge-hidden{margin-left:2px;border:.5px solid var(--dsw-alias-state-warn-primary,#e0a33a);' +
       'background:transparent;color:var(--dsw-alias-state-warn-primary,#e0a33a)}' +
@@ -2568,7 +2576,6 @@ window.__ModuleLoader__.load({
       '.dqp-btn-primary:hover:not(:disabled){background:var(--dsw-alias-button-primary-hover,#3f5fe0)}' +
       '.dqp-btn-warn{color:var(--dsw-alias-state-warn-primary,#e0a33a);border-color:var(--dsw-alias-state-warn-primary,#e0a33a)}' +
       '.dqp-btn:disabled{opacity:.45;cursor:default}' +
-      '.dqp-groups-foot{display:flex;justify-content:flex-end;min-width:0;margin-top:-2px}' +
       /* Dependency notice: one honest sentence plus the way out, instead of
          leaving the disabled fields to explain themselves. */
       '.dqp-notice{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:6px 10px;' +
@@ -2619,7 +2626,13 @@ window.__ModuleLoader__.load({
       '.dqp-grip:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-brand-primary,#4c6fff));outline-offset:1px}' +
       '.dqp-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}' +
       '.dqp-row-head{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0}' +
-      '.dqp-label-input{box-sizing:border-box;flex:1 1 120px;min-width:0;height:26px;padding:0 8px;' +
+      '.dqp-field-caption{flex:0 0 auto;font-size:10px;line-height:14px;font-weight:600;letter-spacing:.02em;' +
+      'color:var(--dsw-alias-label-caption,#7d7d7d);white-space:nowrap}' +
+      '.dqp-name-wrap{display:flex;align-items:center;gap:6px;flex:1 1 160px;min-width:0}' +
+      '.dqp-text-wrap{display:flex;align-items:flex-start;gap:6px;min-width:0}' +
+      '.dqp-text-wrap .dqp-field-caption{padding-top:5px}' +
+      '.dqp-name-wrap .dqp-label-input{flex:1 1 auto;min-width:0}' +
+      '.dqp-label-input{box-sizing:border-box;flex:1 1 auto;min-width:0;height:26px;padding:0 8px;' +
       'border:.5px solid transparent;border-radius:var(--dsw-radius-sm,8px);background:transparent;' +
       'color:var(--dsw-alias-label-primary,#eee);font:inherit;font-size:13px;font-weight:600;letter-spacing:.01em;line-height:18px;' +
       'transition:background-color .14s ease,border-color .14s ease,box-shadow .14s ease}' +
@@ -2640,7 +2653,7 @@ window.__ModuleLoader__.load({
       '.dqp-icon-danger:hover:not(:disabled){background:var(--dsw-alias-state-error-primary,#e35d5d);color:var(--dsw-alias-label-on-color,#fff)}' +
       '.dqp-icon-confirm{width:auto;padding:0 7px;font-size:11px;color:var(--dsw-alias-state-error-primary,#e35d5d);' +
       'background:transparent;box-shadow:inset 0 0 0 .5px var(--dsw-alias-state-error-primary,#e35d5d)}' +
-      '.dqp-textarea{box-sizing:border-box;width:100%;min-height:36px;padding:4px 8px;border:.5px solid var(--dsw-alias-border-l2,#494949);' +
+      '.dqp-textarea{box-sizing:border-box;flex:1 1 auto;min-width:0;min-height:36px;padding:4px 8px;border:.5px solid var(--dsw-alias-border-l2,#494949);' +
       'border-radius:var(--dsw-radius-sm,8px);background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.03));' +
       'color:var(--dsw-alias-label-primary,#eee);font:inherit;font-size:12px;line-height:17px;resize:vertical;' +
       'transition:border-color .14s ease,box-shadow .14s ease}' +
@@ -2665,15 +2678,18 @@ window.__ModuleLoader__.load({
       '.dqp-preview-mark svg,.dqp-slot svg{display:block;flex:0 0 auto}' +
       /* The slot deliberately does not wear .dqp-icon: it opens a picker instead
          of acting on the phrase, so it keeps its own, quieter frame. */
-      '.dqp-slot{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;' +
-      'width:26px;height:26px;padding:0;border:.5px solid var(--dsw-alias-border-l2,#494949);' +
+      '.dqp-slot{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;' +
+      'min-width:46px;height:26px;padding:0 7px;border:.5px solid var(--dsw-alias-border-l2,#494949);' +
       'border-radius:var(--dsw-radius-sm,8px);background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.03));' +
-      'color:var(--dsw-alias-label-secondary,#b9b9b9);font:inherit;font-size:12px;line-height:1;cursor:pointer;' +
+      'color:var(--dsw-alias-label-secondary,#b9b9b9);font:inherit;line-height:1;cursor:pointer;' +
       'transition:background-color .14s ease,color .14s ease,border-color .14s ease}' +
       '.dqp-slot:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.08));' +
       'color:var(--dsw-alias-label-primary,#eee)}' +
       '.dqp-slot:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-brand-primary,#4c6fff));outline-offset:1px}' +
-      '.dqp-slot-empty{font-size:15px;line-height:1;color:var(--dsw-alias-label-caption,#7d7d7d)}' +
+      '.dqp-slot-glyph{display:inline-flex;align-items:center;justify-content:center;font-size:13px;line-height:1}' +
+      '.dqp-slot-label{font-size:10px;line-height:1;letter-spacing:.02em}' +
+      '.dqp-slot-empty{color:var(--dsw-alias-label-caption,#7d7d7d)}' +
+      '.dqp-slot-empty .dqp-slot-glyph{font-size:14px}' +
       '.dqp-slot-open{border-color:var(--dsw-alias-brand-primary,#4c6fff);' +
       'color:var(--dsw-alias-brand-text,var(--dsw-alias-brand-primary,#4c6fff))}' +
       '.dqp-icon-pop{display:flex;flex-direction:column;gap:6px;padding:7px 8px;min-width:0;' +
@@ -2740,13 +2756,15 @@ window.__ModuleLoader__.load({
       '.dqp-groups{grid-template-columns:minmax(0,1fr);gap:8px}' +
       '.dqp-card{border-radius:8px}' +
       '.dqp-field{padding:6px 10px}' +
-      '.dqp-field-head{gap:8px}' +
+      '.dqp-field-head{flex-direction:column;align-items:stretch;gap:6px}' +
       '.dqp-field-label{min-width:0;overflow-wrap:anywhere}' +
       '.dqp-field-hint{line-height:14px}' +
-      '.dqp-select-wrap{flex:0 0 44%;width:44%;min-width:0}' +
-      '.dqp-select{width:100%;min-width:0;height:36px;font-size:13px}' +
+      '.dqp-choices{display:flex;flex:1 1 100%;width:100%;min-width:0}' +
+      '.dqp-choice{flex:1 1 auto;height:36px;padding:0 8px;font-size:12px}' +
       '.dqp-btn{height:auto;min-height:36px;padding:6px 12px;line-height:16px}' +
       '.dqp-section{gap:6px}' +
+      '.dqp-settings .dqp-linkbtn{min-height:36px;padding:0 10px;font-size:12px}' +
+      '.dqp-settings .dqp-section-label{flex:1 1 auto}' +
       '.dqp-scope{gap:6px}' +
       '.dqp-scope-tab{height:36px;padding:0 16px;font-size:12px}' +
       '.dqp-scope-label{flex:1 1 100%}' +
@@ -2757,7 +2775,10 @@ window.__ModuleLoader__.load({
       '.dqp-row{gap:6px;padding:6px 8px 6px 2px;flex-wrap:nowrap;align-items:flex-start}' +
       '.dqp-grip{flex:0 0 28px;width:28px;height:36px}' +
       '.dqp-row-head{flex-wrap:wrap;gap:5px}' +
-      '.dqp-label-input{flex:1 1 100%;min-width:0;height:32px;font-size:14px}' +
+      '.dqp-name-wrap{flex:1 1 200px;min-width:0}' +
+      '.dqp-field-caption{font-size:11px;line-height:16px}' +
+      '.dqp-label-input{flex:1 1 auto;min-width:0;height:32px;font-size:14px}' +
+      '.dqp-text-wrap .dqp-field-caption{padding-top:8px}' +
       '.dqp-row-actions{margin-left:auto;gap:4px;flex-wrap:wrap;justify-content:flex-end}' +
       '.dqp-icon{width:36px;height:36px}' +
       '.dqp-icon-confirm{width:auto;min-width:36px;padding:0 10px}' +
@@ -2769,7 +2790,8 @@ window.__ModuleLoader__.load({
       '.dqp-meta-grow{flex:1 1 4px;min-width:4px}' +
       '.dqp-row-meta>span:last-child{flex:0 0 auto;white-space:nowrap}' +
       '.dqp-preview-mark{gap:6px;align-items:center}' +
-      '.dqp-slot{width:36px;height:36px}' +
+      '.dqp-slot{min-width:64px;height:36px;padding:0 10px}' +
+      '.dqp-slot-label{font-size:11px}' +
       '.dqp-icon-pop{padding:8px}' +
       '.dqp-icon-choice{width:36px;height:36px}' +
       '.dqp-icon-pop-foot{flex-wrap:wrap;gap:6px}' +
@@ -3485,25 +3507,34 @@ window.__ModuleLoader__.load({
      * Settings page (the management surface)
      * ------------------------------------------------------------------ */
 
-    /** One dropdown setting: label and control on one line, explanation
-     * beneath. Reused by every setting in both groups. */
+    /** One choice setting: label and a visible segmented control on one line,
+     * explanation beneath. Every option is a one-click button, so nothing is
+     * hidden behind a dropdown; the group keeps the same ids/order as before. */
     function settingField(props) {
       return h('div', { className: 'dqp-field' + (props.disabled ? ' dqp-field-disabled' : '') },
         h('div', { className: 'dqp-field-head' },
-          h('label', { className: 'dqp-field-label', htmlFor: props.id },
+          h('span', { className: 'dqp-field-label', id: props.id + '-label' },
             props.label,
             props.badge),
-          h('div', { className: 'dqp-select-wrap' },
-            h('select', {
-              id: props.id,
-              className: 'dqp-select',
-              value: props.value,
+          h('div', {
+            id: props.id,
+            className: 'dqp-choices',
+            role: 'group',
+            'aria-labelledby': props.id + '-label',
+          }, props.options.map(function (item) {
+            var checked = item.value === props.value
+            return h('button', {
+              key: item.value,
+              type: 'button',
+              className: 'dqp-choice' + (checked ? ' dqp-choice-on' : ''),
+              'data-value': item.value,
+              'aria-pressed': checked,
               disabled: props.disabled === true,
-              onChange: function (event) { props.onChange(event.target.value) },
-            }, props.options.map(function (item) {
-              return h('option', { key: item.value, value: item.value }, item.label)
-            })),
-          ),
+              onClick: function () {
+                if (!checked && props.disabled !== true) props.onChange(item.value)
+              },
+            }, item.label)
+          })),
         ),
         h('p', {
           className: 'dqp-field-hint' + (props.warn ? ' dqp-field-hint-warn' : ''),
@@ -3578,17 +3609,21 @@ window.__ModuleLoader__.load({
               'aria-label': t('manager.icon'),
               'aria-expanded': props.picking,
               onClick: function () { ctxRef.current.setIconPick(props.picking ? null : phrase.id) },
-            }, mark === null ? '+' : mark),
-            h('input', {
-              type: 'text',
-              className: 'dqp-label-input',
-              value: phrase.label,
-              placeholder: t('manager.labelPlaceholder'),
-              'aria-label': t('manager.label'),
-              spellCheck: false,
-              autoFocus: props.focused,
-              onChange: function (event) { ctxRef.current.update(index, { label: event.target.value }) },
-            }),
+            }, h('span', { className: 'dqp-slot-glyph' }, mark === null ? '+' : mark),
+            h('span', { className: 'dqp-slot-label' }, t('manager.iconShort'))),
+            h('div', { className: 'dqp-name-wrap' },
+              h('span', { className: 'dqp-field-caption' }, t('manager.label')),
+              h('input', {
+                type: 'text',
+                className: 'dqp-label-input',
+                value: phrase.label,
+                placeholder: t('manager.labelPlaceholder'),
+                'aria-label': t('manager.label'),
+                spellCheck: false,
+                autoFocus: props.focused,
+                onChange: function (event) { ctxRef.current.update(index, { label: event.target.value }) },
+              }),
+            ),
             phrase.hidden === true
               ? h('span', { className: 'dqp-badge dqp-badge-hidden' }, t('manager.hiddenBadge'))
               : null,
@@ -3635,15 +3670,18 @@ window.__ModuleLoader__.load({
             ),
           ),
 
-          h('textarea', {
-            className: 'dqp-textarea',
-            value: phrase.text,
-            rows: textRows,
-            placeholder: t('manager.textPlaceholder'),
-            'aria-label': t('manager.text'),
-            spellCheck: false,
-            onChange: function (event) { ctxRef.current.update(index, { text: event.target.value }) },
-          }),
+          h('div', { className: 'dqp-text-wrap' },
+            h('span', { className: 'dqp-field-caption' }, t('manager.text')),
+            h('textarea', {
+              className: 'dqp-textarea',
+              value: phrase.text,
+              rows: textRows,
+              placeholder: t('manager.textPlaceholder'),
+              'aria-label': t('manager.text'),
+              spellCheck: false,
+              onChange: function (event) { ctxRef.current.update(index, { text: event.target.value }) },
+            }),
+          ),
 
           h('div', { className: 'dqp-row-meta' },
             h('span', null, t('manager.preview')),
@@ -3758,11 +3796,8 @@ window.__ModuleLoader__.load({
       var setIconPick = iconPickState[1]
       // Advanced options open by default when any of them was customised, so
       // a returning user sees their changes without an extra click.
-      var advancedCustomCount = (borderNow !== DEFAULT_BORDER ? 1 : 0) +
-        (maxCountNow !== DEFAULT_MAX_COUNT ? 1 : 0) +
-        (overflowNow !== DEFAULT_OVERFLOW ? 1 : 0) +
-        (collapseEntryNow !== DEFAULT_COLLAPSE_ENTRY ? 1 : 0) +
-        (manageNow !== DEFAULT_MANAGE ? 1 : 0)
+      var advancedCustomCount = (maxCountNow !== DEFAULT_MAX_COUNT ? 1 : 0) +
+        (overflowNow !== DEFAULT_OVERFLOW ? 1 : 0)
       var advancedState = React.useState(advancedCustomCount > 0)
       var advancedOpen = advancedState[0]
       var setAdvancedOpen = advancedState[1]
@@ -4092,15 +4127,15 @@ window.__ModuleLoader__.load({
         id: 'dqp-manage',
         label: t('manager.manageEntry'),
         hint: t('manager.manageHint'),
-        value: manageNow,
+        // `text` is the legacy default for the same gear icon; show it as the
+        // single visible "gear" choice instead of offering a duplicate option.
+        value: manageNow === 'hidden' ? 'hidden' : 'icon',
         disabled: rowMode === 'hidden',
         onChange: setManageEntry,
-        options: MANAGE_MODES.map(function (value) {
-          return {
-            value: value,
-            label: t(value === 'text' ? 'manager.manageText' : value === 'icon' ? 'manager.manageIcon' : 'manager.manageHidden'),
-          }
-        }),
+        options: [
+          { value: 'icon', label: t('manager.manageIcon') },
+          { value: 'hidden', label: t('manager.manageHidden') },
+        ],
       })
 
       var autoHideOption = settingField({
@@ -4115,13 +4150,13 @@ window.__ModuleLoader__.load({
         }),
       })
 
-      // The advanced card is one disclosure over exactly these fields; the
+      // The advanced card is one disclosure over the capacity fields; the
       // count in its header derives from the list so it cannot drift.
-      var advancedOptions = [borderOption, maxCountOption, overflowOption, collapseEntryOption, manageOption]
+      var advancedOptions = [maxCountOption, overflowOption]
 
       /* ---------------- live row preview ---------------- *
        * Same merge order, filters and chip vocabulary as the dock, rendered
-       * read-only so every dropdown above shows its effect at once. Width
+       * read-only so every choice above shows its effect at once. Width
        * shedding stays in the real dock; here CSS wraps, scrolls or clips. */
       var previewEntries = []
       projectPhrases.forEach(function (phrase) { previewEntries.push(phrase) })
@@ -4227,59 +4262,6 @@ window.__ModuleLoader__.load({
               ? h('p', { className: 'dqp-preview-empty' }, t('manager.previewEmpty'))
               : null,
           ),
-          chipsInactive
-            ? h('div', { className: 'dqp-notice', role: 'status' },
-                h('span', { className: 'dqp-notice-text' }, t('manager.inactiveNotice')),
-                h('button', {
-                  type: 'button',
-                  className: 'dqp-notice-action',
-                  onClick: function () { setRowMode('full') },
-                }, t('manager.inactiveAction')))
-            : null,
-          h('div', { className: 'dqp-groups' },
-            settingGroup({
-              title: t('manager.groupDisplay'),
-              glyph: eyeIcon(false),
-              children: [placementOption, rowModeOption, densityOption, contentOption],
-            }),
-            settingGroup({
-              title: t('manager.groupCapacity'),
-              glyph: slidersIcon(),
-              children: [clickOption, autoHideOption],
-            }),
-            h('section', { className: 'dqp-card dqp-card-advanced' + (advancedOpen ? ' dqp-card-open' : '') },
-              h('button', {
-                type: 'button',
-                className: 'dqp-card-head dqp-advanced-toggle',
-                'aria-expanded': advancedOpen,
-                'aria-controls': 'dqp-advanced-body',
-                onClick: function () { setAdvancedOpen(!advancedOpen) },
-              },
-                h('span', { className: 'dqp-chevron' + (advancedOpen ? ' dqp-chevron-on' : ''), 'aria-hidden': true }),
-                // A span, not an h3: a button may only contain phrasing content.
-                h('span', { className: 'dqp-card-title' }, t('manager.advanced')),
-                h('span', { className: 'dqp-card-meta' },
-                  t('manager.advancedCount').replace('{n}', String(advancedOptions.length)) +
-                  (advancedCustomCount > 0
-                    ? ' · ' + t('manager.advancedCustom').replace('{n}', String(advancedCustomCount))
-                    : '')),
-              ),
-              // Kept mounted and hidden with CSS: the collapsed card still
-              // owns its fields, so their DOM ids, state and a11y wiring do
-              // not disappear when the disclosure is closed.
-              h('div', {
-                id: 'dqp-advanced-body',
-                className: 'dqp-card-body' + (advancedOpen ? '' : ' dqp-advanced-body-closed'),
-              }, advancedOptions),
-            ),
-          ),
-          h('div', { className: 'dqp-groups-foot' },
-            h('button', {
-              type: 'button',
-              className: 'dqp-linkbtn' + (pendingAction === 'settings' ? ' dqp-linkbtn-warn' : ''),
-              onClick: handleResetSettings,
-            }, pendingAction === 'settings' ? t('manager.resetSettingsConfirm') : t('manager.resetSettings')),
-          ),
           h('div', { className: 'dqp-section' },
             h('div', { className: 'dqp-scope' },
               h('div', {
@@ -4359,6 +4341,66 @@ window.__ModuleLoader__.load({
             saveError
               ? h('p', { className: 'dqp-field-hint dqp-field-hint-warn', role: 'alert' }, t('manager.saveFailed'))
               : null,
+          ),
+          h('div', { className: 'dqp-section dqp-settings' },
+            h('div', { className: 'dqp-section-head' },
+              h('div', { className: 'dqp-section-label' },
+                h('h3', { className: 'dqp-section-title' }, t('manager.settings')),
+              ),
+              h('button', {
+                type: 'button',
+                className: 'dqp-linkbtn' + (pendingAction === 'settings' ? ' dqp-linkbtn-warn' : ''),
+                onClick: handleResetSettings,
+              }, pendingAction === 'settings' ? t('manager.resetSettingsConfirm') : t('manager.resetSettings')),
+            ),
+            chipsInactive
+              ? h('div', { className: 'dqp-notice', role: 'status' },
+                  h('span', { className: 'dqp-notice-text' }, t('manager.inactiveNotice')),
+                  h('button', {
+                    type: 'button',
+                    className: 'dqp-notice-action',
+                    onClick: function () { setRowMode('full') },
+                  }, t('manager.inactiveAction')))
+              : null,
+            h('div', { className: 'dqp-groups' },
+              settingGroup({
+                title: t('manager.groupDisplay'),
+                glyph: eyeIcon(false),
+                children: [placementOption, rowModeOption, densityOption, contentOption, borderOption],
+              }),
+              settingGroup({
+                title: t('manager.groupCapacity'),
+                glyph: slidersIcon(),
+                // The manage entry is an interaction choice; the collapse entry
+                // is a row behaviour too, so both stay visible with the basics.
+                children: [clickOption, autoHideOption, manageOption, collapseEntryOption],
+              }),
+              h('section', { className: 'dqp-card dqp-card-advanced' + (advancedOpen ? ' dqp-card-open' : '') },
+                h('button', {
+                  type: 'button',
+                  className: 'dqp-card-head dqp-advanced-toggle',
+                  'aria-expanded': advancedOpen,
+                  'aria-controls': 'dqp-advanced-body',
+                  onClick: function () { setAdvancedOpen(!advancedOpen) },
+                },
+                  h('span', { className: 'dqp-chevron' + (advancedOpen ? ' dqp-chevron-on' : ''), 'aria-hidden': true }),
+                  // A span, not an h3: a button may only contain phrasing content.
+                  h('span', { className: 'dqp-card-title' }, t('manager.advanced')),
+                  h('span', { className: 'dqp-card-meta' },
+                    t('manager.advancedCount').replace('{n}', String(advancedOptions.length)) +
+                    (advancedCustomCount > 0
+                      ? ' · ' + t('manager.advancedCustom').replace('{n}', String(advancedCustomCount))
+                      : '')),
+                ),
+                // Kept mounted and hidden with CSS: the collapsed card still
+                // owns its fields, so their DOM ids, state and a11y wiring do
+                // not disappear when the disclosure is closed.
+                h('div', {
+                  id: 'dqp-advanced-body',
+                  className: 'dqp-card-body' + (advancedOpen ? '' : ' dqp-advanced-body-closed'),
+                }, advancedOptions),
+              ),
+            ),
           ),
           h('p', { className: 'dqp-foot' }, t('manager.savedHint') + ' ' + t('manager.tip')),
           h('p', { className: 'dqp-star' }, t('manager.starHint'),

@@ -435,8 +435,47 @@ function byClass(tree, className) {
   )
 }
 
-const selectById = (tree, id) =>
-  walk(tree).filter((n) => n.type === 'select' && n.props.id === id)[0]
+// Settings render as segmented buttons, not native <select> elements. Keep a
+// tiny select-shaped adapter so the existing state assertions can read the
+// pressed value / disabled state and click an option by value; option nodes
+// expose each choice's data-value and label for option-order assertions.
+const selectById = (tree, id) => {
+  const group = walk(tree).find(
+    (n) =>
+      n.props?.id === id &&
+      String(n?.props?.className ?? '').split(/\s+/).includes('dqp-choices'),
+  )
+  if (!group) return undefined
+  const choices = walk(group).filter(
+    (n) =>
+      n.type === 'button' &&
+      String(n?.props?.className ?? '').split(/\s+/).includes('dqp-choice'),
+  )
+  return {
+    type: 'select',
+    props: {
+      id,
+      get value() {
+        const on = choices.find((n) => n.props['aria-pressed'] === true)
+        return on ? on.props['data-value'] : undefined
+      },
+      get disabled() {
+        return choices.length > 0 && choices.every((n) => n.props.disabled === true)
+      },
+      onChange: (event) => {
+        const target = choices.find((n) => n.props['data-value'] === event.target.value)
+        assert.ok(target, `choice ${event.target.value} exists in #${id}`)
+        assert.notEqual(target.props.disabled, true, `choice ${event.target.value} is enabled in #${id}`)
+        if (target.props['aria-pressed'] !== true) target.props.onClick()
+      },
+    },
+    children: choices.map((n) => ({
+      type: 'option',
+      props: { value: n.props['data-value'] },
+      children: [textOf(n)],
+    })),
+  }
+}
 
 const buttonByText = (tree, text) => {
   const hit = walk(tree).find(
@@ -971,7 +1010,7 @@ assert.equal(clickStored(), null, 'no click mode stored before the first switch'
 
 let clickTree = render('manager', sectionReg.component, { t })
 let clickPicker = selectById(clickTree, 'dqp-click')
-assert.ok(clickPicker, 'the click behaviour is a dropdown')
+assert.ok(clickPicker, 'the click behaviour is a segmented control')
 assert.equal(clickPicker.props.value, 'send', 'sending right away is the default')
 assert.deepEqual(
   walk(clickPicker).filter((n) => n.type === 'option').map((n) => textOf(n)),
@@ -1007,8 +1046,8 @@ assert.deepEqual(inserted, ['提交，推送，发布新版本，更新到本地
 assert.deepEqual(written, [], 'the typed draft is not replaced')
 
 // Keeping the row visible is the opt-out for anyone who wants it always there.
-const policyPicker = selectById(render('manager', sectionReg.component, { t }), 'dqp-autohide')
-assert.ok(policyPicker, 'the auto-hide policy is a dropdown')
+let policyPicker = selectById(render('manager', sectionReg.component, { t }), 'dqp-autohide')
+assert.ok(policyPicker, 'the auto-hide policy is a segmented control')
 assert.equal(policyPicker.props.value, 'fold', 'folding is the default policy')
 assert.deepEqual(
   walk(policyPicker).filter((n) => n.type === 'option').map((n) => textOf(n)),
@@ -1022,6 +1061,7 @@ assert.equal(
   4,
   'keeping the row visible leaves it open while a draft exists',
 )
+policyPicker = selectById(render('manager', sectionReg.component, { t }), 'dqp-autohide')
 policyPicker.props.onChange({ target: { value: 'fold' } })
 assert.equal(autoHideStored(), 'fold', 'the policy can be switched back')
 
@@ -1088,7 +1128,7 @@ assert.equal(render('tool', toolReg.component, dockProps), null, 'the tool-row r
 
 let placementTree = render('manager', sectionReg.component, { t })
 let placementPicker = selectById(placementTree, 'dqp-placement')
-assert.ok(placementPicker, 'the position is a dropdown')
+assert.ok(placementPicker, 'the position is a segmented control')
 assert.equal(placementPicker.props.value, 'composer-dock', 'the first position is selected by default')
 assert.deepEqual(
   walk(placementPicker).filter((n) => n.type === 'option').map((n) => textOf(n)),
@@ -1147,7 +1187,7 @@ assert.equal(rowstyleStored(), null, 'rowstyle is not stored before the first mo
 
 const rowModeSelect = () =>
   selectById(render('manager', sectionReg.component, { t }), 'dqp-rowmode')
-assert.ok(rowModeSelect(), 'the manager offers a row-mode dropdown')
+assert.ok(rowModeSelect(), 'the manager offers a row-mode segmented control')
 assert.equal(rowModeSelect().props.value, 'full', 'the row starts as the full row')
 assert.deepEqual(
   walk(rowModeSelect()).filter((n) => n.type === 'option').map((n) => n.props.value),
@@ -1166,9 +1206,9 @@ assert.equal(collapseStored(), '1', 'the 收起 chip still folds the row into a 
 assert.equal(hiddenStored(), null, 'folding does not write the hidden state')
 assert.equal(rowstyleStored(), null, 'folding does not write rowstyle')
 assert.equal(byClass(render('dock-pill-again', dockReg.component, dockProps), 'dqp-chip').length, 1)
-assert.equal(rowModeSelect().props.value, 'pill', 'the dropdown derives pill from the folded state')
+assert.equal(rowModeSelect().props.value, 'pill', 'the control derives pill from the folded state')
 
-// The dropdown writes the underlying keys; full clears any leftover state. The
+// The control writes the underlying keys; full clears any leftover state. The
 // row-style store elides its default, so choosing full from a merely folded row
 // leaves no stored key at all — which still reads as the default row style.
 rowModeSelect().props.onChange({ target: { value: 'full' } })
@@ -1178,7 +1218,7 @@ assert.ok(
   rowstyleStored() === null || rowstyleStored() === 'row',
   'choosing full leaves the row style at its default, row',
 )
-assert.equal(rowModeSelect().props.value, 'full', 'the dropdown reflects the stored state')
+assert.equal(rowModeSelect().props.value, 'full', 'the control reflects the stored state')
 assert.equal(
   byClass(render('dock-full-again', dockReg.component, dockProps), 'dqp-chip').length,
   4,
@@ -1190,7 +1230,7 @@ rowModeSelect().props.onChange({ target: { value: 'group' } })
 assert.equal(rowstyleStored(), 'group', 'choosing group persists rowstyle=group')
 assert.equal(collapseStored(), '0', 'choosing group clears collapsed state')
 assert.equal(hiddenStored(), null, 'choosing group does not write hidden')
-assert.equal(rowModeSelect().props.value, 'group', 'the dropdown reflects group mode')
+assert.equal(rowModeSelect().props.value, 'group', 'the control reflects group mode')
 const groupDock = render('dock-group', dockReg.component, dockProps)
 const groupContainers = walk(groupDock).filter(
   (n) => n.type === 'div' && String(n.props?.className ?? '').split(/\s+/).includes('dqp-group'),
@@ -1277,7 +1317,7 @@ assert.equal(
   null,
   'a hidden row renders absolutely nothing — not even the pill',
 )
-assert.equal(rowModeSelect().props.value, 'hidden', 'the dropdown reflects the hidden row')
+assert.equal(rowModeSelect().props.value, 'hidden', 'the control reflects the hidden row')
 
 const hiddenManager = render('manager', sectionReg.component, { t })
 assert.ok(
@@ -1302,7 +1342,7 @@ assert.equal(
 
 // Settings is the only way back; full also clears the leftover fold.
 rowModeSelect().props.onChange({ target: { value: 'full' } })
-assert.equal(hiddenStored(), '0', 'the dropdown brings the row back')
+assert.equal(hiddenStored(), '0', 'the control brings the row back')
 assert.equal(collapseStored(), '0', 'bringing the row back clears a folded state')
 assert.equal(rowstyleStored(), 'row', 'bringing the row back resets rowstyle=row')
 assert.equal(
@@ -1316,7 +1356,7 @@ assert.equal(
 const borderStored = () => localStorage.getItem('dsh.quick-phrases.border.v1')
 const borderSelect = () =>
   selectById(render('manager', sectionReg.component, { t }), 'dqp-border')
-assert.ok(borderSelect(), 'the manager offers a border dropdown')
+assert.ok(borderSelect(), 'the manager offers a border segmented control')
 assert.equal(borderSelect().props.value, 'line', 'border defaults to line')
 assert.deepEqual(
   walk(borderSelect()).filter((n) => n.type === 'option').map((n) => n.props.value),
@@ -1340,7 +1380,7 @@ assert.ok(borderStored() === null || borderStored() === 'line', 'default border 
 // Switching to no border persists and adds dqp-flat on dock row and settings preview.
 borderSelect().props.onChange({ target: { value: 'none' } })
 assert.equal(borderStored(), 'none', 'choosing no border persists border.v1=none')
-assert.equal(borderSelect().props.value, 'none', 'border dropdown reflects none')
+assert.equal(borderSelect().props.value, 'none', 'border control reflects none')
 const borderRowNone = render('dock-border-none', dockReg.component, dockProps)
 assert.ok(
   walk(borderRowNone).some((n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-dock') && String(n.props?.className ?? '').split(/\s+/).includes('dqp-flat')),
@@ -1356,7 +1396,7 @@ assert.ok(String(borderPreviewNone.props?.className ?? '').split(/\s+/).includes
 // Switching back to line removes dqp-flat.
 borderSelect().props.onChange({ target: { value: 'line' } })
 assert.equal(borderStored(), 'line', 'choosing line persists border.v1=line')
-assert.equal(borderSelect().props.value, 'line', 'border dropdown reflects line')
+assert.equal(borderSelect().props.value, 'line', 'border control reflects line')
 const borderRowLine = render('dock-border-line', dockReg.component, dockProps)
 assert.ok(
   walk(borderRowLine).some((n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-dock') && !String(n.props?.className ?? '').split(/\s+/).includes('dqp-flat')),
@@ -1369,19 +1409,19 @@ const borderPreviewLine = walk(borderManagerLine).find(
 assert.ok(borderPreviewLine, 'settings preview exists with line border')
 assert.ok(!String(borderPreviewLine.props?.className ?? '').split(/\s+/).includes('dqp-flat'), 'line border removes dqp-flat from settings preview')
 
-/* ---------------- manager: the manage entry can be text, icon or hidden ---------------- */
+/* ---------------- manager: the manage entry is a gear or hidden ---------------- */
 
 const manageStored = () => localStorage.getItem('dsh.quick-phrases.manage.v1')
 assert.equal(manageStored(), null, 'the manage entry defaults to text without writing a key')
 
 const manageSelect = () =>
   selectById(render('manager', sectionReg.component, { t }), 'dqp-manage')
-assert.ok(manageSelect(), 'the manager offers a manage-entry dropdown')
-assert.equal(manageSelect().props.value, 'text', 'the text button is the default entry')
+assert.ok(manageSelect(), 'the manager offers a manage-entry control')
+assert.equal(manageSelect().props.value, 'icon', 'the gear is selected by default (legacy text maps to it)')
 assert.deepEqual(
   walk(manageSelect()).filter((n) => n.type === 'option').map((n) => n.props.value),
-  ['text', 'icon', 'hidden'],
-  'three manage entries are offered',
+  ['icon', 'hidden'],
+  'only two meaningful manage entries are offered (legacy text is folded into icon)',
 )
 const textManage = byClass(render('dock-manage-text', dockReg.component, dockProps), 'dqp-chip-manage')
 assert.equal(textManage.length, 1, 'the default (text) mode still renders the manage chip')
@@ -1393,19 +1433,6 @@ assert.ok(walk(textManage[0]).some((n) => n.type === 'svg'), 'the default mode r
 assert.equal(textManage[0].props.title, t('dock.manage'), 'the default mode keeps the localised title')
 assert.equal(textManage[0].props['aria-label'], t('dock.manage'), 'the default mode keeps the manage accessible name')
 
-manageSelect().props.onChange({ target: { value: 'icon' } })
-assert.equal(manageStored(), 'icon', 'the icon mode persists to manage.v1')
-const iconManage = byClass(render('dock-manage-icon', dockReg.component, dockProps), 'dqp-chip-manage')
-assert.equal(iconManage.length, 1, 'icon mode still renders one manage chip')
-assert.ok(walk(iconManage[0]).some((n) => n.type === 'svg'), 'icon mode renders an svg')
-assert.equal(textOf(iconManage[0]).trim(), '', 'icon mode renders no text label')
-assert.equal(iconManage[0].props['aria-label'], t('dock.manage'), 'icon mode keeps the manage accessible name')
-assert.equal(
-  byClass(render('dock-manage-icon-row', dockReg.component, dockProps), 'dqp-chip').length,
-  4,
-  'the phrase chips and the fold chip stay next to the icon',
-)
-
 manageSelect().props.onChange({ target: { value: 'hidden' } })
 assert.equal(manageStored(), 'hidden', 'the hidden entry persists to manage.v1')
 const hiddenManageDock = render('dock-manage-hidden', dockReg.component, dockProps)
@@ -1416,11 +1443,18 @@ assert.equal(
   'the phrase chips and the fold chip still render without the manage chip',
 )
 
-manageSelect().props.onChange({ target: { value: 'text' } })
-assert.equal(manageStored(), 'text', 'the manage entry can be switched back to the default')
-const textManageAgain = byClass(render('dock-manage-text-again', dockReg.component, dockProps), 'dqp-chip-manage')
-assert.equal(textManageAgain.length, 1, 'the manage chip comes back')
-assert.equal(textOf(textManageAgain[0]).trim(), '', 'the restored manage chip is still icon-only')
+manageSelect().props.onChange({ target: { value: 'icon' } })
+assert.equal(manageStored(), 'icon', 'the manage entry can be switched back to the gear')
+const iconManage = byClass(render('dock-manage-icon', dockReg.component, dockProps), 'dqp-chip-manage')
+assert.equal(iconManage.length, 1, 'the manage chip comes back')
+assert.ok(walk(iconManage[0]).some((n) => n.type === 'svg'), 'icon mode renders an svg')
+assert.equal(textOf(iconManage[0]).trim(), '', 'icon mode renders no text label')
+assert.equal(iconManage[0].props['aria-label'], t('dock.manage'), 'icon mode keeps the manage accessible name')
+assert.equal(
+  byClass(render('dock-manage-icon-row', dockReg.component, dockProps), 'dqp-chip').length,
+  4,
+  'the phrase chips and the fold chip stay next to the icon',
+)
 
 // One phrase can be hidden without leaving the list: the row stays, the chip goes.
 managerTree = render('manager', sectionReg.component, { t })
@@ -1648,7 +1682,11 @@ resetFrames()
     String(slots[0].props.className ?? '').includes('dqp-slot-empty'),
     'the slot for a phrase without icon has the empty class',
   )
-  assert.equal(textOf(slots[0]).trim(), '+', 'the empty icon slot shows the + placeholder')
+  assert.equal(
+    textOf(slots[0]).trim(),
+    '+' + t('manager.iconShort'),
+    'the empty icon slot shows the + placeholder with a visible icon label',
+  )
   assert.ok(
     !String(slots[1].props.className ?? '').includes('dqp-slot-empty'),
     'the slot for a phrase with an icon does not have the empty class',
@@ -2054,12 +2092,16 @@ assert.ok(rowsOf(managerWithoutT).length >= 1, 'manager renders without a t prop
     !walk(previewOf(managerTree())).some((n) => has(n, 'dqp-chip-manage')),
     'the hidden manage entry leaves the preview',
   )
-  managerSelect('dqp-manage').props.onChange({ target: { value: 'text' } })
+  managerSelect('dqp-manage').props.onChange({ target: { value: 'icon' } })
 
   managerSelect('dqp-rowmode').props.onChange({ target: { value: 'pill' } })
   const pillTree = managerTree()
   assert.ok(walk(previewOf(pillTree)).some((n) => has(n, 'dqp-pill')), 'the pill mode previews the pill')
   assert.ok(walk(pillTree).some((n) => has(n, 'dqp-notice')), 'the pill mode explains the inactive options')
+  assert.ok(
+    walk(walk(pillTree).find((n) => has(n, 'dqp-settings'))).some((n) => has(n, 'dqp-notice')),
+    'the inactive-options notice sits with the settings it explains',
+  )
   buttonByText(pillTree, t('manager.inactiveAction')).props.onClick()
   assert.equal(managerSelect('dqp-rowmode').props.value, 'full', 'the notice action restores the full row')
   managerSelect('dqp-rowmode').props.onChange({ target: { value: 'hidden' } })
@@ -2073,6 +2115,43 @@ assert.ok(rowsOf(managerWithoutT).length >= 1, 'manager renders without a t prop
   advTree = managerTree()
   assert.equal(advToggle().props['aria-expanded'], true, 'advanced opens on click')
   assert.ok(!walk(advTree).some((n) => has(n, 'dqp-advanced-body-closed')), 'the open disclosure loses its closed class')
+  assert.ok(
+    textOf(walk(managerTree()).find((n) => has(n, 'dqp-card-meta')))
+      .includes(t('manager.advancedCount').replace('{n}', '2')),
+    'the advanced card counts its two capacity options',
+  )
+
+  // Segmented controls expose every option at once and move the pressed state.
+  const choiceGroupOf = (tree, id) => walk(tree).find((n) => has(n, 'dqp-choices') && n.props.id === id)
+  const rowModeGroup = choiceGroupOf(managerTree(), 'dqp-rowmode')
+  assert.ok(rowModeGroup, 'the row-mode setting is rendered as a segmented control')
+  assert.equal(rowModeGroup.props.role, 'group', 'the segmented control exposes a group role')
+  const rowModeButtons = walk(rowModeGroup).filter((n) => n.type === 'button' && has(n, 'dqp-choice'))
+  assert.deepEqual(
+    rowModeButtons.map((n) => n.props['data-value']),
+    ['full', 'group', 'pill', 'hidden'],
+    'the row-mode segmented control shows all four choices',
+  )
+  assert.equal(
+    rowModeButtons.find((n) => n.props['data-value'] === 'full').props['aria-pressed'],
+    true,
+    'the active option is pressed',
+  )
+  rowModeButtons.find((n) => n.props['data-value'] === 'pill').props.onClick()
+  const rowModeAfterPill = walk(choiceGroupOf(managerTree(), 'dqp-rowmode'))
+    .filter((n) => n.type === 'button' && has(n, 'dqp-choice'))
+  assert.equal(
+    rowModeAfterPill.find((n) => n.props['data-value'] === 'pill').props['aria-pressed'],
+    true,
+    'one click on a visible option selects it',
+  )
+  assert.equal(
+    rowModeAfterPill.find((n) => n.props['data-value'] === 'full').props['aria-pressed'],
+    false,
+    'the previous option drops its pressed state',
+  )
+  rowModeAfterPill.find((n) => n.props['data-value'] === 'full').props.onClick()
+  assert.equal(managerSelect('dqp-rowmode').props.value, 'full', 'the row mode returns to the full row')
 
   assert.ok(walk(managerTree()).some((n) => has(n, 'dqp-list-foot')), 'the phrases panel has a maintenance strip')
   walk(managerTree()).find((n) => n.type === 'button' && textOf(n).trim() === t('manager.clear')).props.onClick()
@@ -2128,15 +2207,19 @@ for (const [fragment, why] of [
   ['.dqp-desc{overflow-wrap:anywhere}', 'the wrapping description'],
   ['.dqp-groups{grid-template-columns:minmax(0,1fr)', 'the single-column setting groups'],
   ['.dqp-card{border-radius:8px}', 'the rounded narrow setting cards'],
-  ['.dqp-field-head{gap:8px}', 'the label + dropdown single row'],
+  ['.dqp-field-head{flex-direction:column;align-items:stretch;gap:6px}', 'the stacked label + choices head'],
   ['.dqp-field-hint{line-height:14px}', 'the full explanation on its own line'],
-  ['.dqp-select-wrap{flex:0 0 44%', 'the 44%-wide dropdown'],
-  ['.dqp-select{width:100%;min-width:0;height:36px', 'the 36px dropdown'],
+  ['.dqp-choices{display:flex;flex:1 1 100%;width:100%;min-width:0}', 'the full-width segmented options'],
+  ['.dqp-choice{flex:1 1 auto;height:36px;padding:0 8px;font-size:12px}', 'the 36px choice targets'],
   ['.dqp-btn{height:auto;min-height:36px', 'the 36px section buttons'],
+  ['.dqp-settings .dqp-linkbtn{min-height:36px', 'the 36px reset-settings link'],
   ['.dqp-section-label{flex:1 1 100%', 'the full-width section label'],
   ['.dqp-section-head .dqp-btn{flex:1 1 auto', 'the two buttons sharing a row'],
   ['.dqp-row-head{flex-wrap:wrap', 'the wrapping phrase card head'],
-  ['.dqp-label-input{flex:1 1 100%', 'the full-width name input'],
+  ['.dqp-name-wrap{flex:1 1 200px', 'the icon-anchored name row'],
+  ['.dqp-field-caption{font-size:11px;line-height:16px}', 'the readable field captions'],
+  ['.dqp-label-input{flex:1 1 auto;min-width:0;height:32px;font-size:14px}', 'the name input'],
+  ['.dqp-slot{min-width:64px;height:36px;padding:0 10px}', 'the labeled 36px icon slot'],
   ['.dqp-row-actions{margin-left:auto', 'the action row'],
   ['.dqp-icon{width:36px;height:36px}', 'the 36px touch targets'],
   ['.dqp-icon-confirm{width:auto;min-width:36px', 'the 36px confirm target'],
@@ -2151,7 +2234,7 @@ for (const [fragment, why] of [
 assert.ok(!/\bdisplay\s*:\s*none\b/.test(narrowCss), 'no element is hidden by the narrow CSS')
 assert.ok(!narrowCss.includes('.dqp-group{'), 'narrow CSS no longer targets the dock .dqp-group class')
 
-// Small-screen render tree: every field keeps label + hint + select, every row
+// Render tree: every field keeps label + hint + segmented choices, every row
 // keeps its name input, four controls, textarea, preview and character count.
 // Render through a fresh store so this assertion does not depend on prior state.
 const narrowTree = render('narrow-manager', sectionReg.component, { t })
@@ -2172,28 +2255,54 @@ for (const cls of ['dqp-card', 'dqp-card-head', 'dqp-card-title', 'dqp-card-body
 const optionBlocks = nodes.filter((n) => hasClass(n, 'dqp-field'))
 assert.equal(optionBlocks.length, 11, 'all eleven setting fields render on a narrow screen')
 // Basic display card, basic behaviour card, then the advanced disclosure.
-const optionIds = ['dqp-placement', 'dqp-rowmode', 'dqp-density', 'dqp-content', 'dqp-click',
-  'dqp-autohide', 'dqp-border', 'dqp-maxcount', 'dqp-overflow', 'dqp-collapseentry', 'dqp-manage']
+const optionIds = ['dqp-placement', 'dqp-rowmode', 'dqp-density', 'dqp-content', 'dqp-border',
+  'dqp-click', 'dqp-autohide', 'dqp-manage', 'dqp-collapseentry', 'dqp-maxcount', 'dqp-overflow']
 const optionIdOrder = optionBlocks.map((b) => {
-  const sel = walk(b).find((n) => n.type === 'select' && optionIds.includes(n.props.id))
-  return sel ? sel.props.id : null
+  const group = walk(b).find((n) => hasClass(n, 'dqp-choices') && optionIds.includes(n.props.id))
+  return group ? group.props.id : null
 })
 assert.deepEqual(optionIdOrder, optionIds, 'setting fields render in display, behavior, then advanced order')
 for (const id of optionIds) {
-  const select = nodes.find((n) => n.type === 'select' && n.props.id === id)
-  assert.ok(select, 'dropdown #' + id + ' is present in the narrow render tree')
-  const block = optionBlocks.find((b) => walk(b).includes(select))
-  assert.ok(block, 'dropdown #' + id + ' sits inside a setting field')
+  const group = nodes.find((n) => hasClass(n, 'dqp-choices') && n.props.id === id)
+  assert.ok(group, 'choices #' + id + ' are present in the render tree')
+  assert.equal(group.props.role, 'group', 'choices #' + id + ' expose a group role')
+  assert.equal(group.props['aria-labelledby'], id + '-label', 'choices #' + id + ' point at their label')
+  const block = optionBlocks.find((b) => walk(b).includes(group))
+  assert.ok(block, 'choices #' + id + ' sit inside a setting field')
   assert.ok(
-    walk(block).some((n) => hasClass(n, 'dqp-field-label') && n.props.htmlFor === id),
-    'dropdown #' + id + ' keeps its label',
+    walk(block).some((n) => hasClass(n, 'dqp-field-label') && n.props.id === id + '-label'),
+    'choices #' + id + ' keep their label',
   )
   assert.ok(
     walk(block).some((n) => hasClass(n, 'dqp-field-hint') && textOf(n).length > 0),
-    'dropdown #' + id + ' keeps its full explanation text',
+    'choices #' + id + ' keep their full explanation text',
   )
-  assert.ok(walk(block).some((n) => hasClass(n, 'dqp-select-wrap')), 'dropdown #' + id + ' keeps its control wrapper')
+  const buttons = walk(group).filter((n) => n.type === 'button' && hasClass(n, 'dqp-choice'))
+  assert.ok(buttons.length >= 2, 'choices #' + id + ' offer at least two one-click options')
+  assert.equal(
+    buttons.filter((n) => n.props['aria-pressed'] === true).length,
+    1,
+    'choices #' + id + ' mark exactly one option as pressed',
+  )
 }
+
+// Information architecture: the live preview and phrase list come before the
+// settings, and the advanced disclosure only holds the two capacity fields.
+const previewIndex = nodes.findIndex((n) => hasClass(n, 'dqp-preview-card'))
+const phrasesIndex = nodes.findIndex((n) => n.type === 'h3' && textOf(n) === t('manager.phrases'))
+const addIndex = nodes.findIndex((n) => n.type === 'button' && textOf(n).trim() === '+ ' + t('manager.add'))
+const settingsIndex = nodes.findIndex((n) => n.type === 'h3' && textOf(n) === t('manager.settings'))
+const groupsIndex = nodes.findIndex((n) => hasClass(n, 'dqp-groups'))
+assert.ok(previewIndex >= 0 && previewIndex < phrasesIndex, 'the preview sits above the phrase list')
+assert.ok(phrasesIndex < addIndex && addIndex < settingsIndex, 'adding phrases comes before the settings')
+assert.ok(settingsIndex < groupsIndex, 'the settings heading sits above the setting cards')
+const advancedBody = nodes.find((n) => n.props?.id === 'dqp-advanced-body')
+assert.ok(advancedBody, 'the advanced disclosure body stays mounted')
+assert.deepEqual(
+  walk(advancedBody).filter((n) => hasClass(n, 'dqp-choices')).map((n) => n.props.id),
+  ['dqp-maxcount', 'dqp-overflow'],
+  'the advanced disclosure only holds max count and overflow',
+)
 
 const narrowRows = rowsOf(narrowTree)
 assert.ok(narrowRows.length >= 2, 'phrase cards render on a narrow screen')
@@ -2203,6 +2312,14 @@ for (const [i, row] of narrowRows.entries()) {
     rowNodes.some((n) => n.type === 'input' && hasClass(n, 'dqp-label-input')),
     'narrow phrase card ' + i + ' keeps its name input',
   )
+  assert.deepEqual(
+    rowNodes.filter((n) => hasClass(n, 'dqp-field-caption')).map((n) => textOf(n)),
+    [t('manager.label'), t('manager.text')],
+    'narrow phrase card ' + i + ' labels the name and sent-text fields',
+  )
+  const slotButton = rowNodes.find((n) => n.type === 'button' && hasClass(n, 'dqp-slot'))
+  assert.ok(slotButton, 'narrow phrase card ' + i + ' keeps its icon slot button')
+  assert.ok(textOf(slotButton).includes(t('manager.iconShort')), 'the icon slot names its purpose')
   for (const cls of ['dqp-eye', 'dqp-icon']) {
     assert.ok(
       rowNodes.filter((n) => n.type === 'button' && hasClass(n, cls)).length >= 1,
@@ -3322,5 +3439,5 @@ setPhrases(originalList)
 }
 
 console.log('PASS — click-to-send, dock chips, width-fit shedding, folding, four-state row mode including group, phrase icons, complete hiding, manage entry modes, border option, per-phrase hiding, manager CRUD, reorder, persistence, reset and settings jump behave')
-console.log('PASS — narrow-screen manager keeps every dropdown, label, hint, phrase control, preview, count, footer and star link, with a matching @media (max-width:560px) rule set')
+console.log('PASS — manager keeps every segmented choice, label, hint, phrase control, preview, count, footer and star link, with a matching @media (max-width:560px) rule set')
 console.log('PASS — global/project phrase scopes: project-first chips, isolated CRUD, manager scope tabs, degradation, storage events and seven-dictionary parity behave')

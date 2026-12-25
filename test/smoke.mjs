@@ -372,6 +372,40 @@ for (const lang of LANGUAGES) {
     `${lang} dictionary carries exactly the same keys as zh`,
   )
 }
+// 图标名称是硬性契约：键集合对称还不够，七语都必须真的提供这 36 个 key。
+const ICON_LABEL_KEYS = [
+  'manager.iconGroupFlow', 'manager.iconGroupShip', 'manager.iconGroupVersion',
+  'manager.iconGroupDevelop', 'manager.iconGroupCollaborate', 'manager.iconGroupOperate',
+  'manager.iconPlay', 'manager.iconStop', 'manager.iconCheck', 'manager.iconHandoff', 'manager.iconRollback',
+  'manager.iconTag', 'manager.iconDeploy', 'manager.iconSend', 'manager.iconFlame',
+  'manager.iconBranch', 'manager.iconCommit', 'manager.iconPush', 'manager.iconPull', 'manager.iconMerge',
+  'manager.iconBug', 'manager.iconFlask', 'manager.iconWrench', 'manager.iconPackage', 'manager.iconBook',
+  'manager.iconTerminal', 'manager.iconCode', 'manager.iconConfig', 'manager.iconSearch',
+  'manager.iconTodo', 'manager.iconEye', 'manager.iconDiscuss',
+  'manager.iconServer', 'manager.iconDatabase', 'manager.iconShield', 'manager.iconAlert',
+]
+assert.equal(ICON_LABEL_KEYS.length, 36, 'the icon label contract covers 30 glyphs + 6 groups')
+for (const lang of LANGUAGES) {
+  for (const key of ICON_LABEL_KEYS) {
+    const value = dictsSeen[0][lang][key]
+    assert.equal(typeof value, 'string', `${lang} dictionary defines ${key}`)
+    assert.ok(value.trim().length > 0, `${lang} ${key} is non-empty`)
+  }
+}
+for (const [key, expected] of Object.entries({
+  'manager.iconGroupFlow': '流程',
+  'manager.iconGroupShip': '交付',
+  'manager.iconPlay': '继续',
+  'manager.iconStop': '结束',
+  'manager.iconHandoff': '交接',
+  'manager.iconTag': '发版',
+  'manager.iconDeploy': '部署',
+  'manager.iconSend': '发布',
+  'manager.iconBranch': '分支',
+  'manager.iconMerge': '合并',
+})) {
+  assert.equal(dictsSeen[0].zh[key], expected, `zh ${key} keeps its concrete label`)
+}
 assert.equal(dictsSeen[0].zh['default.release.label'], '发版', 'release label stays localized')
 assert.equal(
   dictsSeen[0].zh['default.release.text'],
@@ -1498,8 +1532,7 @@ const textarea = walk(rows[0]).filter((n) => n.type === 'textarea')[0]
 textarea.props.onChange({ target: { value: '继续，按原计划推进' } })
 assert.equal(stored()[0].text, '继续，按原计划推进', 'text edits persist separately from the label')
 
-// The eye toggle shares .dqp-icon, so the move arrows start at index 1.
-click(rows[1], 'dqp-icon', 1) // ↑ on the second row
+click(rows[1], 'dqp-move-up') // ↑ on the second row
 assert.deepEqual(
   stored().slice(0, 2).map((p) => p.label),
   ['发版', '继续吧'],
@@ -1657,6 +1690,19 @@ resetFrames()
 
 /* ---------------- manager icon picker: slot, popover, choices, emoji, clear, preview ---------------- */
 
+const CURATED_ICON_IDS = [
+  'play', 'stop', 'check', 'handoff', 'rollback',
+  'tag', 'deploy', 'send', 'flame',
+  'branch', 'commit', 'push', 'pull', 'merge',
+  'bug', 'flask', 'wrench', 'package', 'book', 'terminal', 'code', 'config', 'search',
+  'todo', 'eye', 'discuss',
+  'server', 'database', 'shield', 'alert',
+]
+const LEGACY_ICON_IDS = [
+  'bolt', 'rocket', 'git', 'sparkle', 'flag', 'braces', 'brackets',
+  'cloud', 'chip', 'file-code', 'folder', 'key', 'lock', 'link',
+]
+
 {
   const iconPanelOriginal = stored().map((p) => ({ ...p }))
   setPhrases([
@@ -1692,7 +1738,7 @@ resetFrames()
     'the slot for a phrase with an icon does not have the empty class',
   )
 
-  // 2) 点该按钮后展开面板（dqp-icon-pop），面板里恰好有 28 个 dqp-icon-choice
+  // 2) 点该按钮后展开面板（dqp-icon-pop），面板里恰好有 30 个 dqp-icon-choice，分 6 个流程分组
   slots[0].props.onClick()
   ipTree = renderIconManager()
   const pops = walk(ipTree).filter(
@@ -1702,26 +1748,51 @@ resetFrames()
   const choices = walk(pops[0]).filter(
     (n) => n.type === 'button' && String(n?.props?.className ?? '').includes('dqp-icon-choice'),
   )
-  assert.equal(choices.length, 28, 'the icon popover contains exactly 28 built-in icon choices')
-  // 代码相关图标是新扩的一批：抽查几个 id 确实在面板里。
-  for (const id of ['branch', 'commit', 'database', 'server', 'chip', 'file-code', 'braces', 'flask']) {
+  assert.equal(choices.length, 30, 'the icon popover contains exactly 30 built-in icon choices')
+  const offeredIds = choices.map((n) => n.props['data-icon'])
+  assert.deepEqual(
+    [...offeredIds].sort(),
+    [...CURATED_ICON_IDS].sort(),
+    'the icon picker offers exactly the curated portfolio',
+  )
+  assert.equal(new Set(offeredIds).size, CURATED_ICON_IDS.length, 'the icon picker has no duplicate ids')
+  // 选择器显示本地化名称，而不是英文 id；旧版已下架的图标不再出现在面板里。
+  const playChoice = choices.find((n) => n.props['data-icon'] === 'play')
+  assert.ok(playChoice, 'the icon popover includes the play choice')
+  assert.equal(playChoice.props['aria-label'], '继续', 'the icon choice uses its localized name')
+  assert.equal(playChoice.props.title, '继续', 'the icon tooltip uses its localized name')
+  assert.equal(textOf(playChoice).trim(), '继续', 'the icon choice shows its localized name')
+  assert.equal(playChoice.props['aria-label'], t('manager.iconPlay'), 'the icon choice uses its localized name')
+  assert.equal(playChoice.props.title, t('manager.iconPlay'), 'the icon tooltip uses its localized name')
+  assert.equal(textOf(playChoice).trim(), t('manager.iconPlay'), 'the icon choice shows its localized name')
+  for (const id of LEGACY_ICON_IDS) {
     assert.ok(
-      choices.some((n) => n.props['aria-label'] === id),
-      `the icon popover includes the code icon "${id}"`,
+      !offeredIds.includes(id),
+      `the legacy icon "${id}" stays out of the curated picker`,
     )
   }
+  const groupNodes = walk(pops[0]).filter(
+    (n) => n.type === 'div' && String(n?.props?.className ?? '').split(/\s+/).includes('dqp-icon-group'),
+  )
+  assert.equal(groupNodes.length, 6, 'the icon popover groups choices into six workflow stages')
+  const groupLabels = walk(pops[0])
+    .filter((n) => String(n?.props?.className ?? '').split(/\s+/).includes('dqp-icon-group-label'))
+    .map((n) => textOf(n))
+  assert.deepEqual(
+    groupLabels,
+    ['流程', '交付', '版本', '开发', '协作', '运行'],
+    'the icon popover shows localized group captions in order',
+  )
 
   // 3) 点其中一个 dqp-icon-choice 后：持久化的该条 icon 变成对应的内置 id，且不抛错 / activeElement 不炸
-  const boltChoice = choices.find((n) => n.props['aria-label'] === 'bolt')
-  assert.ok(boltChoice, 'the icon popover includes the bolt choice')
   assert.doesNotThrow(() => {
-    boltChoice.props.onClick()
+    playChoice.props.onClick()
   }, 'clicking an icon choice does not throw')
   assert.doesNotThrow(() => {
     void globalThis.document?.activeElement
   }, 'reading document.activeElement after icon choice click does not throw')
   ipTree = renderIconManager()
-  assert.equal(stored()[0].icon, 'bolt', 'clicking the bolt icon choice persists icon "bolt"')
+  assert.equal(stored()[0].icon, 'play', 'clicking the play icon choice persists icon "play"')
 
   // Re-open the popover for the first phrase (it may close on re-render depending on state; ensure open).
   let ipSlotsAfterBolt = slotButtons(ipTree)
@@ -1796,9 +1867,9 @@ resetFrames()
   )
   assert.ok(previewPop, 'icon popover is open before preview-mark assertion')
   const previewChoice = walk(previewPop).find(
-    (n) => n.type === 'button' && n.props['aria-label'] === 'rocket',
+    (n) => n.type === 'button' && n.props['data-icon'] === 'deploy',
   )
-  assert.ok(previewChoice, 'the icon popover includes the rocket choice for preview assertion')
+  assert.ok(previewChoice, 'the icon popover includes the deploy choice for preview assertion')
   previewChoice.props.onClick()
   ipTree = renderIconManager()
   const row0AfterPick = rowsOf(ipTree)[0]
@@ -1849,6 +1920,21 @@ resetFrames()
   )
   setPhrases(originalList.length ? originalList : iconPanelOriginal)
   rowModeSelect().props.onChange({ target: { value: 'full' } })
+  resetFrames()
+
+  // 14 个下架的旧 id 不在选择器里，但已保存的短语仍须渲染成内置 svg。
+  for (const id of LEGACY_ICON_IDS) {
+    setPhrases([{ id: 'legacy-' + id, label: '旧图标', text: 'legacy ' + id, icon: id, hidden: false }])
+    resetFrames()
+    const legacyTree = render('manager-legacy-' + id, sectionReg.component, { t })
+    const legacySlot = slotButtons(legacyTree)[0]
+    assert.ok(legacySlot, `the legacy icon "${id}" keeps its manager slot`)
+    assert.ok(
+      walk(legacySlot).some((n) => n.type === 'svg'),
+      `the legacy icon "${id}" still renders an svg glyph`,
+    )
+  }
+  setPhrases(originalList.length ? originalList : iconPanelOriginal)
   resetFrames()
 }
 
@@ -2326,11 +2412,12 @@ for (const [i, row] of narrowRows.entries()) {
       'narrow phrase card ' + i + ' keeps its visibility toggle / move / delete buttons (' + cls + ')',
     )
   }
-  // Four actions: eye, up, down, delete (the danger class marks delete).
+  // Seven actions: eye, pin, up, down, copy, transfer, delete (the danger
+  // class marks delete).
   assert.equal(
     rowNodes.filter((n) => n.type === 'button' && hasClass(n, 'dqp-icon')).length,
-    4,
-    'narrow phrase card ' + i + ' keeps all four action buttons',
+    7,
+    'narrow phrase card ' + i + ' keeps all seven action buttons',
   )
   assert.equal(
     rowNodes.filter((n) => n.type === 'button' && hasClass(n, 'dqp-icon-danger')).length,
@@ -2433,25 +2520,25 @@ setPhrases(originalList)
   const setProjects = (value) => setProjectsRaw(JSON.stringify(value))
 
   const globalRows = [
-    { id: 'sg1', label: '全局一', text: 'global-one', icon: '', hidden: false },
-    { id: 'sg2', label: '全局二', text: 'global-two', icon: '', hidden: false },
+    { id: 'sg1', label: '全局一', text: 'global-one', icon: '', hidden: false, pinned: false },
+    { id: 'sg2', label: '全局二', text: 'global-two', icon: '', hidden: false, pinned: false },
   ]
   const projectFixtures = {
     '/repo/alpha': [
-      { id: 'sa1', label: 'Alpha 一', text: 'alpha-one', icon: '', hidden: false },
-      { id: 'sa2', label: 'Alpha 二', text: 'alpha-two', icon: '', hidden: false },
+      { id: 'sa1', label: 'Alpha 一', text: 'alpha-one', icon: '', hidden: false, pinned: false },
+      { id: 'sa2', label: 'Alpha 二', text: 'alpha-two', icon: '', hidden: false, pinned: false },
     ],
     '/repo/beta': [
-      { id: 'sb1', label: 'Beta 一', text: 'beta-one', icon: '', hidden: false },
+      { id: 'sb1', label: 'Beta 一', text: 'beta-one', icon: '', hidden: false, pinned: false },
     ],
     '/repo/from-workspace': [
-      { id: 'sw1', label: 'Workspace 一', text: 'workspace-one', icon: '', hidden: false },
+      { id: 'sw1', label: 'Workspace 一', text: 'workspace-one', icon: '', hidden: false, pinned: false },
     ],
     '/': [
-      { id: 'sr1', label: 'Root 一', text: 'root-one', icon: '', hidden: false },
+      { id: 'sr1', label: 'Root 一', text: 'root-one', icon: '', hidden: false, pinned: false },
     ],
     'C:\\': [
-      { id: 'sd1', label: 'Drive 一', text: 'drive-one', icon: '', hidden: false },
+      { id: 'sd1', label: 'Drive 一', text: 'drive-one', icon: '', hidden: false, pinned: false },
     ],
   }
   const sessionsFixture = {
@@ -2675,8 +2762,8 @@ setPhrases(originalList)
   am = render('scope-manager-alpha', sectionReg.component, { t })
   const iconPop = walk(am).find((node) => String(node.props?.className ?? '').split(/\s+/).includes('dqp-icon-pop'))
   assert.ok(iconPop, 'the icon picker opens on the project card')
-  walk(iconPop).find((node) => node.type === 'button' && node.props?.['aria-label'] === 'rocket').props.onClick()
-  assert.equal(projectsStored()['/repo/alpha'][2].icon, 'rocket', 'project icon edit persists to that project')
+  walk(iconPop).find((node) => node.type === 'button' && node.props?.['data-icon'] === 'deploy').props.onClick()
+  assert.equal(projectsStored()['/repo/alpha'][2].icon, 'deploy', 'project icon edit persists to that project')
   assert.equal(JSON.stringify(stored()), globalBefore, 'project icon edit leaves global v1 untouched')
 
   am = render('scope-manager-alpha', sectionReg.component, { t })
@@ -2693,7 +2780,7 @@ setPhrases(originalList)
   assert.equal(JSON.stringify(stored()), globalBefore)
 
   am = render('scope-manager-alpha', sectionReg.component, { t })
-  const moveUp = walk(rowsOf(am)[2]).filter((node) => node.type === 'button' && String(node.props?.className ?? '').split(/\s+/).includes('dqp-icon'))[1]
+  const moveUp = walk(rowsOf(am)[2]).find((node) => node.type === 'button' && String(node.props?.className ?? '').split(/\s+/).includes('dqp-move-up'))
   moveUp.props.onClick()
   assert.deepEqual(projectsStored()['/repo/alpha'].map((p) => p.label), ['Alpha 一', '项目新短语', 'Alpha 二'], 'move up reorders only the project list')
   assert.equal(JSON.stringify(stored()), globalBefore)
@@ -3436,6 +3523,315 @@ setPhrases(originalList)
   assert.equal(localStorage.getItem('dsh.quick-phrases.density.v1'), null, 'reset settings drops the density key')
   assert.equal(localStorage.getItem('dsh.quick-phrases.overflow.v1'), null, 'reset settings drops the overflow key')
   assert.equal(JSON.stringify(projectsStored()), projectsBeforeReset, 'reset settings leaves project storage untouched')
+
+  /* ---------------- project effective mode ---------------- */
+  const PROJECT_MODES_KEY = 'dsh.quick-phrases.project-modes.v1'
+  widthFit.reset()
+  dom.rowRectWidth = null
+  dom.rowPaddingLeft = '0px'
+  dom.rowPaddingRight = '0px'
+  dom.rowWidth = 1000
+  dom.childWidths = {}
+  resetFrames()
+  const projectModesStored = () => {
+    const raw = localStorage.getItem(PROJECT_MODES_KEY)
+    return raw === null ? null : JSON.parse(raw)
+  }
+  const previewChipLabels = (tree) => {
+    const row = walk(tree).find((node) => String(node.props?.className ?? '').split(/\s+/).includes('dqp-preview-row'))
+    if (!row) return []
+    return walk(row)
+      .filter((node) => {
+        const cls = String(node.props?.className ?? '').split(/\s+/)
+        return node.type === 'span' && cls.includes('dqp-chip') &&
+          !cls.includes('dqp-chip-collapse') && !cls.includes('dqp-chip-manage') && !cls.includes('dqp-pill')
+      })
+      .map((node) => textOf(node))
+  }
+  const previewModeText = (tree) => {
+    const node = walk(tree).find((n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-preview-mode'))
+    return node ? textOf(node) : ''
+  }
+
+  resetScopedStores()
+  assert.equal(localStorage.getItem(PROJECT_MODES_KEY), null, 'project mode key is absent by default')
+  render('mode-alpha-default', dockReg.component, chipsPropsFor('s-alpha').props)
+  assert.deepEqual(
+    phraseIds(render('mode-alpha-default-dock', dockReg.component, chipsPropsFor('s-alpha').props)),
+    ['sa1', 'sa2', 'sg1', 'sg2'],
+    'default project mode merges project phrases first and global phrases after',
+  )
+  let modeManager = render('mode-manager', sectionReg.component, { t })
+  assert.ok(selectById(modeManager, 'dqp-project-mode'), 'the manager exposes the per-project effective mode')
+  assert.equal(selectById(modeManager, 'dqp-project-mode').props.value, 'merge', 'the effective mode defaults to merge')
+  assert.ok(previewModeText(modeManager).includes(t('manager.projectModeMerge')), 'the preview labels the effective merge mode')
+  selectById(modeManager, 'dqp-project-mode').props.onChange({ target: { value: 'project' } })
+  assert.deepEqual(projectModesStored(), { '/repo/alpha': 'project' }, 'project-first mode is stored per project')
+  assert.deepEqual(
+    phraseIds(render('mode-alpha-project-dock', dockReg.component, chipsPropsFor('s-alpha').props)),
+    ['sa1', 'sa2'],
+    'project-first mode shows only the project phrases when the project list is non-empty',
+  )
+  assert.deepEqual(
+    phraseIds(render('mode-beta-merge-dock', dockReg.component, chipsPropsFor('s-beta').props)),
+    ['sb1', 'sg1', 'sg2'],
+    'another project keeps the default merge mode',
+  )
+  unmount('mode-beta-merge-dock')
+  modeManager = render('mode-manager', sectionReg.component, { t })
+  assert.equal(selectById(modeManager, 'dqp-project-mode').props.value, 'project', 'the manager reflects the stored project-first mode')
+  assert.ok(previewModeText(modeManager).includes(t('manager.projectModeProject')), 'the preview labels the project-first mode')
+  assert.deepEqual(
+    previewChipLabels(modeManager),
+    ['Alpha 一', 'Alpha 二'],
+    'the preview follows the project-first mode',
+  )
+  setProjects({ ...projectFixtures, '/repo/alpha': [] })
+  assert.deepEqual(
+    phraseIds(render('mode-alpha-fallback-dock', dockReg.component, chipsPropsFor('s-alpha').props)),
+    ['sg1', 'sg2'],
+    'project-first mode falls back to global phrases when the project list is empty',
+  )
+  modeManager = render('mode-manager', sectionReg.component, { t })
+  assert.ok(
+    textOf(modeManager).includes(t('manager.projectModeFallback')),
+    'the manager explains the global fallback when the project list is empty',
+  )
+  assert.deepEqual(
+    previewChipLabels(modeManager),
+    ['全局一', '全局二'],
+    'the preview shows the global fallback',
+  )
+  selectById(modeManager, 'dqp-project-mode').props.onChange({ target: { value: 'merge' } })
+  assert.equal(localStorage.getItem(PROJECT_MODES_KEY), null, 'choosing merge removes the per-project override')
+  assert.deepEqual(
+    phraseIds(render('mode-alpha-merge-again', dockReg.component, chipsPropsFor('s-alpha').props)),
+    ['sg1', 'sg2'],
+    'merge mode with an empty project list still shows global phrases',
+  )
+  setProjects(projectFixtures)
+  render('mode-event-dock', dockReg.component, chipsPropsFor('s-alpha').props)
+  localStorage.setItem(PROJECT_MODES_KEY, JSON.stringify({ '/repo/alpha': 'project' }))
+  for (const fn of storageListeners) fn({ key: PROJECT_MODES_KEY })
+  assert.deepEqual(
+    phraseIds(render('mode-event-dock', dockReg.component, chipsPropsFor('s-alpha').props)),
+    ['sa1', 'sa2'],
+    'a project-mode storage event refreshes the mounted row',
+  )
+  localStorage.setItem(PROJECT_MODES_KEY, JSON.stringify({ '/repo/alpha': 'bogus' }))
+  for (const fn of storageListeners) fn({ key: PROJECT_MODES_KEY })
+  assert.deepEqual(
+    phraseIds(render('mode-invalid-dock', dockReg.component, chipsPropsFor('s-alpha').props)),
+    ['sa1', 'sa2', 'sg1', 'sg2'],
+    'an unknown stored mode falls back to merge',
+  )
+  localStorage.removeItem(PROJECT_MODES_KEY)
+  for (const fn of storageListeners) fn({ key: PROJECT_MODES_KEY })
+  render('mode-no-project-dock', dockReg.component, dockProps)
+  const noProjectManager = render('mode-no-project-manager', sectionReg.component, { t })
+  assert.equal(selectById(noProjectManager, 'dqp-project-mode'), undefined, 'the per-project mode field is hidden without a project')
+  const modeKeys = ['manager.projectMode', 'manager.projectModeHint', 'manager.projectModeMerge', 'manager.projectModeProject', 'manager.projectModeFallback']
+  for (const lang of LANGUAGES) {
+    const dict = dictsSeen[0][lang]
+    for (const key of modeKeys) {
+      assert.equal(typeof dict[key], 'string', `${lang} dictionary has ${key}`)
+      assert.ok(dict[key].trim().length > 0, `${lang} ${key} is non-empty`)
+    }
+  }
+
+  /* ---------------- per-phrase copy / transfer ---------------- */
+  const copyKeys = [
+    'manager.copyToGlobal', 'manager.copyToProject',
+    'manager.moveToGlobal', 'manager.moveToProject',
+    'manager.copiedToGlobal', 'manager.copiedToProject',
+    'manager.movedToGlobal', 'manager.movedToProject',
+  ]
+  const pinKeys = ['manager.pin', 'manager.unpin', 'manager.pinnedBadge', 'manager.pinHint']
+  const rowButton = (tree, rowIndex, className) => {
+    const row = rowsOf(tree)[rowIndex]
+    assert.ok(row, 'row ' + rowIndex + ' exists')
+    const button = walk(row).find((node) => node.type === 'button' && String(node.props?.className ?? '').split(/\s+/).includes(className))
+    assert.ok(button, 'row ' + rowIndex + ' has .' + className)
+    return button
+  }
+  const statusText = (tree) => {
+    const node = walk(tree).find((n) => String(n.props?.className ?? '').split(/\s+/).includes('dqp-status'))
+    return node ? textOf(node) : ''
+  }
+  const resetWidth = () => {
+    widthFit.reset()
+    dom.rowRectWidth = null
+    dom.rowPaddingLeft = '0px'
+    dom.rowPaddingRight = '0px'
+    dom.rowWidth = 1000
+    dom.childWidths = {}
+    resetFrames()
+  }
+
+  resetScopedStores()
+  resetWidth()
+  render('copy-alpha-dock', dockReg.component, chipsPropsFor('s-alpha').props)
+  let copyManager = render('copy-manager', sectionReg.component, { t })
+  scopeButton(copyManager, 'dqp-scope-project').props.onClick()
+  copyManager = render('copy-manager', sectionReg.component, { t })
+  assert.deepEqual(rowLabels(copyManager), ['Alpha 一', 'Alpha 二'])
+  rowButton(copyManager, 0, 'dqp-copy').props.onClick()
+  copyManager = render('copy-manager', sectionReg.component, { t })
+  const copiedGlobal = stored()
+  assert.equal(copiedGlobal.length, globalRows.length + 1, 'copying a project phrase appends it to the global list')
+  assert.equal(copiedGlobal[copiedGlobal.length - 1].label, 'Alpha 一', 'the copied phrase keeps its label')
+  assert.equal(copiedGlobal[copiedGlobal.length - 1].text, 'alpha-one', 'the copied phrase keeps its text')
+  assert.notEqual(copiedGlobal[copiedGlobal.length - 1].id, 'sa1', 'the copy gets a fresh id')
+  assert.equal(JSON.stringify(projectsStored()['/repo/alpha']), JSON.stringify(projectFixtures['/repo/alpha']), 'copying leaves the source project list unchanged')
+  assert.equal(statusText(copyManager), t('manager.copiedToGlobal'), 'copying to global reports success')
+  scopeButton(copyManager, 'dqp-scope-global').props.onClick()
+  copyManager = render('copy-manager', sectionReg.component, { t })
+  rowButton(copyManager, 0, 'dqp-copy').props.onClick()
+  copyManager = render('copy-manager', sectionReg.component, { t })
+  const copiedProject = projectsStored()['/repo/alpha']
+  assert.equal(copiedProject.length, 3, 'copying a global phrase appends it to the current project')
+  assert.equal(copiedProject[2].label, '全局一', 'the project copy keeps the global label')
+  assert.notEqual(copiedProject[2].id, 'sg1', 'the project copy gets a fresh id')
+  assert.equal(JSON.stringify(stored()), JSON.stringify(copiedGlobal), 'copying to project leaves the global list unchanged')
+  assert.equal(statusText(copyManager), t('manager.copiedToProject'), 'copying to project reports success')
+  rowButton(copyManager, 1, 'dqp-transfer').props.onClick()
+  copyManager = render('copy-manager', sectionReg.component, { t })
+  const transferredProject = projectsStored()['/repo/alpha']
+  assert.equal(transferredProject.length, 4, 'transferring a global phrase appends it to the current project')
+  assert.equal(transferredProject[3].label, '全局二', 'the transferred phrase keeps its label')
+  assert.equal(stored().length, copiedGlobal.length - 1, 'transferring removes the phrase from global')
+  assert.ok(!stored().some((p) => p.label === '全局二'), 'the transferred global phrase is gone from global')
+  assert.equal(statusText(copyManager), t('manager.movedToProject'), 'transferring to project reports success')
+  scopeButton(copyManager, 'dqp-scope-project').props.onClick()
+  copyManager = render('copy-manager', sectionReg.component, { t })
+  rowButton(copyManager, 0, 'dqp-transfer').props.onClick()
+  copyManager = render('copy-manager', sectionReg.component, { t })
+  assert.equal(projectsStored()['/repo/alpha'].length, 3, 'transferring a project phrase removes it from the project')
+  assert.equal(stored().length, copiedGlobal.length, 'transferring a project phrase appends it to global')
+  assert.equal(stored()[stored().length - 1].label, 'Alpha 一', 'the transferred project phrase keeps its label')
+  assert.equal(statusText(copyManager), t('manager.movedToGlobal'), 'transferring to global reports success')
+  // Copying a pinned phrase preserves the pinned flag.
+  const pinnedGlobal = stored().map((p, i) => (i === 0 ? { ...p, pinned: true } : p))
+  setPhrases(pinnedGlobal)
+  scopeButton(copyManager, 'dqp-scope-global').props.onClick()
+  copyManager = render('copy-manager', sectionReg.component, { t })
+  rowButton(copyManager, 0, 'dqp-copy').props.onClick()
+  assert.equal(projectsStored()['/repo/alpha'].slice(-1)[0].pinned, true, 'copying a pinned phrase preserves the pinned flag')
+  // No project: copy/transfer to project is disabled.
+  render('copy-no-project-dock', dockReg.component, dockProps)
+  render('copy-no-project-manager', sectionReg.component, { t })
+  const noProjectCopyManager = render('copy-no-project-manager', sectionReg.component, { t })
+  assert.equal(rowButton(noProjectCopyManager, 0, 'dqp-copy').props.disabled, true, 'copy to project is disabled without a project')
+  assert.equal(rowButton(noProjectCopyManager, 0, 'dqp-transfer').props.disabled, true, 'transfer to project is disabled without a project')
+  // Storage failure: a failed copy leaves both scopes unchanged.
+  resetScopedStores()
+  render('copy-fail-dock', dockReg.component, chipsPropsFor('s-alpha').props)
+  let failManager = render('copy-fail-manager', sectionReg.component, { t })
+  scopeButton(failManager, 'dqp-scope-project').props.onClick()
+  failManager = render('copy-fail-manager', sectionReg.component, { t })
+  const failGlobalBefore = JSON.stringify(stored())
+  const failProjectBefore = JSON.stringify(projectsStored())
+  setStorageFailure('dsh.quick-phrases.v1', true)
+  rowButton(failManager, 0, 'dqp-copy').props.onClick()
+  failManager = render('copy-fail-manager', sectionReg.component, { t })
+  assert.equal(JSON.stringify(stored()), failGlobalBefore, 'a failed copy leaves global storage unchanged')
+  assert.equal(JSON.stringify(projectsStored()), failProjectBefore, 'a failed copy leaves project storage unchanged')
+  assert.ok(textOf(failManager).includes(t('manager.saveFailed')), 'a failed copy shows the save error')
+  setStorageFailure('dsh.quick-phrases.v1', false)
+  // A failed source write rolls the target back.
+  const rollbackGlobalBefore = JSON.stringify(stored())
+  const rollbackProjectBefore = JSON.stringify(projectsStored())
+  setStorageFailure('dsh.quick-phrases.projects.v1', true)
+  rowButton(failManager, 0, 'dqp-transfer').props.onClick()
+  failManager = render('copy-fail-manager', sectionReg.component, { t })
+  assert.equal(JSON.stringify(stored()), rollbackGlobalBefore, 'a failed transfer rolls the target global list back')
+  assert.equal(JSON.stringify(projectsStored()), rollbackProjectBefore, 'a failed transfer leaves the source project list unchanged')
+  setStorageFailure('dsh.quick-phrases.projects.v1', false)
+  for (const lang of LANGUAGES) {
+    const dict = dictsSeen[0][lang]
+    for (const key of copyKeys.concat(pinKeys)) {
+      assert.equal(typeof dict[key], 'string', `${lang} dictionary has ${key}`)
+      assert.ok(dict[key].trim().length > 0, `${lang} ${key} is non-empty`)
+    }
+  }
+
+  /* ---------------- per-phrase always-show (pinned) ---------------- */
+  resetScopedStores()
+  resetWidth()
+  render('pin-alpha-dock', dockReg.component, chipsPropsFor('s-alpha').props)
+  let pinManager = render('pin-manager', sectionReg.component, { t })
+  scopeButton(pinManager, 'dqp-scope-project').props.onClick()
+  pinManager = render('pin-manager', sectionReg.component, { t })
+  rowButton(pinManager, 0, 'dqp-pin').props.onClick()
+  assert.equal(projectsStored()['/repo/alpha'][0].pinned, true, 'the pin button persists pinned=true')
+  assert.equal(projectsStored()['/repo/alpha'][0].hidden, false, 'pinning a phrase keeps it visible')
+  pinManager = render('pin-manager', sectionReg.component, { t })
+  assert.ok(textOf(pinManager).includes(t('manager.pinnedBadge')), 'a pinned phrase shows the always-shown badge')
+  rowButton(pinManager, 0, 'dqp-eye').props.onClick()
+  assert.equal(projectsStored()['/repo/alpha'][0].hidden, true, 'hiding a pinned phrase sets hidden=true')
+  assert.equal(projectsStored()['/repo/alpha'][0].pinned, false, 'hiding a pinned phrase clears pinned')
+  pinManager = render('pin-manager', sectionReg.component, { t })
+  rowButton(pinManager, 0, 'dqp-pin').props.onClick()
+  assert.equal(projectsStored()['/repo/alpha'][0].pinned, true, 'pinning a hidden phrase sets pinned=true')
+  assert.equal(projectsStored()['/repo/alpha'][0].hidden, false, 'pinning a hidden phrase clears hidden')
+  pinManager = render('pin-manager', sectionReg.component, { t })
+  rowButton(pinManager, 0, 'dqp-pin').props.onClick()
+  assert.equal(projectsStored()['/repo/alpha'][0].pinned, false, 'clicking the pin again clears pinned')
+  const pinGlobals = [
+    { id: 'pg1', label: '普通一', text: 'plain-one', icon: '', hidden: false, pinned: false },
+    { id: 'pg2', label: '普通二', text: 'plain-two', icon: '', hidden: false, pinned: false },
+    { id: 'pg3', label: '常显三', text: 'pinned-three', icon: '', hidden: false, pinned: true },
+    { id: 'pg4', label: '常显四', text: 'pinned-four', icon: '', hidden: false, pinned: true },
+  ]
+  resetScopedStores({}, pinGlobals)
+  resetWidth()
+  configureManager('pin-max-manager', { placement: 'composer-dock', rowmode: 'full', content: 'text', density: 'standard', maxcount: '3', overflow: 'shed' })
+  assert.deepEqual(
+    phraseIds(render('pin-max-dock', dockReg.component, dockProps)),
+    ['pg1', 'pg3', 'pg4'],
+    'the visible cap keeps pinned phrases and fills the remaining slot from the start',
+  )
+  const pinMaxManager = render('pin-max-manager', sectionReg.component, { t })
+  assert.deepEqual(
+    previewChipLabels(pinMaxManager),
+    ['普通一', '常显三', '常显四'],
+    'the preview applies the same pinned-aware visible cap',
+  )
+  selectById(pinMaxManager, 'dqp-maxcount').props.onChange({ target: { value: 'all' } })
+  resetWidth()
+  dom.rowWidth = 200
+  dom.childWidths = { pg1: 60, pg2: 60, pg3: 60, pg4: 60, collapse: 20, manage: 20 }
+  resetFrames()
+  render('pin-width-dock', dockReg.component, dockProps)
+  assert.deepEqual(
+    phraseIds(render('pin-width-dock', dockReg.component, dockProps)),
+    ['pg1', 'pg3', 'pg4'],
+    'width shedding drops unpinned phrases before a pinned one',
+  )
+  const pinnedFit = widthFit.fit(200, {
+    phraseWidths: [60, 60, 60, 60],
+    collapseWidth: 20,
+    manageWidth: 20,
+    collapse: true,
+    manage: true,
+    gap: 6,
+    pinned: [false, false, false, true],
+  })
+  assert.deepEqual(Array.from(pinnedFit.keep), [true, true, false, true], 'the fitter keeps the pinned phrase and sheds the unpinned one')
+  const overflowFit = widthFit.fit(50, {
+    phraseWidths: [60, 60],
+    collapseWidth: 20,
+    manageWidth: 20,
+    collapse: true,
+    manage: true,
+    gap: 6,
+    pinned: [true, true],
+  })
+  assert.deepEqual(Array.from(overflowFit.keep), [true, true], 'the fitter never drops pinned phrases, even when they overflow')
+  widthFit.reset()
+  dom.rowWidth = 1000
+  dom.childWidths = {}
+  resetFrames()
 }
 
 console.log('PASS — click-to-send, dock chips, width-fit shedding, folding, four-state row mode including group, phrase icons, complete hiding, manage entry modes, border option, per-phrase hiding, manager CRUD, reorder, persistence, reset and settings jump behave')

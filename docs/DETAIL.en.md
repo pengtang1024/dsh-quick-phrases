@@ -50,18 +50,18 @@ The row should never get in the way of typing, so it can fold on demand and its 
 
 Clicking a phrase after expanding the pill behaves exactly as before: when the composer already has content the text is inserted at the caret instead of replacing it.
 
-The **Phrase row** dropdown in Settings turns the resting shape into a four-way choice:
+The **Phrase row** setting in Settings is an always-visible set of segmented options covering four resting shapes:
 
 - **Show the full row**: the whole row stays, and the fold chip still folds it temporarily;
-- **Button group**: the phrases become one tight segmented control with no gaps between them, each still individually clickable; it saves space yet shows more than the pill. The fold chip and the gear-shaped manage entry sit in that same segment row, with width fitting deciding whether each appears (the fold chip is dropped first, then the manage entry), and the manage entry still obeys the `hidden` value of the Manage button option;
+- **Button group**: the phrases become one tight segmented control with no gaps between them, each still individually clickable; it saves space yet shows more than the pill. The fold chip and the gear-shaped manage entry sit in that same segment row, with width fitting deciding whether each appears (the fold chip is dropped first, then the manage entry), and the manage entry still follows whether Manage button is set to Hidden;
 - **Fold into a pill**: only the small pill remains next to the composer; click it to expand;
 - **Hide completely**: the row leaves the UI entirely — **not even the pill stays**, nothing at all is rendered.
-  - The only way back is Settings → Quick phrases, where the dropdown is marked "Row hidden".
+  - The only way back is Settings → Quick phrases, where you pick another shape under "Phrase row" (choosing "Hide completely" marks that control "Row hidden").
   - Choosing "Show the full row" or "Button group" there also clears any leftover folded state.
 
 The four shapes are derived in this order: **hide completely → fold into a pill → button group → show the full row** — as long as hiding or folding is on, it wins over the button group.
 
-The `收起 ▾` chip is equivalent to picking "Fold into a pill". The extra shape has its own key, `dsh.quick-phrases.rowstyle.v1` (`row` / `group`, default `row`): picking "Button group" writes `group` and clears `dsh.quick-phrases.hidden.v1` and `dsh.quick-phrases.collapsed.v1`; picking "Show the full row" or "Fold into a pill" writes it back to `row`; "Hide completely" writes only `hidden='1'`, keeping the existing `rowstyle` and `collapsed`, and restoring visibility follows `rowModeOf`'s hidden-first rule.
+The `收起 ▾` chip is equivalent to picking "Fold into a pill". Within the segmented options, the button-group shape has its own key, `dsh.quick-phrases.rowstyle.v1` (`row` / `group`, default `row`): picking "Button group" writes `group` and clears `dsh.quick-phrases.hidden.v1` and `dsh.quick-phrases.collapsed.v1`; picking "Show the full row" or "Fold into a pill" writes it back to `row`; "Hide completely" writes only `hidden='1'`, keeping the existing `rowstyle` and `collapsed`, and restoring visibility follows `rowModeOf`'s hidden-first rule.
 
 > **Tip · Storage-key compatibility**: older versions only used the `hidden` and `collapsed` keys and they mean the same as before; `rowstyle.v1` is a new third key that only becomes `group` once you have picked "Button group".
 
@@ -81,21 +81,29 @@ At extreme narrowness **only the first usable phrase remains**; the row never em
 Even when the Fold chip is shed on a narrow screen, the row can still be folded:
 
 - a draft folds it into a pill under the default "Fold automatically";
-- or you can pick "Fold into a pill" from the "Phrase row" dropdown in Settings.
+- or you can pick "Fold into a pill" from the "Phrase row" segmented options in Settings.
 
-When the Manage entry is shed, Settings → Quick phrases still opens the manager. The four-way dropdown, automatic folding and single-phrase hiding are all unchanged.
+When the Manage entry is shed, Settings → Quick phrases still opens the manager. The four-way segmented options, automatic folding and single-phrase hiding are all unchanged.
 
 A single phrase can be hidden with the **eye** toggle on its card in the manager: the chip disappears from the row while the card stays in the manager marked "Hidden"; click again to bring it back.
 
 ## Managing phrases
 
-Open **Settings → Quick phrases**. From top to bottom the page shows a row preview card, the eleven behaviour options and the phrase panel. The options are layered: the “Display & shape” base card (Position, Phrase row, Chip density, Chip content) and “Interaction & behaviour” (On click, When the composer has text), plus an “Advanced settings” card that starts collapsed (Border, Maximum visible, Overflow, Collapse button, Manage button). Once any advanced option is customised, its header shows “N customised” and the card opens by default when the page loads. There are still eleven options, and the storage keys and defaults are unchanged.
+Open **Settings → Quick phrases**. From top to bottom the page shows: the header → the row preview card → the phrase panel (Global / Project segmented tabs, the phrase list and the maintenance strip) → the “Display & behavior” settings area, with **Reset all settings** (a two-step confirmation button) at the right of its heading → the footer hint and star row. When “Phrase row” is “Fold into a pill” or “Hide completely”, a notice bar appears below the “Display & behavior” section heading, before the two setting cards, with a one-click “Back to full row”; the preview card at the top simply keeps showing that shape.
+
+All eleven behaviour options are **always-visible, one-click segmented button groups** (each group has `role=group`, every option is a `button`, and its current value is marked with `aria-pressed`) — nothing is hidden in a menu. They are arranged as:
+
+- **Display & shape** (5): Position, Phrase row, Chip density, Chip content, Border;
+- **Interaction & behaviour** (4): On click, When the composer has text, Manage button, Collapse button;
+- **Advanced settings** (2): Maximum visible and Overflow. This card starts collapsed and keeps its fields mounted (closing it only hides the card body); its header shows “2 options” and appends “N customised” only when one of these two differs from its default, in which case it opens by default.
+
+There are still eleven options, and the storage keys and defaults are unchanged.
 
 The **row preview** renders the phrase row live from the current settings and labels it “position · shape”: all four shapes (show the full row, button group, fold into a pill, hide completely) are reflected; phrases are merged project-first, global-after, then truncated by “Maximum visible”. It is read-only and does not do width-based shedding (the real row beside the composer handles that) — when space runs out, CSS wraps, scrolls or clips according to “Overflow”.
 
-When “Phrase row” is “Fold into a pill” or “Hide completely”, a notice under the preview explains that some button details have no effect and offers a one-click “Back to full row”.
+When “Phrase row” is “Fold into a pill” or “Hide completely”, the notice bar below the “Display & behavior” section heading and before the two setting cards explains that some button details have no effect and offers a one-click “Back to full row”; the preview card at the top simply keeps showing that shape.
 
-> **Tip · Small-screen design polish**: on narrow screens (≤560px) the manager only refines layout — labels sit beside their dropdowns, explanations stay complete, touch targets grow (textarea 44px), section buttons share a row, margins tighten and long text wraps anywhere; **no element is removed and no behaviour changes** (a different mechanism from the row's width-based shedding above).
+> **Tip · Small-screen design polish**: on narrow screens (≤560px) the manager only refines layout — field labels sit above their controls, segmented options fill the row and split it evenly (36px touch height each), explanations stay complete, touch targets grow (textarea 44px), section buttons share a row, margins tighten and long text wraps anywhere; the field captions (“Display name”, “Sent text”) and the icon-slot button on phrase cards stay visible; **no element is removed and no behaviour changes** (a different mechanism from the row's width-based shedding above).
 
 ### Global and project
 
@@ -113,9 +121,9 @@ Phrases have two levels, **Global** and the **current project**, switched by the
 | --- | --- | --- | --- |
 | Position | Below the composer / Above the composer / Composer tool row | Below the composer | Chooses which composer slot holds the row; the row moves immediately. See "Where the row lives" above for each slot. |
 | On click | Send right away / Fill the composer | Send right away | "Send right away" fires the phrase with one click while the composer is empty and has no attachments; "Fill the composer" only writes it into the draft. In both modes, existing text or attachments are preserved and the phrase is inserted at the caret. |
-| Phrase row | Show the full row / Button group / Fold into a pill / Hide completely | Show the full row | Controls the resting shape: "Button group" joins the phrases into one gapless segmented control that is still clickable per phrase, and the fold chip plus the gear manage entry live in that same segment row, with width fitting deciding whether each appears (the fold chip is dropped first, then the manage entry) while the manage entry also obeys the `hidden` value of the Manage button option; "Fold into a pill" leaves one expandable pill; "Hide completely" renders nothing, not even the pill, and only this page can bring it back. Picking "Show the full row" or "Button group" also clears the folded state, and "Button group" clears hiding too. See "Folding and hiding" above. |
+| Phrase row | Show the full row / Button group / Fold into a pill / Hide completely | Show the full row | Controls the resting shape: "Button group" joins the phrases into one gapless segmented control that is still clickable per phrase, and the fold chip plus the gear manage entry live in that same segment row, with width fitting deciding whether each appears (the fold chip is dropped first, then the manage entry) while the manage entry also follows whether Manage button is set to Hidden; "Fold into a pill" leaves one expandable pill; "Hide completely" renders nothing, not even the pill, and only this page can bring it back. Picking "Show the full row" or "Button group" also clears the folded state, and "Button group" clears hiding too. See "Folding and hiding" above. |
 | Border | Bordered / Borderless | Bordered | Whether the phrase chips, the manage gear, the fold chip, the collapsed pill and the settings-page chip preview carry a stroke. "Borderless" removes the stroke and falls back to the background colour; in the button-group shape the segments are then separated by a 1px inset thin divider; the keyboard focus ring is unaffected. The option is orthogonal to the row shape: the full row, button group and pill each support bordered and borderless independently, and "Hide completely" renders no buttons at all, so it has no visible effect there. |
-| Manage button | Text button / Gear icon / Hidden | Text button | The look of the "Manage" chip at the end of the row, one of three. The first two currently look identical: both render the same gear icon, the accessible name stays "Manage" and clicking behaves the same — `text` is only the legacy default and marker class. The real difference is "show the gear" versus "Hidden", which renders no manage button while the phrase row keeps working and this page stays reachable. |
+| Manage button | Gear icon / Hidden | Gear icon | The "Manage" entry at the end of the row. The UI offers only two segmented options: Gear icon and Hidden. The default writes no `manage.v1` key (the Host default is `text`); a historical stored `text` or `icon` both render the same gear and appear with "Gear icon" selected, new choices write only `icon` / `hidden`, and resetting returns to the default. Choosing Hidden renders no manage button, while the phrase row keeps working and this page stays reachable. |
 | When the composer has text | Fold automatically / Keep it visible | Fold automatically | Whether the row folds into the pill while a draft or attachments exist. Automatic folding expands again once the draft is cleared; "Keep it visible" keeps the full row. |
 | Chip density | Standard / Compact / Comfortable | Standard | Adjusts the height, padding and max width of all phrase chips together; the composer tool row steps down one level automatically. It also feeds the width estimate, while narrow-screen shedding still uses the real width. |
 | Chip content | Text only / Icon first / Icon + text | Icon first | "Icon first" shows only the icon when the phrase has one and falls back to the label otherwise; "Icon + text" shows both side by side; "Text only" always shows the label. |
@@ -126,13 +134,13 @@ Phrases have two levels, **Global** and the **current project**, switched by the
 **Phrase panel** (one row per phrase, sharing a single panel with hairline dividers):
 
 - **Drag to reorder**: grab the handle on the left and drop the card where it belongs; the **↑ / ↓** buttons move it one step at a time. The list order is the left-to-right order in the row.
-- **Label**: the top line of the card is the button caption — edit it in place.
-- **Icon** (set per phrase, not one of the eleven global options): next to the label you can give the phrase an icon — one of 28 built-ins (the original 12 plus 16 code/dev icons: `braces`, `brackets`, `commit`, `branch`, `database`, `server`, `cloud`, `chip`, `package`, `file-code`, `folder`, `key`, `lock`, `shield`, `flask`, `link`) or a single emoji (its first grapheme, so multi-codepoint emoji like ❤️, 🇨🇳, 👍🏽 and 👨‍👩‍👧‍👦 stay whole); leave it empty for no icon. Whether the icon replaces the text is decided by the global "Chip content"; the caption always stays in the tooltip and the accessible name.
-- **Text**: the large field below, multi-line.
+- **Display name**: the name input carries a persistent “Display name” caption on its left; its value is the button caption and is edited in place (e.g. `提交`).
+- **Icon** (set per phrase, not one of the eleven global options): to the left of the name input is the icon-slot button — it reads “+ Icon” when empty and shows the icon plus “Icon” once chosen; clicking it opens the picker with one of 28 built-ins (the original 12 plus 16 code/dev icons: `braces`, `brackets`, `commit`, `branch`, `database`, `server`, `cloud`, `chip`, `package`, `file-code`, `folder`, `key`, `lock`, `shield`, `flask`, `link`) or a single emoji (its first grapheme, so multi-codepoint emoji like ❤️, 🇨🇳, 👍🏽 and 👨‍👩‍👧‍👦 stay whole); leave it empty for no icon. Whether the icon replaces the text is decided by the global "Chip content"; the caption always stays in the tooltip and the accessible name.
+- **Sent text**: the multi-line field below, with a persistent “Sent text” caption on its left.
 - **Chip preview**: each card shows the resulting chip and its character count, so a too-wide label is obvious before you send anything.
 - **Eye**: hide or restore that phrase. A hidden phrase leaves the row while its card stays in the manager with a "Hidden" badge.
 - **✕**: the first click only arms the delete ("Confirm"), a second click within four seconds removes the phrase.
-- **Add phrase** is the only primary button in the panel header: it appends an empty card to the current level and focuses its caption. When the list is empty, the empty state offers the same action. The **Maintenance** strip at the bottom of the list holds **Restore default phrases** (global tab only; restores the two built-ins) and **Clear phrases** (removes the current level only; greyed out when that list is empty); both arm on the first click and run on the second. **Restore all settings** stays at the bottom of the settings area and returns the eleven options to Host Config / built-in defaults without touching phrases at either level, also in two steps.
+- **Add phrase** is the only primary button in the panel header: it appends an empty card to the current level and focuses its caption. When the list is empty, the empty state offers the same action. The **Maintenance** strip at the bottom of the list holds **Restore default phrases** (global tab only; restores the two built-ins) and **Clear phrases** (removes the current level only; greyed out when that list is empty); both arm on the first click and run on the second. **Reset all settings** sits at the right of the “Display & behavior” section heading and returns the eleven options to Host Config / built-in defaults without touching phrases at either level, also in two steps.
 
 Changes save and apply immediately, no restart. The list lives in local browser storage (`localStorage`), scoped to the DSH Web origin — a different machine or cleared site data loses it. Each state maps to a key:
 
@@ -145,7 +153,7 @@ dsh.quick-phrases.collapsed.v1   folded state
 dsh.quick-phrases.autohide.v1    auto-fold option
 dsh.quick-phrases.hidden.v1      complete-hide state
 dsh.quick-phrases.rowstyle.v1    row shape (row / group, default row)
-dsh.quick-phrases.manage.v1      manage-entry style (text / icon / hidden)
+dsh.quick-phrases.manage.v1      manage-entry style (icon / hidden; legacy text displays the same gear as icon)
 dsh.quick-phrases.border.v1      border (line / none)
 dsh.quick-phrases.density.v1     chip density (standard / compact / comfortable)
 dsh.quick-phrases.content.v1     chip content (text / icon / both)
@@ -154,15 +162,15 @@ dsh.quick-phrases.overflow.v1    overflow (shed / wrap / scroll)
 dsh.quick-phrases.collapseentry.v1 collapse button (show / hide)
 ```
 
-The four "Phrase row" values map like this: **Hide completely** writes only `hidden='1'` and keeps the existing `rowstyle` and `collapsed` (restoring visibility follows `hidden`-first in `rowModeOf`); **Fold into a pill** writes `hidden='0'`, `collapsed='1'` and `rowstyle='row'`; **Button group** writes `rowstyle='group'` and clears `hidden` / `collapsed`; **Show the full row** resets `hidden` and `collapsed` and writes `rowstyle='row'`.
+The four "Phrase row" segmented options map like this: **Hide completely** writes only `hidden='1'` and keeps the existing `rowstyle` and `collapsed` (restoring visibility follows `hidden`-first in `rowModeOf`); **Fold into a pill** writes `hidden='0'`, `collapsed='1'` and `rowstyle='row'`; **Button group** writes `rowstyle='group'` and clears `hidden` / `collapsed`; **Show the full row** resets `hidden` and `collapsed` and writes `rowstyle='row'`.
 
 **Host Config as the initial value**: the Host exposes the configuration from the plugin manager as JSON through `GET /plugins/dsh-quick-phrases/config`. The client reads it once per activation, and it only applies to settings that have **never been written locally** (it takes effect in memory, without writing `localStorage`). So later changes in the plugin manager take effect again after a restart; once you pick a value in Settings, the local value wins. The priority is local settings > Host Config > built-in defaults. "Restore all settings" deletes these local keys and hands control back to Host Config / built-in defaults.
 
 ## Opening it from the composer
 
-The **Manage** chip at the end of the row jumps to the same settings page (expand the pill first when the row is folded).
+The **Manage** chip at the end of the row jumps to the same settings page (expand the pill first when the row is folded; in button-group form it sits in the same segment).
 
-- It can be switched to a gear icon or hidden in Settings.
+- Settings offers just “Gear icon” and “Hidden”. The default writes no local key; a historical `text` or `icon` renders the same gear icon and shows as “Gear icon” selected, while new choices write only `icon` / `hidden`.
 - Once hidden the row shows no manage button and Settings → Quick phrases is the way in.
 - If the settings entry is not mounted in this UI yet, it says "请在『设置 — 快捷短语』中管理" instead.
 

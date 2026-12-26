@@ -2155,13 +2155,65 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * Picks the effective phrase list for a project. `merge` keeps the
-     * historical project-first + global-after order; `project` uses only the
-     * project list and falls back to global when that list is empty.
+     * Identity of a displayed option: caption, icon and sent text. Ids differ
+     * across scopes (copying a phrase mints a new id), so they are not part of
+     * the identity; two entries sharing it are the same option to the user.
      */
-    function resolveScope(projectItems, globalItems, mode) {
-      if (mode === 'project') return projectItems.length > 0 ? projectItems : globalItems
-      return projectItems.concat(globalItems)
+    function phraseSignature(phrase) {
+      return phrase.label + '\u0000' + phrase.text + '\u0000' + phrase.icon
+    }
+
+    /**
+     * Picks the visible phrase entries for a project. `merge` keeps the
+     * historical project-first + global-after order; `project` uses only the
+     * project list and falls back to global when that list is empty (checked
+     * on the raw list, before visibility filtering). Text-less and hidden
+     * phrases are dropped before duplicate merging, so a hidden copy never
+     * suppresses the one that would actually show. In merge mode a global
+     * phrase identical to a shown project phrase collapses into it — one
+     * option, not two — and the surviving project chip is pinned when either
+     * copy is pinned. Entries keep their origin so project rows and global
+     * rows never share a width cache slot.
+     */
+    function resolveScope(projectPhrases, globalPhrases, mode) {
+      var projectOnly = mode === 'project' && projectPhrases.length > 0
+      var fallbackGlobal = mode === 'project' && projectPhrases.length === 0
+      var projectEntries = []
+      var globalEntries = []
+      if (!fallbackGlobal) {
+        projectPhrases.forEach(function (phrase) {
+          if (phrase.text.trim() === '' || phrase.hidden === true) return
+          projectEntries.push({ phrase: phrase, cacheId: 'project:' + phrase.id, project: true })
+        })
+      }
+      if (!projectOnly) {
+        globalPhrases.forEach(function (phrase) {
+          if (phrase.text.trim() === '' || phrase.hidden === true) return
+          globalEntries.push({ phrase: phrase, cacheId: phrase.id, project: false })
+        })
+      }
+      var projectAtBySignature = Object.create(null)
+      var out = projectEntries.slice()
+      projectEntries.forEach(function (entry, at) {
+        var signature = phraseSignature(entry.phrase)
+        if (projectAtBySignature[signature] === undefined) projectAtBySignature[signature] = at
+      })
+      globalEntries.forEach(function (entry) {
+        var at = projectAtBySignature[phraseSignature(entry.phrase)]
+        if (at === undefined) {
+          out.push(entry)
+          return
+        }
+        if (entry.phrase.pinned === true && out[at].phrase.pinned !== true) {
+          var kept = out[at]
+          out[at] = {
+            phrase: Object.assign({}, kept.phrase, { pinned: true }),
+            cacheId: kept.cacheId,
+            project: kept.project,
+          }
+        }
+      })
+      return out
     }
 
     /**
@@ -3928,17 +3980,7 @@ window.__ModuleLoader__.load({
         // so the style is preserved but not applied until it expands again.
         var groupMode = rowStyle === 'group' && !folded
         var effectiveOverflow = groupMode && overflow === 'wrap' ? 'scroll' : overflow
-        var projectEntries = projectPhrases.map(function (phrase) {
-          return { phrase: phrase, cacheId: 'project:' + phrase.id, project: true }
-        })
-        var globalEntries = phrases.map(function (phrase) {
-          return { phrase: phrase, cacheId: phrase.id, project: false }
-        })
-        var scopedEntries = resolveScope(projectEntries, globalEntries, projectMode)
-        var usable = scopedEntries.filter(function (entry) {
-          var phrase = entry.phrase
-          return phrase.text.trim() !== '' && phrase.hidden !== true
-        })
+        var usable = resolveScope(projectPhrases, phrases, projectMode)
         // Width cache signature: density/content/shape/project and every usable
         // phrase's identifying content (including phrases currently shed), so
         // stale cached widths are cleared whenever a chip's size may change.
@@ -5078,13 +5120,10 @@ window.__ModuleLoader__.load({
        * read-only so every choice above shows its effect at once. Width
        * shedding stays in the real dock; here CSS wraps, scrolls or clips. */
       var previewEntries = resolveScope(projectPhrases, globalPhrases, projectMode)
-      previewEntries = previewEntries.filter(function (phrase) {
-        return phrase.text.trim() !== '' && phrase.hidden !== true
-      })
       previewEntries = limitByPinned(
         previewEntries,
         maxCountNow === 'all' ? null : Math.max(0, Number(maxCountNow) || 0),
-        function (phrase) { return phrase.pinned === true },
+        function (entry) { return entry.phrase.pinned === true },
       )
       // The preview is a glance, not a second dock: cap the rendered chips and
       // report the rest, so a hundred phrases never rebuild on every keystroke.
@@ -5137,8 +5176,8 @@ window.__ModuleLoader__.load({
           h('span', { className: 'dqp-chip dqp-chip-icon dqp-pill' }, dockIcon('expand')))
       } else {
         var previewGroup = rowMode === 'group'
-        var previewSegments = previewEntries.map(function (phrase, index) {
-          return previewChip(phrase, index, previewGroup)
+        var previewSegments = previewEntries.map(function (entry, index) {
+          return previewChip(entry.phrase, index, previewGroup)
         })
         if (previewMoreCount > 0) {
           previewSegments.push(h('span', { key: 'more', className: 'dqp-preview-more' }, '+' + previewMoreCount))

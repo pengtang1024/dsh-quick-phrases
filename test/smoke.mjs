@@ -2664,6 +2664,120 @@ setPhrases(originalList)
   )
   setProjects(projectFixtures)
 
+  // Identical options across scopes collapse into one chip on display:
+  // same label, sent text and icon is the same option even though copying
+  // minted a new id. The project chip survives (its id stays) and the global
+  // copy is not rendered as a second choice.
+  setPhrases([
+    { id: 'sg-dup', label: 'Alpha 一', text: 'alpha-one', icon: '', hidden: false, pinned: false },
+    globalRows[1],
+  ])
+  const dedupeTree = render('scope-dedupe-identical', dockReg.component, chipsPropsFor('s-alpha').props)
+  assert.deepEqual(
+    phraseIds(dedupeTree),
+    ['sa1', 'sa2', 'sg2'],
+    'a global phrase identical to a project phrase collapses into the project chip',
+  )
+  assert.deepEqual(
+    chipLabels(dedupeTree),
+    ['Alpha 一', 'Alpha 二', '全局二'],
+    'the collapsed row keeps one caption per option',
+  )
+
+  // Any content difference keeps both: caption, sent text and icon all
+  // identify the option, while pin state is not part of the identity.
+  setPhrases([
+    { id: 'sg-label', label: 'Alpha 一改', text: 'alpha-one', icon: '', hidden: false, pinned: false },
+    { id: 'sg-text', label: 'Alpha 一', text: 'alpha-other', icon: '', hidden: false, pinned: false },
+    { id: 'sg-icon', label: 'Alpha 一', text: 'alpha-one', icon: 'rocket', hidden: false, pinned: false },
+    globalRows[1],
+  ])
+  assert.deepEqual(
+    phraseIds(render('scope-dedupe-different', dockReg.component, chipsPropsFor('s-alpha').props)),
+    ['sa1', 'sa2', 'sg-label', 'sg-text', 'sg-icon', 'sg2'],
+    'phrases differing in label, text or icon are not merged',
+  )
+
+  // Visibility filtering happens before duplicate merging: a hidden project
+  // copy must not suppress the visible global one, and a visible project copy
+  // keeps showing when the global twin is hidden.
+  setProjects({
+    '/repo/alpha': [
+      { id: 'sa-hidden', label: '同', text: 'same', icon: '', hidden: true },
+      { id: 'sa-empty', label: '空', text: '   ', icon: '', hidden: false },
+    ],
+  })
+  setPhrases([
+    { id: 'sg-same', label: '同', text: 'same', icon: '', hidden: false, pinned: false },
+  ])
+  assert.deepEqual(
+    phraseIds(render('scope-dedupe-hidden-project', dockReg.component, chipsPropsFor('s-alpha').props)),
+    ['sg-same'],
+    'a hidden or empty project duplicate never suppresses the visible global phrase',
+  )
+  setProjects({
+    '/repo/alpha': [
+      { id: 'sa-same', label: '同', text: 'same', icon: '', hidden: false },
+    ],
+  })
+  setPhrases([
+    { id: 'sg-hidden', label: '同', text: 'same', icon: '', hidden: true, pinned: false },
+  ])
+  assert.deepEqual(
+    phraseIds(render('scope-dedupe-hidden-global', dockReg.component, chipsPropsFor('s-alpha').props)),
+    ['sa-same'],
+    'a hidden global duplicate does not hide the visible project phrase',
+  )
+
+  // Project-first mode still decides fallback on the raw project list: a
+  // project whose phrases are all hidden/empty shows nothing instead of
+  // falling back to global. The canonical duplicate filter relaxes nothing here.
+  localStorage.setItem('dsh.quick-phrases.project-modes.v1', JSON.stringify({ '/repo/alpha': 'project' }))
+  for (const fn of storageListeners) fn({ key: 'dsh.quick-phrases.project-modes.v1' })
+  setProjects({
+    '/repo/alpha': [
+      { id: 'sa-hidden', label: '隐藏', text: 'hidden-one', icon: '', hidden: true },
+      { id: 'sa-empty', label: '空', text: '   ', icon: '', hidden: false },
+    ],
+  })
+  setPhrases([
+    { id: 'sg-visible', label: '全局', text: 'global-one', icon: '', hidden: false, pinned: false },
+  ])
+  assert.deepEqual(
+    phraseIds(render('scope-project-hidden-only', dockReg.component, chipsPropsFor('s-alpha').props)),
+    [],
+    'project-first mode with only hidden/empty project phrases does not fall back to global',
+  )
+  localStorage.removeItem('dsh.quick-phrases.project-modes.v1')
+  for (const fn of storageListeners) fn({ key: 'dsh.quick-phrases.project-modes.v1' })
+
+  // A duplicate global phrase that is pinned keeps the merged chip pinned, so
+  // the cap does not drop it (and the preview applies the same rule later).
+  setProjects({
+    '/repo/alpha': [
+      { id: 'sp2', label: '占位二', text: 'p2', icon: '', hidden: false, pinned: false },
+      { id: 'sp3', label: '占位三', text: 'p3', icon: '', hidden: false, pinned: false },
+      { id: 'sp4', label: '占位四', text: 'p4', icon: '', hidden: false, pinned: false },
+      { id: 'sa1', label: 'Alpha 一', text: 'alpha-one', icon: '', hidden: false, pinned: false },
+    ],
+  })
+  setPhrases([
+    { id: 'sg-dup-pinned', label: 'Alpha 一', text: 'alpha-one', icon: '', hidden: false, pinned: true },
+    { id: 'sg-tail', label: '全局尾', text: 'global-tail', icon: '', hidden: false, pinned: false },
+  ])
+  selectById(render('scope-dedupe-maxcount', sectionReg.component, { t }), 'dqp-maxcount')
+    .props.onChange({ target: { value: '3' } })
+  const pinnedDedupeTree = render('scope-dedupe-pinned', dockReg.component, chipsPropsFor('s-alpha').props)
+  assert.deepEqual(
+    phraseIds(pinnedDedupeTree),
+    ['sp2', 'sp3', 'sa1'],
+    'the merged project chip inherits pinned from the duplicate global copy',
+  )
+  selectById(render('scope-dedupe-maxcount-reset', sectionReg.component, { t }), 'dqp-maxcount')
+    .props.onChange({ target: { value: 'all' } })
+  setPhrases(globalRows)
+  setProjects(projectFixtures)
+
   // (d) isolation across projects, cwd/workspace fallback, path keys, storage events.
   const beta = chipsPropsFor('s-beta')
   const betaTree = render('scope-beta-render', dockReg.component, beta.props)
@@ -3638,6 +3752,50 @@ setPhrases(originalList)
       assert.ok(dict[key].trim().length > 0, `${lang} ${key} is non-empty`)
     }
   }
+
+  // The live preview resolves scopes through the same duplicate collapsing:
+  // an identical global copy renders once, and a pinned duplicate keeps the
+  // merged chip inside the max-count cap.
+  resetScopedStores({
+    ...projectFixtures,
+    '/repo/alpha': [
+      { id: 'sa1', label: 'Alpha 一', text: 'alpha-one', icon: '', hidden: false, pinned: false },
+    ],
+  }, [
+    { id: 'sg-dup', label: 'Alpha 一', text: 'alpha-one', icon: '', hidden: false, pinned: false },
+    globalRows[1],
+  ])
+  render('preview-dedupe-dock', dockReg.component, chipsPropsFor('s-alpha').props)
+  const previewDedupeManager = render('preview-dedupe-manager', sectionReg.component, { t })
+  assert.deepEqual(
+    previewChipLabels(previewDedupeManager),
+    ['Alpha 一', '全局二'],
+    'the live preview collapses an identical global duplicate into the project chip',
+  )
+  setProjects({
+    '/repo/alpha': [
+      { id: 'sp2', label: '占位二', text: 'p2', icon: '', hidden: false, pinned: false },
+      { id: 'sp3', label: '占位三', text: 'p3', icon: '', hidden: false, pinned: false },
+      { id: 'sp4', label: '占位四', text: 'p4', icon: '', hidden: false, pinned: false },
+      { id: 'sa1', label: 'Alpha 一', text: 'alpha-one', icon: '', hidden: false, pinned: false },
+    ],
+  })
+  setPhrases([
+    { id: 'sg-dup-pinned', label: 'Alpha 一', text: 'alpha-one', icon: '', hidden: false, pinned: true },
+    globalRows[1],
+  ])
+  selectById(render('preview-pinned-maxcount', sectionReg.component, { t }), 'dqp-maxcount')
+    .props.onChange({ target: { value: '3' } })
+  render('preview-pinned-dock', dockReg.component, chipsPropsFor('s-alpha').props)
+  const previewPinnedManager = render('preview-pinned-manager', sectionReg.component, { t })
+  assert.deepEqual(
+    previewChipLabels(previewPinnedManager),
+    ['占位二', '占位三', 'Alpha 一'],
+    'the preview merges the pinned duplicate and keeps the merged chip under the cap',
+  )
+  selectById(render('preview-pinned-maxcount-reset', sectionReg.component, { t }), 'dqp-maxcount')
+    .props.onChange({ target: { value: 'all' } })
+  resetScopedStores()
 
   /* ---------------- per-phrase copy / transfer ---------------- */
   const copyKeys = [

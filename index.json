@@ -5,8 +5,8 @@
     "zh": "快捷短语"
   },
   "description": {
-    "en": "Reusable prompt shortcuts beside the composer: one click fills or sends \"continue\", \"commit\", \"push\", \"release\" and anything else you type often. Phrases come in global and project scopes, each phrase keeps a short display name and its own text, and eleven display options control placement, row shape, density, icons, capacity and overflow; the manager lets you reorder, edit and manage both scopes.",
-    "zh": "输入框旁的一排快捷短语：点一下就填入或直接发送「继续」「提交」「推送」「发版」等常用文本。短语分「全局 / 项目」两级，每条短语的显示名称与发送内容分开；十一项显示设置可调位置、形态、密度、图标、容量与溢出，管理页可分级增删改、拖动排序。"
+    "en": "Reusable prompt shortcuts beside the composer: one click fills or sends \"continue\", \"commit\", \"push\", \"release\" and anything else you type often. Phrases come in global and project scopes, each phrase keeps a short display name and its own text; the manager lets you add, edit, delete and drag-reorder by scope, with sticky Phrases and Display & behavior tabs and a live row preview over a mock composer with Simulate typing. Eleven settings are grouped 5 + 2 + 4 (More settings collapsed with a current-value summary), explanations expand on demand via ⓘ, per-row reset appears when a value differs from its default, and the reset-all bar only appears when something changed.",
+    "zh": "输入框旁的一排快捷短语：点一下就填入或直接发送「继续」「提交」「推送」「发版」等常用文本。短语分「全局 / 项目」两级，每条短语的显示名称与发送内容分开；管理页可分级增删改、拖动排序，顶部是「短语 / 显示与交互」两个吸顶标签，设置标签用实时行预览（示意输入框 + 模拟输入中）展示位置与形态，十一项设置分 5 + 2 + 4 组（更多设置默认收起并显示当前值摘要）、说明按需点 ⓘ 展开、单项重置，有改动时才出现恢复全部设置。"
   },
   "metadata": {
     "categories": {
@@ -28,8 +28,8 @@
         "zh": "快捷短语"
       },
       "description": {
-        "en": "One-click prompt shortcuts with a manager: global and project scopes, separate display name and sent text, drag to reorder, three docking positions, eleven display options including row shape, density, icons and overflow, click-to-send or fill-only.",
-        "zh": "点按即用的提示短语，带管理页：全局 / 项目两级、显示名称与发送内容分离、拖动排序、三种显示位置、十一项显示设置（形态、密度、图标、溢出等），可切换「直接发送」或「只填入」。"
+        "en": "One-click prompt shortcuts with a manager: global and project scopes, separate display name and sent text, drag to reorder, three docking positions, click-to-send or fill-only; the manager splits into Phrases and Display & behavior tabs, with a sticky live preview (Simulate typing), on-demand explanations, 5 + 2 + 4 setting groups, per-setting reset and eleven display settings including icons, capacity and overflow.",
+        "zh": "点按即用的提示短语，带管理页：全局 / 项目两级、显示名称与发送内容分离、拖动排序、三种显示位置，可切换「直接发送」或「只填入」；管理页分「短语 / 显示与交互」两标签，设置标签含吸顶实时行预览（模拟输入中）、按需说明、5 + 2 + 4 分组、单项重置与十一项显示设置（图标、容量、溢出等）。"
       },
       "icon": "https://raw.githubusercontent.com/pengtang1024/dsh-quick-phrases/main/icon.svg",
       "author": "pengtang1024",

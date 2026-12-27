@@ -147,7 +147,13 @@ function serialize(node) {
     attrs.push(k + '="' + esc(v) + '"')
   }
   if (type === 'input' && value != null) attrs.push('value="' + esc(value) + '"')
-  const inner = type === 'textarea' ? esc(value ?? '') : type === 'input' ? '' : children.map(serialize).join('')
+  const inner = type === 'textarea' ? esc(value ?? '')
+    : type === 'input' ? ''
+      // <style> is a raw-text element: quoted CSS selectors and content:"" must
+      // reach the browser verbatim, not as &quot; entities.
+      : type === 'style'
+        ? children.map((child) => (typeof child === 'string' ? child : serialize(child))).join('')
+        : children.map(serialize).join('')
   if (VOID.has(type)) return '<' + type + ' ' + attrs.join(' ') + '>'
   return '<' + type + ' ' + attrs.join(' ') + '>' + inner + '</' + type + '>'
 }
@@ -157,7 +163,6 @@ function serialize(node) {
 const themeCss = fs.existsSync(THEME_CSS)
   ? fs.readFileSync(THEME_CSS, 'utf8')
   : '/* theme tokens not found — set DQP_ASAR to the host app.asar node_modules/@deepseek-ai */'
-const managerHtml = serialize(render('manager', manager, { t }))
 
 /* The completely hidden row must leave the page empty; the manager's row-mode
    control is the only way back, so render that state too instead of trusting
@@ -209,14 +214,47 @@ const selectById = (id) => {
     },
   }
 }
+// Border, auto-hide, manage-entry and collapse-entry are now role=switch
+// toggles (.dqp-switch). Read aria-checked and click the real button.
+const switchById = (id) => {
+  const tree = render('preview-manager', manager, manageProps)
+  const button = collectNodes(tree).find(
+    (n) =>
+      n.type === 'button' &&
+      n.props?.id === id &&
+      String(n.props?.className ?? '').split(/\s+/).includes('dqp-switch'),
+  )
+  if (!button) return undefined
+  return {
+    props: {
+      id,
+      get checked() {
+        return button.props['aria-checked'] === true
+      },
+      onClick() {
+        button.props.onClick()
+      },
+    },
+  }
+}
 const rowModeSelect = () => selectById('dqp-rowmode')
-const manageSelect = () => selectById('dqp-manage')
+const manageSelect = () => switchById('dqp-manage')
 assert.ok(rowModeSelect(), 'the manager offers a row-mode segmented control')
-assert.ok(manageSelect(), 'the manager offers a manage-entry segmented control')
+assert.ok(manageSelect(), 'the manager offers a manage-entry switch')
+// The manager lands on phrases; settings previews click the settings tab.
+const renderSettingsManager = (name) => {
+  const tree = render(name, manager, manageProps)
+  const tab = collectNodes(tree).find(
+    (n) => n.type === 'button' && n.props?.id === 'dqp-tab-settings',
+  )
+  assert.ok(tab, 'the manager renders the settings tab button')
+  if (tab.props['aria-selected'] !== true) tab.props.onClick()
+  return render(name, manager, manageProps)
+}
 const dockStub = { t, inputActions: { setDraft() {} }, openManager: () => true }
 
 rowModeSelect().props.onChange({ target: { value: 'hidden' } })
-const hiddenManagerHtml = serialize(render('preview-manager-hidden', manager, manageProps))
+const hiddenManagerHtml = serialize(renderSettingsManager('preview-manager-hidden'))
 const hiddenDockHtml = serialize(render('preview-dock-hidden', dock, dockStub))
 assert.equal(hiddenDockHtml, '', 'a completely hidden row renders nothing at all')
 
@@ -241,7 +279,7 @@ assert.equal(collapseBtn.props['aria-label'], t('dock.collapseHint'), 'the fold 
 assert.ok(collectNodes(collapseBtn).some((n) => n.type === 'svg'), 'the fold chip renders an svg')
 const fullDockHtml = serialize(fullDockTree)
 
-assert.equal(manageSelect().props.value, 'icon', 'the manage entry defaults to the gear (legacy text maps to icon)')
+assert.equal(manageSelect().props.checked, true, 'the manage entry defaults to shown (legacy text maps to icon)')
 const manageIconTree = render('preview-dock-manage-icon', dock, dockStub)
 assert.equal(buttonsByClass(manageIconTree, 'dqp-chip-manage').length, 1, 'the icon manage entry keeps one button')
 assert.ok(collectNodes(manageIconTree).some((n) => n.type === 'svg'), 'the icon manage entry renders an svg')
@@ -251,12 +289,30 @@ assert.equal(
   'the icon manage entry keeps its accessible name',
 )
 const manageIconDockHtml = serialize(manageIconTree)
-manageSelect().props.onChange({ target: { value: 'hidden' } })
+manageSelect().props.onClick()
 const manageHiddenTree = render('preview-dock-manage-hidden', dock, dockStub)
 assert.equal(buttonsByClass(manageHiddenTree, 'dqp-chip-manage').length, 0, 'the hidden manage entry renders no manage chip')
 assert.equal(buttonsByClass(manageHiddenTree, 'dqp-chip').length, 3, 'the two phrases and the fold chip still render')
 const manageHiddenDockHtml = serialize(manageHiddenTree)
-manageSelect().props.onChange({ target: { value: 'icon' } }) // back to the default for the pages below
+manageSelect().props.onClick() // back to the default for the pages below
+
+// Settings screenshots render the real manager on its settings tab: the page
+// defaults to phrases, and the live preview only mounts on the settings tab.
+{
+  const tree = render('manager', manager, manageProps)
+  const settingsTab = collectNodes(tree).find(
+    (n) => n.type === 'button' && n.props?.id === 'dqp-tab-settings',
+  )
+  assert.ok(settingsTab, 'the manager renders the settings tab button')
+  assert.equal(settingsTab.props['aria-selected'], false, 'the manager defaults to the phrases tab')
+  settingsTab.props.onClick()
+}
+const managerHtml = serialize(render('manager', manager, manageProps))
+assert.ok(managerHtml.includes('dqp-panel-settings'), 'the settings screenshot keeps the settings panel')
+assert.ok(managerHtml.includes('dqp-preview-card'), 'the settings screenshot renders the live preview')
+assert.ok(managerHtml.includes('.dqp-switch[aria-checked="true"]'), 'the serialized manager style keeps raw quoted selectors')
+assert.ok(managerHtml.includes('.dqp-tabs[data-tab="settings"]'), 'the serialized manager style keeps the tab selector')
+assert.ok(!managerHtml.includes('[aria-checked=&quot;true&quot;]'), 'style text is not HTML-escaped')
 
 const PAGE_CSS = `
   html, body { margin: 0; padding: 0; }
@@ -544,7 +600,9 @@ ${managerHtml}
 </div></body></html>`
     const file = '/tmp/dqp-narrow-' + width + '-' + (dark ? 'dark' : 'light') + '.html'
     fs.writeFileSync(file, html)
-    assert.ok(html.includes('dqp-field-hint'), 'the narrow ' + width + 'px page keeps its option explanations')
+    assert.ok(html.includes('class="dqp-help"'), 'the narrow ' + width + 'px page keeps its option explanations')
+    assert.ok(html.includes('class="dqp-info'), 'the narrow ' + width + 'px page keeps its info toggles')
+    assert.ok(html.includes('class="dqp-help" hidden="true"'), 'the explanations stay in the DOM hidden until toggled')
     assert.ok(html.includes('dqp-icon-danger'), 'the narrow ' + width + 'px page keeps the delete controls')
     assert.ok(html.includes('dqp-star-link'), 'the narrow ' + width + 'px page keeps the star link')
     console.log('wrote', file, html.length + ' bytes')

@@ -1,5 +1,10 @@
 # 变更记录
 
+## 0.18.1
+
+- **兼容 DSH 0.4.0-rc.1**：`engines.dsh` 追加 `^0.4.0-rc.1`（覆盖 0.4.0-rc.1–0.4.x），修复 DSH 0.4 下插件因版本范围不匹配被跳过、不加载的问题；README 与七语 locale 卡片同步支持版本。
+- **兼容性核查**：对照 DSH 0.4 升级指南逐项确认，插件使用的 `conversation.*` 插槽、`inputActions` 插入 / 发送契约、`useWorkspaces` 的 `WorkspaceView.path`、`useSessions` 的 `session.cwd`、`settings.section` / `sidebar.settings` 打开设置入口与 Host `webServer.register` 配置路由均未变化，无需客户端或 Host 代码改动。
+
 ## 0.18.0
 
 - **设置页拆成两个吸顶标签**：管理页顶部新增「短语 / 显示与交互」两个标签（默认「短语」），标签栏与设置标签里的行预览吸顶跟随；短语面板的增删改、拖动排序、复制 / 转移、常显、图标与维护条功能不变，显示与交互设置独立成页。

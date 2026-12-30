@@ -43,7 +43,7 @@
 
 ## 安装
 
-前置：DSH 桌面端或 Web 端，支持版本 `^0.2.2-rc.3 || ^0.3.0-rc.1`（0.2.2-rc.3–0.2.x 及 0.3.0-rc.1–0.3.x）——与包内 `engines.dsh` 及市场索引 `versions[].engines.dsh` 一致。分类为**界面增强（UI Enhancements）**。客户端没有构建步骤；Host 侧只依赖 DSH 自带的 `@deepseek-ai/schemastery`（已在 `dependencies` 声明）。
+前置：DSH 桌面端或 Web 端，支持版本 `^0.2.2-rc.3 || ^0.3.0-rc.1 || ^0.4.0-rc.1`（0.2.2-rc.3–0.2.x、0.3.0-rc.1–0.3.x 及 0.4.0-rc.1–0.4.x）——与包内 `engines.dsh` 及市场索引 `versions[].engines.dsh` 一致。分类为**界面增强（UI Enhancements）**。客户端没有构建步骤；Host 侧只依赖 DSH 自带的 `@deepseek-ai/schemastery`（已在 `dependencies` 声明）。
 
 **方式 A（npm，推荐）**
 

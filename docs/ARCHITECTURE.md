@@ -106,7 +106,7 @@ return {
 
 ### 项目识别与 active project
 
-项目键取当前会话的 cwd，取不到时回退 workspace path，并做规范化：盘符路径统一转为小写、反斜杠统一为 `/`、去尾斜杠（`C:\Repo` / `c:/repo` / `C:\Repo\` → `c:/repo`，`C:\` / `C:/` / `C:` → `c:/`）；UNC 路径小写为 `//server/share`；POSIX 路径保持大小写敏感、只去尾斜杠。项目显示名取 workspace 标题，没有标题时用原始路径的 basename（保留原始大小写）。会话组件通过宿主提供的 `useSessions` / `useWorkspaces` 读取当前会话与项目信息，再由 `resolveProject(sessionCwd, workspacePath, workspaceTitle)` 归一成 `{ key, name }`。
+项目键按优先级取当前会话的 `workingDirectory` 投影、会话原始 cwd（`useSessions` 列表行的 `projectionValues.workingDirectory` 优先于 `cwd`），取不到时回退 workspace path，并做规范化：盘符路径统一转为小写、反斜杠统一为 `/`、去尾斜杠（`C:\Repo` / `c:/repo` / `C:\Repo\` → `c:/repo`，`C:\` / `C:/` / `C:` → `c:/`）；UNC 路径小写为 `//server/share`；POSIX 路径保持大小写敏感、只去尾斜杠。项目显示名取 workspace 标题，没有标题时用原始路径的 basename（保留原始大小写）。会话组件通过宿主提供的 `useProjection` / `useSessions` / `useWorkspaces` 读取当前会话与项目信息，再由 `resolveProject(workingDirectory, sessionCwd, workspacePath, workspaceTitle)` 归一成 `{ key, name }`；同一会话切换工作目录时短语行与管理页项目档同步跟随，不再停留在创建时的 cwd。
 
 项目上下文是一个可订阅 store（`projectRegistrations`）：每个已挂载的会话 `Chips` 用稳定 token 调 `registerProject(token, project)` 注册、卸载时 `unregisterProject(token)` 注销；`deriveActiveProject()` 取最后注册的会话项目，管理页通过 `useActiveProject()` 订阅。点击行尾齿轮时 `touchProject(token, project)` 把该会话的注册项移到末尾，因此管理页管理的是触发它的会话项目。项目档旁用 `.dqp-scope-label` 显示当前项目名；没有任何注册项时 active project 为 `null`，项目档禁用并显示提示，不再残留上一次会话的项目上下文。项目档回退到全局或 `projectKey` 变化时，管理页用 `resetTransientState()` 清空未完成的删除 / 清空确认、图标选择、焦点和拖拽状态。
 

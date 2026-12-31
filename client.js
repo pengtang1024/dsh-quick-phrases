@@ -2410,10 +2410,22 @@ window.__ModuleLoader__.load({
       return cut >= 0 ? value.slice(cut + 1) : value
     }
 
-    function resolveProject(sessionCwd, workspacePath, workspaceTitle) {
-      var source = typeof sessionCwd === 'string' && sessionCwd.trim() !== ''
-        ? sessionCwd
-        : (typeof workspacePath === 'string' ? workspacePath : '')
+    /**
+     * Canonical source path for one session, highest priority first. DSH 0.4
+     * projects the session's *current* working directory separately from the
+     * original `cwd` in the session list; a session can move to another project
+     * without a new session id, so the projection must win over the original
+     * directory and the workspace's main folder.
+     */
+    function resolveProject(workingDirectory, sessionCwd, workspacePath, workspaceTitle) {
+      var source = ''
+      var candidates = [workingDirectory, sessionCwd, workspacePath]
+      for (var i = 0; i < candidates.length; i += 1) {
+        if (typeof candidates[i] === 'string' && candidates[i].trim() !== '') {
+          source = candidates[i]
+          break
+        }
+      }
       var key = normalizeProjectPath(source)
       if (key === '') return null
       var title = typeof workspaceTitle === 'string' ? workspaceTitle.trim() : ''
@@ -4150,14 +4162,23 @@ window.__ModuleLoader__.load({
         // hook order never depends on the phrase list or on the placement.
         var draft = typeof props.useInput === 'function' ? props.useInput(draftOf) : ''
         var attachments = typeof props.useInput === 'function' ? props.useInput(attachmentCountOf) : 0
-        // Project resolution reads the slot's session/workspace hooks; they
-        // are part of the slot kit and stable for this component's lifetime,
-        // and missing hooks silently fall back to global phrases.
+        // Project resolution reads the slot's session/workspace/projection
+        // hooks; they are part of the slot kit and stable for this component's
+        // lifetime, and missing hooks silently fall back to global phrases.
         var sessionId = typeof props.sessionId === 'string' ? props.sessionId : ''
+        var workingDirectory = typeof props.useProjection === 'function'
+          ? props.useProjection('workingDirectory', function (value) {
+              return typeof value === 'string' ? value : ''
+            })
+          : ''
         var sessionCwd = typeof props.useSessions === 'function'
           ? props.useSessions(function (state) {
               var byId = state && state.byId
               var session = byId && sessionId !== '' ? byId[sessionId] : null
+              var projected = session && session.projectionValues && typeof session.projectionValues.workingDirectory === 'string'
+                ? session.projectionValues.workingDirectory
+                : ''
+              if (projected.trim() !== '') return projected
               return session && typeof session.cwd === 'string' ? session.cwd : ''
             })
           : ''
@@ -4185,7 +4206,7 @@ window.__ModuleLoader__.load({
               return ''
             })
           : ''
-        var project = resolveProject(sessionCwd, workspacePath, workspaceTitle)
+        var project = resolveProject(workingDirectory, sessionCwd, workspacePath, workspaceTitle)
         var projectRegistrationRef = React.useRef(null)
         if (projectRegistrationRef.current === null) projectRegistrationRef.current = {}
         var projectRegistration = projectRegistrationRef.current

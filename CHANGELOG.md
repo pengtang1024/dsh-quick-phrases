@@ -1,6 +1,6 @@
 # 变更记录
 
-## 未发布
+## 0.18.2
 
 - **项目上下文跟随当前工作目录**：修复 DSH 0.4 下同一会话切换项目目录后，短语行仍按会话创建时的 `cwd`（或工作区目录）取项目短语、导致项目级设置看起来没生效的问题；`workingDirectory` 投影优先，其次 `useSessions` 列表行的 `projectionValues.workingDirectory`、`cwd`，最后回退 workspace path；smoke 覆盖投影覆盖与同会话动态切换。
 

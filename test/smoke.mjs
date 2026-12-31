@@ -2788,6 +2788,10 @@ setPhrases(originalList)
       sessionId,
       useSessions: (sel) => sel(extra.sessionsState ?? sessionsFixture),
       useWorkspaces: (sel) => sel(extra.workspacesState ?? workspacesFixture),
+      useProjection: (key, selector) => {
+        const value = typeof extra.projection === 'function' ? extra.projection(key) : extra.projection
+        return typeof selector === 'function' ? selector(value) : value
+      },
       inputActions: {
         setDraft: (text) => writes.push(text),
         submit: () => submitted.push(true),
@@ -2848,6 +2852,41 @@ setPhrases(originalList)
     phraseIds(render('scope-alpha-trailing', dockReg.component, slashProps.props)),
     ['sa1', 'sa2', 'sg1', 'sg2'],
     'trimmed path and trailing separators resolve to the same project key',
+  )
+  const projectedProps = chipsPropsFor('s-alpha', { projection: '/repo/beta/' })
+  assert.deepEqual(
+    phraseIds(render('scope-alpha-projected', dockReg.component, projectedProps.props)),
+    ['sb1', 'sg1', 'sg2'],
+    'the session working-directory projection overrides the original cwd',
+  )
+  const listedProjectionProps = chipsPropsFor('s-alpha', {
+    sessionsState: {
+      byId: {
+        's-alpha': {
+          id: 's-alpha',
+          cwd: '/repo/alpha',
+          projectionValues: { workingDirectory: '/repo/beta' },
+        },
+      },
+    },
+  })
+  assert.deepEqual(
+    phraseIds(render('scope-alpha-listed-projection', dockReg.component, listedProjectionProps.props)),
+    ['sb1', 'sg1', 'sg2'],
+    'a listed working-directory projection wins when no useProjection hook is present',
+  )
+  const moved = { dir: '/repo/alpha' }
+  const movedProps = chipsPropsFor('s-alpha', { projection: (key) => (key === 'workingDirectory' ? moved.dir : undefined) })
+  assert.deepEqual(
+    phraseIds(render('scope-alpha-project-switch', dockReg.component, movedProps.props)),
+    ['sa1', 'sa2', 'sg1', 'sg2'],
+    'the row starts on the session original project',
+  )
+  moved.dir = '/repo/beta'
+  assert.deepEqual(
+    phraseIds(render('scope-alpha-project-switch', dockReg.component, movedProps.props)),
+    ['sb1', 'sg1', 'sg2'],
+    'moving the same session to another project updates the phrase row',
   )
 
   // Merged list still applies the existing hidden + empty-text filters.

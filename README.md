@@ -8,6 +8,8 @@
   给 <a href="https://github.com/deepseek-ai/DeepSeek-Harness">DeepSeek Harness</a> 输入框加一排快捷短语：按钮显示短名称，点按发送完整内容。
 </p>
 
+<p align="center"><em>Composer decoration for DeepSeek Harness — one-click phrase chips with separately edited captions and sent text</em></p>
+
 <p align="center">
   <a href="https://github.com/pengtang1024/dsh-quick-phrases/actions/workflows/ci.yml"><img src="https://github.com/pengtang1024/dsh-quick-phrases/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/pengtang1024/dsh-quick-phrases/releases"><img src="https://img.shields.io/github/v/release/pengtang1024/dsh-quick-phrases" alt="Release"></a>
@@ -16,9 +18,9 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/pengtang1024/dsh-quick-phrases" alt="License: MIT"></a>
 </p>
 
-> Composer decoration for DeepSeek Harness — one-click phrase chips whose captions and sent text are edited separately.
-
-![短语行](docs/images/row-dark.png)
+<p align="center">
+  <img src="docs/images/row-dark.png" alt="短语行" width="900">
+</p>
 
 > 文中图片均为**界面示意图**：由 `test/preview.mjs` 把真实组件套上宿主主题 token 渲染生成，可能未包含最新设置项；实际界面以运行中的为准。
 
@@ -39,7 +41,7 @@
 ### 短语与作用域
 
 - **名称与内容分离**：默认两条「继续」「发版」；按钮上显示短名称，点按发出的是单独编辑的完整内容。
-- **全局 / 项目两级**：项目档显示当前项目名；默认按「项目在前、全局在后」合并显示，跨级完全相同的短语只保留项目条目，未识别到项目时只显示全局。每个项目可单独选「合并」或「项目优先」（项目为空时回退全局）。
+- **全局 / 项目两级**：项目档显示当前项目名；默认「项目在前、全局在后」合并显示，跨级完全相同的短语只保留项目条目，未识别到项目时只显示全局。每个项目可单独选「合并」（默认）或「项目优先」（项目为空时回退全局）。
 - **逐条维护**：可增删改、拖动手柄排序、单条隐藏（眼睛开关）、设为常显（图钉，不被「最多显示」或窄屏舍弃）；每条还可一键复制或转移到另一级。
 - **图标可选**：30 个按开发流程分组的精选内置图标（继续 / 发版 / 提交 / 合并 / 修复 …，均带本地化名称）或任意 emoji。
 - **点按行为**：默认「直接发送」（输入框为空且无附件时一次点按即发出），也可选「填入输入框」只写草稿；已有文字或附件时都改为插到光标处，不覆盖正在写的内容。
@@ -61,9 +63,9 @@
 
 ## 安装
 
-> 前置：DSH 桌面端或 Web 端，支持版本 `^0.2.2-rc.3 || ^0.3.0-rc.1 || ^0.4.0-rc.1`（与 `package.json` 的 `engines.dsh` 及市场索引一致）。分类为**界面增强（UI Enhancements）**。
-
-> **多版本兼容策略**：始终至少兼容最近 3 个大版本 DSH（0.x 按次版本算大版本），当前覆盖 0.2 / 0.3 / 0.4。使用更早版本时请按 `0.2.2+ → 0.3.x → 0.4.x` 逐代升级后再安装，不要跨代硬装；旧版不会静默降级支持。
+> **兼容性**：DSH 桌面端或 Web 端，支持 `^0.2.2-rc.3 || ^0.3.0-rc.1 || ^0.4.0-rc.1`（与 `package.json` 的 `engines.dsh` 及市场索引一致），分类为**界面增强（UI Enhancements）**。
+>
+> **多版本策略**：始终至少兼容最近 3 个大版本 DSH（0.x 按次版本算大版本），当前覆盖 0.2 / 0.3 / 0.4；更早版本请按 `0.2.2+ → 0.3.x → 0.4.x` 逐代升级后再安装，不要跨代硬装；旧版不会静默降级支持。
 
 **方式 A · npm（推荐）**
 
@@ -95,11 +97,15 @@ Plugins → Add plugin → 选择本仓库目录；或让 DSH 里的 agent 执�
 2. 在 **短语**（默认）里按「全局 / 项目」切换：拖动排序、卡片上改名与改发送内容、挑图标、眼睛切换显隐、图钉切换常显、逐条复制 / 转移；底部维护条可「恢复默认短语 / 清空短语」。这些操作只作用于当前选中档。
 3. 在 **显示与交互** 里先看吸顶的实时**行预览**（带「模拟输入中」开关），再按「显示与形态」5 项、「交互与行为」2 项、「更多设置」4 项调整；选中即生效，无需重启。
 
-短语行最右侧的齿轮（无障碍名称「管理」，对应设置里的「显示管理入口」开关；历史存储值 `text` 与 `icon` 都显示齿轮）会跳到同一页；关掉后仍从 **设置 → 快捷短语** 进入。界面文本跟随 DSH 界面语言，内置简中 / English / Español / Français / Deutsch / Русский / Português 七种字典。
+> **管理入口**：短语行最右侧的齿轮（无障碍名称「管理」，对应「显示管理入口」开关；历史 `text` / `icon` 值均显示齿轮）直达本页，隐藏后仍可从 **设置 → 快捷短语** 进入。界面文本跟随 DSH 界面语言，内置简中 / English / Español / Français / Deutsch / Русский / Português 七种字典。
 
-![设置页 · 显示与交互（示意图 · 深色）](docs/images/manager-dark.png)
+<p align="center">
+  <img src="docs/images/manager-dark.png" alt="设置页 · 显示与交互（示意图 · 深色）" width="720">
+</p>
 
-![输入框有草稿时自动收起（示意图）](docs/images/folded-dark.png)
+<p align="center">
+  <img src="docs/images/folded-dark.png" alt="输入框有草稿时自动收起（示意图）" width="760">
+</p>
 
 ## 文档导航
 
@@ -107,7 +113,7 @@ Plugins → Add plugin → 选择本仓库目录；或让 DSH 里的 agent 执�
 
 | 文档 | 讲什么 | 适合谁 |
 | --- | --- | --- |
-| [使用说明](docs/DETAIL.md) · [English](docs/DETAIL.en.md)（及 [德](docs/DETAIL.de.md) / [西](docs/DETAIL.es.md) / [法](docs/DETAIL.fr.md) / [俄](docs/DETAIL.ru.md) / [葡](docs/DETAIL.pt.md)） | 完整使用说明，插件详情页展示，七语言自包含 | 所有用户 |
+| [使用说明](docs/DETAIL.md) · [English](docs/DETAIL.en.md)（其余五语见上方） | 完整使用说明，插件详情页展示，七语言自包含 | 所有用户 |
 | [显示参考](docs/DISPLAY.md) | 显示位置、四种形态、收起与窄屏自动舍弃 | 想调整界面观感 |
 | [配置参考](docs/CONFIGURATION.md) | 两标签设置页、十一项设置的取值 / 默认值 / 作用、16 个存储键、Host Config | 想逐项调设置 |
 | [实现说明](docs/ARCHITECTURE.md) | 插槽、数据层、样式、测试与兼容性注意 | 要继续改 `client.js` |
@@ -116,7 +122,10 @@ Plugins → Add plugin → 选择本仓库目录；或让 DSH 里的 agent 执�
 
 ## 数据与隐私
 
-- 短语与设置全部存在本机 `localStorage`（按 DSH Web 端站点隔离），换机器或清空站点数据会丢失；16 个存储键及其取值见 [配置参考 · 存储键](docs/CONFIGURATION.md#存储键)。其中全局短语沿用 `dsh.quick-phrases.v1`，项目短语按规范化后的项目路径另存 `dsh.quick-phrases.projects.v1`，项目生效方式另存 `dsh.quick-phrases.project-modes.v1`。
+- **本机存储**：短语与设置全部存在浏览器 `localStorage`（按 DSH Web 端站点隔离），换机器或清空站点数据会丢失；16 个存储键及取值见 [配置参考 · 存储键](docs/CONFIGURATION.md#存储键)。
+  - `dsh.quick-phrases.v1`：全局短语列表（原格式不变）
+  - `dsh.quick-phrases.projects.v1`：项目短语列表，按规范化后的项目路径分组
+  - `dsh.quick-phrases.project-modes.v1`：项目生效方式，仅保存非默认的「项目优先」
 - 客户端没有网络请求、没有 `eval`、不读写文件；Host 侧只注册一个只读配置路由（`/plugins/dsh-quick-phrases/config`），客户端启动时读一次作为初始值。短语是纯文本，不解析变量、不执行命令。
 
 ## 开发

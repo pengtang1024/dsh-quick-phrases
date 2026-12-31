@@ -171,7 +171,7 @@ main ──> hotfix/vX.Y.Z ──PR──> main          （打 SSH 签名 tag�
 
 本插件按「npm 包 + 插件市场索引」两条线发布，缺一条外面就看不到新版本。
 
-1. **定版本与日志**：`feat` → minor，`fix` / `docs` / `chore` → patch（只改文档也切 patch）；`package.json` 的 `version` 与 `CHANGELOG.md` 的条目一起改。
+1. **定版本与日志**：`feat` → minor，`fix` / `docs` / `chore` → patch（只改文档也切 patch）；`package.json` 的 `version` 与 `CHANGELOG.md` 的条目一起改。**多版本兼容底线**：`engines.dsh` 至少覆盖最近 3 个大版本（0.x 按次版本算大版本），并与 README、`index.json` 的 `versions[].engines.dsh` 保持一致，每轮发版核对；对超出范围的更旧 DSH，在 README 安装段给出逐代升级路径提示（如 `0.2.2+ → 0.3.x → 0.4.x`），不静默失效、也不为旧版单独降级合并。
 2. **过门禁**：
 
    ```bash
